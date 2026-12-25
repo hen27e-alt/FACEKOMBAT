@@ -1,0 +1,452 @@
+[
+  {
+    "id": "FK01",
+    "name": "The Brawler",
+    "nameHe": "הלוחם",
+    "archetype": "Human",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK02",
+    "name": "Iron Chef",
+    "nameHe": "השף הברזל",
+    "archetype": "Human",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK03",
+    "name": "Dr. Crash",
+    "nameHe": "דוקטור כאוס",
+    "archetype": "Human",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK04",
+    "name": "Neon Ninja",
+    "nameHe": "נינג'ה ניאון",
+    "archetype": "Human",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK05",
+    "name": "The Ref",
+    "nameHe": "השופט",
+    "archetype": "Human",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK06",
+    "name": "Gorilla King",
+    "nameHe": "מלך הגורילות",
+    "archetype": "Animal",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK07",
+    "name": "Sharkbait",
+    "nameHe": "פיתיון הכריש",
+    "archetype": "Animal",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK08",
+    "name": "Kangaroo Jack",
+    "nameHe": "קנגורו ג'ק",
+    "archetype": "Animal",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK09",
+    "name": "Granny Smash",
+    "nameHe": "סבתא מוחצת",
+    "archetype": "Comedy",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK10",
+    "name": "Delivery Dan",
+    "nameHe": "דן השליח",
+    "archetype": "Comedy",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK11",
+    "name": "Masked Meteor",
+    "nameHe": "המטאור במסכה",
+    "archetype": "Wrestling-inspired",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK12",
+    "name": "Big Rig Bruno",
+    "nameHe": "ברונו הענק",
+    "archetype": "Wrestling-inspired",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK13",
+    "name": "Lucha Loco",
+    "nameHe": "לוצ'ה לוקו",
+    "archetype": "Wrestling-inspired",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK14",
+    "name": "Robo-Brawler",
+    "nameHe": "רובו-ברולר",
+    "archetype": "Sci-fi",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK15",
+    "name": "Muck Monster",
+    "nameHe": "מפלצת הבוץ",
+    "archetype": "Creature",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK16",
+    "name": "The Plumber",
+    "nameHe": "האינסטלטור",
+    "archetype": "Human",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK17",
+    "name": "Night Nurse",
+    "nameHe": "אחות הלילה",
+    "archetype": "Human",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK18",
+    "name": "Street Magician",
+    "nameHe": "קוסם הרחוב",
+    "archetype": "Human",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK19",
+    "name": "Metro Cop",
+    "nameHe": "שוטר המטרו",
+    "archetype": "Human",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK20",
+    "name": "The DJ",
+    "nameHe": "הדי.ג'יי",
+    "archetype": "Human",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK21",
+    "name": "Polar Bear",
+    "nameHe": "דוב הקוטב",
+    "archetype": "Animal",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK22",
+    "name": "Croc Boss",
+    "nameHe": "בוס התנין",
+    "archetype": "Animal",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK23",
+    "name": "Octo-Punch",
+    "nameHe": "תמנון אגרוף",
+    "archetype": "Animal",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK24",
+    "name": "Skunk Funk",
+    "nameHe": "בואש פאנקי",
+    "archetype": "Animal",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK25",
+    "name": "Eagle Eye",
+    "nameHe": "עין הנשר",
+    "archetype": "Animal",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK26",
+    "name": "Vending Menace",
+    "nameHe": "מפלצת המכונות",
+    "archetype": "Comedy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK27",
+    "name": "Uncle Wedding",
+    "nameHe": "דוד מהחתונה",
+    "archetype": "Comedy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK28",
+    "name": "Parking Warden",
+    "nameHe": "פקח החניה",
+    "archetype": "Comedy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK29",
+    "name": "Disco Doom",
+    "nameHe": "דיסקו דום",
+    "archetype": "Comedy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK30",
+    "name": "The Hype Man",
+    "nameHe": "איש ההייפ",
+    "archetype": "Comedy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK31",
+    "name": "The Powerhouse",
+    "nameHe": "הכוח המתפרץ",
+    "archetype": "Wrestling-inspired",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK32",
+    "name": "The Showstopper",
+    "nameHe": "עוצר ההצגה",
+    "archetype": "Wrestling-inspired",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK33",
+    "name": "The Matador",
+    "nameHe": "המטדור",
+    "archetype": "Wrestling-inspired",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK34",
+    "name": "Crypt Keeper",
+    "nameHe": "שומר הקריפטה",
+    "archetype": "Wrestling-inspired",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK35",
+    "name": "Rocket Rumble",
+    "nameHe": "רוקט ראמבל",
+    "archetype": "Wrestling-inspired",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK36",
+    "name": "Alien Referee",
+    "nameHe": "השופט החייזרי",
+    "archetype": "Sci-fi",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK37",
+    "name": "Tiny Titan",
+    "nameHe": "טיטאן קטן",
+    "archetype": "Sci-fi",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK38",
+    "name": "Clockwork Beast",
+    "nameHe": "חיית השעון",
+    "archetype": "Creature",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK39",
+    "name": "Slime Time",
+    "nameHe": "זמן ריר",
+    "archetype": "Creature",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK40",
+    "name": "Cactus Jackal",
+    "nameHe": "תן הקקטוס",
+    "archetype": "Creature",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK41",
+    "name": "Storm Crow",
+    "nameHe": "עורב הסערה",
+    "archetype": "Creature",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK42",
+    "name": "The Pharaoh",
+    "nameHe": "הפרעה",
+    "archetype": "Fantasy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK43",
+    "name": "Frostbite",
+    "nameHe": "כוויית קור",
+    "archetype": "Fantasy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK44",
+    "name": "Volcano Vex",
+    "nameHe": "וולקנו וקס",
+    "archetype": "Fantasy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  },
+  {
+    "id": "FK45",
+    "name": "The Glitch",
+    "nameHe": "התקלה",
+    "archetype": "Fantasy",
+    "availability": "locked",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "not-created"
+  }
+]
