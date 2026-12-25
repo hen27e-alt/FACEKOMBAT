@@ -1,0 +1,21 @@
+import {ArcRotateCamera,Color3,Engine,HemisphericLight,MeshBuilder,Scene,StandardMaterial,Vector3} from '@babylonjs/core';
+let engine:Engine|null=null,scene:Scene|null=null;
+export function stopArena(){scene?.dispose();engine?.dispose();scene=null;engine=null}
+export function startArena(canvas:HTMLCanvasElement){
+ stopArena();engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:false});scene=new Scene(engine);scene.clearColor=new Color3(.025,.025,.04).toColor4(1);
+ const camera=new ArcRotateCamera('local-player-camera',-Math.PI/2,1.08,13,new Vector3(0,1,0),scene);camera.attachControl(canvas,true);camera.lowerRadiusLimit=7;camera.upperRadiusLimit=19;camera.lowerBetaLimit=.55;camera.upperBetaLimit=1.4;camera.panningSensibility=0;
+ const light=new HemisphericLight('arena-light',new Vector3(0,1,0),scene);light.intensity=.95;
+ const floor=MeshBuilder.CreateGround('arena-floor',{width:24,height:24},scene);const fm=new StandardMaterial('floor-mat',scene);fm.diffuseColor=new Color3(.12,.12,.16);floor.material=fm;
+ const ring=MeshBuilder.CreateTorus('arena-ring',{diameter:17,thickness:.12,tessellation:96},scene);ring.position.y=.08;const rm=new StandardMaterial('ring-mat',scene);rm.emissiveColor=new Color3(.9,.04,.1);ring.material=rm;
+ const fighter=MeshBuilder.CreateCapsule('pilot-fighter',{height:2.2,radius:.48},scene);fighter.position.y=1.1;const red=new StandardMaterial('fighter-mat',scene);red.diffuseColor=new Color3(.75,.06,.12);fighter.material=red;
+ const rival=MeshBuilder.CreateCapsule('training-rival',{height:2.2,radius:.48},scene);rival.position.set(3.5,1.1,1.5);const blue=new StandardMaterial('rival-mat',scene);blue.diffuseColor=new Color3(.08,.28,.8);rival.material=blue;
+ for(let i=0;i<8;i++){const a=Math.PI*2*i/8;const prop=MeshBuilder.CreateBox('blockout-prop-'+i,{size:1.1},scene);prop.position.set(Math.cos(a)*8,.55,Math.sin(a)*8);const m=new StandardMaterial('prop-mat-'+i,scene);m.diffuseColor=new Color3(.2,.18,.2);prop.material=m}
+ const input={x:0,z:0};const joy=document.getElementById('joystick')!,knob=document.getElementById('stick-knob')!;let joyId:number|null=null,lookId:number|null=null,lastX=0;
+ const setJoy=(x:number,y:number)=>{const r=joy.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),s=Math.min(1,42/len);input.x=dx/len*s;input.z=dy/len*s;knob.style.transform='translate('+input.x*42+'px,'+input.z*42+'px)'};
+ joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);setJoy(e.clientX,e.clientY)});joy.addEventListener('pointermove',e=>{if(joyId===e.pointerId)setJoy(e.clientX,e.clientY)});
+ const endJoy=(e:PointerEvent)=>{if(joyId===e.pointerId){joyId=null;input.x=0;input.z=0;knob.style.transform='translate(0,0)'}};joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+ canvas.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){lookId=e.pointerId;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener('pointermove',e=>{if(lookId===e.pointerId){camera.alpha-=(e.clientX-lastX)*.006;lastX=e.clientX}});const endLook=(e:PointerEvent)=>{if(lookId===e.pointerId)lookId=null};canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
+ document.getElementById('jump-button')!.addEventListener('click',()=>{fighter.position.y=2.4;setTimeout(()=>{if(!fighter.isDisposed())fighter.position.y=1.1},400)});
+ document.getElementById('attack-button')!.addEventListener('click',()=>{fighter.scaling.set(1.25,.82,1.25);setTimeout(()=>{if(!fighter.isDisposed())fighter.scaling.setAll(1)},180)});
+ engine.runRenderLoop(()=>{if(!scene)return;const f=new Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha)),r=new Vector3(f.z,0,-f.x),move=r.scale(input.x).add(f.scale(-input.z));if(move.lengthSquared()>.001){move.normalize().scaleInPlace(.11);fighter.position.addInPlace(move);fighter.position.x=Math.max(-10,Math.min(10,fighter.position.x));fighter.position.z=Math.max(-10,Math.min(10,fighter.position.z));fighter.rotation.y=Math.atan2(move.x,move.z)}camera.target.copyFrom(Vector3.Lerp(camera.target,fighter.position.add(new Vector3(0,.5,0)),.12));rival.rotation.y+=.003;scene.render()});engine.resize();
+}
