@@ -1,0 +1,1190 @@
+[
+  {
+    "id": "AR01",
+    "name": "Sami Ofer Stadium",
+    "nameHe": "אצטדיון סמי עופר",
+    "theme": "Sports",
+    "availability": "pilot",
+    "uniqueProps": [
+      "balls",
+      "flags",
+      "cones",
+      "water coolers",
+      "bench seats",
+      "ad boards",
+      "camera rigs"
+    ],
+    "interactiveNPC": [
+      "ball boys",
+      "stewards",
+      "groundskeepers"
+    ],
+    "uniqueEvents": [
+      "sprinklers",
+      "goal-frame collapse"
+    ],
+    "signatureDestruction": "goal frame and portable stands",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR02",
+    "name": "Wembley Lights",
+    "nameHe": "וומבלי באורות",
+    "theme": "Sports",
+    "availability": "pilot",
+    "uniqueProps": [
+      "training goals",
+      "foam fingers",
+      "banners",
+      "folding seats",
+      "ball carts",
+      "broadcast cases"
+    ],
+    "interactiveNPC": [
+      "stewards",
+      "camera crew",
+      "mascots"
+    ],
+    "uniqueEvents": [
+      "screen glitch",
+      "lighting-truss sway"
+    ],
+    "signatureDestruction": "broadcast platform",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR03",
+    "name": "Maracana Carnival",
+    "nameHe": "מרקנה קרנבל",
+    "theme": "Sports",
+    "availability": "pilot",
+    "uniqueProps": [
+      "drums",
+      "horns",
+      "flags",
+      "confetti cannons",
+      "folding chairs",
+      "ball crates"
+    ],
+    "interactiveNPC": [
+      "drummers",
+      "vendors",
+      "supporters"
+    ],
+    "uniqueEvents": [
+      "confetti storm",
+      "rolling-ball wave"
+    ],
+    "signatureDestruction": "supporter platform",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR04",
+    "name": "Under the Sea",
+    "nameHe": "מתחת לים",
+    "theme": "Underwater",
+    "availability": "pilot",
+    "uniqueProps": [
+      "oxygen tanks",
+      "nets",
+      "diving scooters",
+      "research crates",
+      "coral props",
+      "pressure valves"
+    ],
+    "interactiveNPC": [
+      "divers",
+      "aquarium guides",
+      "maintenance techs"
+    ],
+    "uniqueEvents": [
+      "pressure warning",
+      "water surge"
+    ],
+    "signatureDestruction": "panoramic viewing wall",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR05",
+    "name": "Shark Tunnel",
+    "nameHe": "מנהרת הכרישים",
+    "theme": "Aquarium",
+    "availability": "pilot",
+    "uniqueProps": [
+      "cleaning carts",
+      "feed buckets",
+      "glass panels",
+      "oxygen rigs",
+      "maintenance tools"
+    ],
+    "interactiveNPC": [
+      "aquarium staff",
+      "divers",
+      "visitors"
+    ],
+    "uniqueEvents": [
+      "shark scare",
+      "emergency shutters"
+    ],
+    "signatureDestruction": "viewing tunnel glass",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR06",
+    "name": "Tropical Island",
+    "nameHe": "האי הטרופי",
+    "theme": "Beach",
+    "availability": "pilot",
+    "uniqueProps": [
+      "coconuts",
+      "surfboards",
+      "paddles",
+      "beach chairs",
+      "umbrellas",
+      "crates",
+      "nets"
+    ],
+    "interactiveNPC": [
+      "lifeguards",
+      "beach vendors",
+      "tourists"
+    ],
+    "uniqueEvents": [
+      "wave wash",
+      "palm-tree fall"
+    ],
+    "signatureDestruction": "beach hut and pier",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR07",
+    "name": "Mega Mall",
+    "nameHe": "קניון הענק",
+    "theme": "Mall",
+    "availability": "pilot",
+    "uniqueProps": [
+      "shopping carts",
+      "mannequins",
+      "planters",
+      "display plinths",
+      "benches",
+      "parcels",
+      "queue poles"
+    ],
+    "interactiveNPC": [
+      "security",
+      "shop staff",
+      "shoppers"
+    ],
+    "uniqueEvents": [
+      "escalator stop",
+      "display cascade"
+    ],
+    "signatureDestruction": "storefront and kiosk",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR08",
+    "name": "Cinema Palace",
+    "nameHe": "ארמון הקולנוע",
+    "theme": "Entertainment",
+    "availability": "pilot",
+    "uniqueProps": [
+      "popcorn tubs",
+      "drink cups",
+      "seat rows",
+      "projector reels",
+      "velvet ropes",
+      "speakers",
+      "posters"
+    ],
+    "interactiveNPC": [
+      "ushers",
+      "projectionists",
+      "moviegoers"
+    ],
+    "uniqueEvents": [
+      "projector sweep",
+      "screen drop"
+    ],
+    "signatureDestruction": "seat block and screen rig",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR09",
+    "name": "School Hall",
+    "nameHe": "אולם בית הספר",
+    "theme": "School",
+    "availability": "pilot",
+    "uniqueProps": [
+      "desks",
+      "chairs",
+      "backpacks",
+      "books",
+      "sports balls",
+      "lockers",
+      "whiteboards",
+      "cleaning trolley"
+    ],
+    "interactiveNPC": [
+      "teachers",
+      "janitors",
+      "students as background NPCs"
+    ],
+    "uniqueEvents": [
+      "school bell",
+      "rolling equipment cart"
+    ],
+    "signatureDestruction": "locker wall and stage riser",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR10",
+    "name": "Public Shelter",
+    "nameHe": "המקלט הציבורי",
+    "theme": "Bunker",
+    "availability": "pilot",
+    "uniqueProps": [
+      "folding beds",
+      "benches",
+      "water crates",
+      "emergency kits",
+      "flashlights",
+      "radios",
+      "cabinets"
+    ],
+    "interactiveNPC": [
+      "shelter volunteers",
+      "maintenance staff",
+      "residents"
+    ],
+    "uniqueEvents": [
+      "emergency lights",
+      "generator shutdown"
+    ],
+    "signatureDestruction": "storage racks and partitions",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR11",
+    "name": "White House Office",
+    "nameHe": "המשרד הנשיאותי",
+    "theme": "Political satire",
+    "availability": "pilot",
+    "uniqueProps": [
+      "office chairs",
+      "desk accessories",
+      "folders",
+      "flags",
+      "globe",
+      "lamps",
+      "podium",
+      "meeting chairs"
+    ],
+    "interactiveNPC": [
+      "generic staff",
+      "security",
+      "press crew"
+    ],
+    "uniqueEvents": [
+      "press-room scramble",
+      "curtain event"
+    ],
+    "signatureDestruction": "meeting-room partition and desk set",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR12",
+    "name": "Las Vegas Casino",
+    "nameHe": "קזינו לאס וגאס",
+    "theme": "Casino",
+    "availability": "pilot",
+    "uniqueProps": [
+      "roulette tables",
+      "chips",
+      "cards",
+      "slot cabinets",
+      "stools",
+      "service carts",
+      "display lights"
+    ],
+    "interactiveNPC": [
+      "dealers",
+      "servers",
+      "security",
+      "guests"
+    ],
+    "uniqueEvents": [
+      "jackpot cascade",
+      "lighting blackout"
+    ],
+    "signatureDestruction": "roulette table and slot bank",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR13",
+    "name": "Velvet Nightclub",
+    "nameHe": "מועדון ולווט",
+    "theme": "Nightlife",
+    "availability": "pilot",
+    "uniqueProps": [
+      "bar stools",
+      "cocktail tables",
+      "speakers",
+      "microphones",
+      "disco ball",
+      "light stands",
+      "velvet ropes"
+    ],
+    "interactiveNPC": [
+      "bartenders",
+      "DJs",
+      "bouncers",
+      "dancers"
+    ],
+    "uniqueEvents": [
+      "bass pulse",
+      "disco-ball drop"
+    ],
+    "signatureDestruction": "DJ platform and light rig",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR14",
+    "name": "Mega Burger",
+    "nameHe": "מגה בורגר",
+    "theme": "Restaurant",
+    "availability": "pilot",
+    "uniqueProps": [
+      "food trays",
+      "burgers",
+      "fries",
+      "cups",
+      "condiment bottles",
+      "chairs",
+      "tables",
+      "delivery bags",
+      "kitchen carts"
+    ],
+    "interactiveNPC": [
+      "cashiers",
+      "cooks",
+      "cleaners",
+      "delivery staff"
+    ],
+    "uniqueEvents": [
+      "spilled-drink slip zone",
+      "runaway tray cart"
+    ],
+    "signatureDestruction": "service counter and menu wall",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR15",
+    "name": "Hospital Emergency",
+    "nameHe": "חדר המיון",
+    "theme": "Hospital",
+    "availability": "pilot",
+    "uniqueProps": [
+      "hospital beds",
+      "gurneys",
+      "wheelchairs",
+      "IV stands",
+      "medical carts",
+      "privacy screens",
+      "monitor stands",
+      "laundry bins"
+    ],
+    "interactiveNPC": [
+      "doctors",
+      "nurses",
+      "orderlies",
+      "reception staff"
+    ],
+    "uniqueEvents": [
+      "rolling-bed chain reaction",
+      "curtain drop"
+    ],
+    "signatureDestruction": "nurse-station partition and equipment bay",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR16",
+    "name": "Roman Colosseum",
+    "nameHe": "הקולוסיאום",
+    "theme": "Historic Arena",
+    "availability": "locked",
+    "uniqueProps": [
+      "training shields",
+      "padded spears",
+      "nets",
+      "amphorae",
+      "benches",
+      "banners",
+      "torches"
+    ],
+    "interactiveNPC": [
+      "arena attendants",
+      "announcer",
+      "background spectators"
+    ],
+    "uniqueEvents": [
+      "gate opening",
+      "sand gust"
+    ],
+    "signatureDestruction": "decorative arch and spectator platform",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR17",
+    "name": "Tokyo Rooftop",
+    "nameHe": "גג טוקיו",
+    "theme": "Urban",
+    "availability": "locked",
+    "uniqueProps": [
+      "neon signs",
+      "AC units",
+      "water tanks",
+      "antennas",
+      "crates",
+      "bicycles",
+      "rooftop tables"
+    ],
+    "interactiveNPC": [
+      "maintenance workers",
+      "delivery riders",
+      "rooftop guests"
+    ],
+    "uniqueEvents": [
+      "neon sign swing",
+      "rain-slick roof"
+    ],
+    "signatureDestruction": "sign gantry and service shed",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR18",
+    "name": "NYC Subway",
+    "nameHe": "הרכבת התחתית",
+    "theme": "Transit",
+    "availability": "locked",
+    "uniqueProps": [
+      "luggage",
+      "bins",
+      "newspapers",
+      "benches",
+      "ticket machines",
+      "cleaning trolley",
+      "tool cases",
+      "barriers"
+    ],
+    "interactiveNPC": [
+      "station staff",
+      "commuters",
+      "cleaners"
+    ],
+    "uniqueEvents": [
+      "train wind blast",
+      "warning lights"
+    ],
+    "signatureDestruction": "ticket kiosk and glass divider",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR19",
+    "name": "Airport Terminal",
+    "nameHe": "מסוף שדה התעופה",
+    "theme": "Transit",
+    "availability": "locked",
+    "uniqueProps": [
+      "suitcases",
+      "luggage carts",
+      "queue barriers",
+      "seats",
+      "check-in kiosks",
+      "parcel tubs",
+      "cleaning carts"
+    ],
+    "interactiveNPC": [
+      "ground crew",
+      "agents",
+      "cleaners",
+      "travelers"
+    ],
+    "uniqueEvents": [
+      "baggage carousel",
+      "gate shutter"
+    ],
+    "signatureDestruction": "check-in counter and display wall",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR20",
+    "name": "Museum of Wonders",
+    "nameHe": "מוזיאון הפלאים",
+    "theme": "Museum",
+    "availability": "locked",
+    "uniqueProps": [
+      "display plinths",
+      "replica artifacts",
+      "rope barriers",
+      "carts",
+      "benches",
+      "screens",
+      "storage crates"
+    ],
+    "interactiveNPC": [
+      "curators",
+      "guards",
+      "guides",
+      "visitors"
+    ],
+    "uniqueEvents": [
+      "dinosaur skeleton sway",
+      "alarm lockdown"
+    ],
+    "signatureDestruction": "display case bank and replica statue",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR21",
+    "name": "Haunted Mansion",
+    "nameHe": "האחוזה הרדופה",
+    "theme": "Horror Comedy",
+    "availability": "locked",
+    "uniqueProps": [
+      "chandeliers",
+      "mirrors",
+      "rocking chairs",
+      "clocks",
+      "cabinets",
+      "portraits",
+      "candlesticks",
+      "music box"
+    ],
+    "interactiveNPC": [
+      "caretaker",
+      "ghostly apparitions",
+      "guests"
+    ],
+    "uniqueEvents": [
+      "haunted furniture",
+      "chandelier swing"
+    ],
+    "signatureDestruction": "staircase railing and portrait wall",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR22",
+    "name": "Ski Resort",
+    "nameHe": "אתר הסקי",
+    "theme": "Snow",
+    "availability": "locked",
+    "uniqueProps": [
+      "skis",
+      "poles",
+      "sleds",
+      "helmets",
+      "snowboards",
+      "benches",
+      "signposts",
+      "snow cannon"
+    ],
+    "interactiveNPC": [
+      "ski patrol",
+      "instructors",
+      "lodge staff"
+    ],
+    "uniqueEvents": [
+      "snowdrift slide",
+      "chairlift stop"
+    ],
+    "signatureDestruction": "equipment hut and lift decor",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR23",
+    "name": "Desert Gas Station",
+    "nameHe": "תחנת דלק במדבר",
+    "theme": "Roadside",
+    "availability": "locked",
+    "uniqueProps": [
+      "tires",
+      "crates",
+      "drink bottles",
+      "air hose",
+      "tool trolley",
+      "shop racks",
+      "pump props",
+      "road cones"
+    ],
+    "interactiveNPC": [
+      "cashier",
+      "mechanic",
+      "travelers"
+    ],
+    "uniqueEvents": [
+      "sand gust",
+      "service trolley"
+    ],
+    "signatureDestruction": "shop awning and canopy fascia",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR24",
+    "name": "Pirate Ship",
+    "nameHe": "ספינת הפיראטים",
+    "theme": "Adventure",
+    "availability": "locked",
+    "uniqueProps": [
+      "barrels",
+      "crates",
+      "ropes",
+      "nets",
+      "oars",
+      "treasure chests",
+      "deck tools",
+      "rigging blocks"
+    ],
+    "interactiveNPC": [
+      "pirates",
+      "cook",
+      "deckhands"
+    ],
+    "uniqueEvents": [
+      "deck tilt wave",
+      "mast-rope release"
+    ],
+    "signatureDestruction": "mast section and railing",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR25",
+    "name": "Space Station",
+    "nameHe": "תחנת החלל",
+    "theme": "Sci-fi",
+    "availability": "locked",
+    "uniqueProps": [
+      "supply crates",
+      "service bots",
+      "tool kits",
+      "floating chairs",
+      "control panels",
+      "storage pods",
+      "cable bundles"
+    ],
+    "interactiveNPC": [
+      "technicians",
+      "android service crew",
+      "researchers"
+    ],
+    "uniqueEvents": [
+      "gravity fluctuation",
+      "airlock warning"
+    ],
+    "signatureDestruction": "control bank and cargo rack",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR26",
+    "name": "Factory Floor",
+    "nameHe": "רצפת המפעל",
+    "theme": "Industrial",
+    "availability": "locked",
+    "uniqueProps": [
+      "pallets",
+      "crates",
+      "tires",
+      "toolboxes",
+      "carts",
+      "conveyor packages",
+      "cones",
+      "robot arm shells"
+    ],
+    "interactiveNPC": [
+      "operators",
+      "maintenance workers",
+      "safety inspectors"
+    ],
+    "uniqueEvents": [
+      "conveyor reversal",
+      "robotic-arm sweep"
+    ],
+    "signatureDestruction": "conveyor section and safety barrier",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR27",
+    "name": "Rock Concert",
+    "nameHe": "הופעת רוק",
+    "theme": "Music",
+    "availability": "locked",
+    "uniqueProps": [
+      "guitars",
+      "mic stands",
+      "drum shells",
+      "speaker cabinets",
+      "cables",
+      "road cases",
+      "light bars",
+      "confetti cannons"
+    ],
+    "interactiveNPC": [
+      "band crew",
+      "stagehands",
+      "security",
+      "audience silhouettes"
+    ],
+    "uniqueEvents": [
+      "smoke burst",
+      "controlled light-rig drop"
+    ],
+    "signatureDestruction": "speaker stack and stage wing",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR28",
+    "name": "Wedding Hall",
+    "nameHe": "אולם חתונות",
+    "theme": "Celebration",
+    "availability": "locked",
+    "uniqueProps": [
+      "chairs",
+      "tables",
+      "trays",
+      "flower stands",
+      "cake tiers",
+      "gift boxes",
+      "mic stands",
+      "DJ console"
+    ],
+    "interactiveNPC": [
+      "servers",
+      "DJ",
+      "guests",
+      "wedding staff"
+    ],
+    "uniqueEvents": [
+      "cake-table collapse",
+      "confetti cannon"
+    ],
+    "signatureDestruction": "decor arch and buffet island",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR29",
+    "name": "Courthouse",
+    "nameHe": "בית המשפט",
+    "theme": "Civic",
+    "availability": "locked",
+    "uniqueProps": [
+      "law books",
+      "folders",
+      "paper stacks",
+      "chairs",
+      "microphones",
+      "lectern",
+      "gavel prop",
+      "queue barriers"
+    ],
+    "interactiveNPC": [
+      "clerks",
+      "bailiff",
+      "generic lawyers and visitors"
+    ],
+    "uniqueEvents": [
+      "paperwork whirlwind",
+      "bench-table overturn"
+    ],
+    "signatureDestruction": "lectern platform and partition",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR30",
+    "name": "Rooftop Parking",
+    "nameHe": "חניון גג",
+    "theme": "Urban",
+    "availability": "locked",
+    "uniqueProps": [
+      "tires",
+      "cones",
+      "toolboxes",
+      "carts",
+      "barriers",
+      "shopping trolleys",
+      "parked cars",
+      "warning signs"
+    ],
+    "interactiveNPC": [
+      "parking attendants",
+      "cleaners",
+      "security"
+    ],
+    "uniqueEvents": [
+      "barrier-gate swing",
+      "rolling tire stack"
+    ],
+    "signatureDestruction": "booth facade and parking barriers",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  }
+]
