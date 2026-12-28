@@ -186,7 +186,7 @@ export function startArena(canvas: HTMLCanvasElement) {
   window.addEventListener('resize', () => activeEngine.resize(), { signal });
 
   activeEngine.runRenderLoop(() => {
-    if (activeScene.isDisposed()) return;
+    if (activeScene.isDisposed) return;
     const dt = Math.min(activeEngine.getDeltaTime() / 1000, 0.05);
 
     attackCooldown = Math.max(0, attackCooldown - dt);
