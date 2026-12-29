@@ -34,6 +34,16 @@ async function runUpgradesFlow(page) {
 
 async function runCrazyFighterFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
+  {
+    const box = await page.locator('#custom-button').boundingBox();
+    const viewport = page.viewportSize();
+    const style = await page.locator('#custom-button').evaluate(el => {
+      const cs = getComputedStyle(el);
+      return { display: cs.display, visibility: cs.visibility, opacity: cs.opacity, width: cs.width, height: cs.height };
+    });
+    console.log('DEBUG custom-button box:', box, 'viewport:', viewport, 'style:', style);
+    await page.screenshot({ path: 'artifacts/gameplay-video/debug-main-menu.png', fullPage: true });
+  }
   await page.locator('#custom-button').click();
   await page.waitForSelector('#custom-menu:not(.hidden)');
 
