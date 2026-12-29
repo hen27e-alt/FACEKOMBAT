@@ -1,6 +1,10 @@
 import type { TransformNode } from '@babylonjs/core';
 import { Color3, Vector3 } from '@babylonjs/core';
-import { ATTACK_COOLDOWN, ATTACK_DAMAGE, ATTACK_RANGE, GROUND_Y } from './constants';
+import {
+  ATTACK_COOLDOWN, ATTACK_DAMAGE, BLOCK_STUN, COMBO_STUN_MULTIPLIER, GROUND_Y,
+  HITBOX_FORWARD_OFFSET, HITBOX_RADIUS, HURTBOX_RADIUS, KNOCKBACK_COMBO, KNOCKBACK_LIGHT,
+  PARRY_WINDOW, PERFECT_PARRY_STUN, STUN_PLAYER, STUN_RIVAL,
+} from './constants';
 import type { EmissiveTarget } from './fighters';
 import type { HudElements } from './hud';
 import { setCombatStatus, updateHealth } from './hud';
@@ -15,16 +19,22 @@ export interface CombatRefs {
   hud: HudElements;
 }
 
+/** A sphere hitbox projected `offset` units in front of `origin`, vs. a sphere hurtbox at `target`. */
+function hitboxOverlaps(origin: Vector3, facing: Vector3, target: Vector3): boolean {
+  const hitboxCenter = origin.add(facing.scale(HITBOX_FORWARD_OFFSET));
+  return Vector3.Distance(hitboxCenter, target) <= HITBOX_RADIUS + HURTBOX_RADIUS;
+}
+
 /**
  * Owns attack/block/health/round state and the training-rival AI state
  * machine (approach -> telegraph -> attack -> recover). Calls back into
- * `movementUpdate` mid-frame so gating (can't move while attacking/
- * blocking/stunned) is applied in the same order as the original inline
- * render loop.
+ * `movementUpdate`/`applyPlayerKnockback` mid-frame so gating and knockback
+ * are applied in the same order as the original inline render loop.
  */
 export function createCombatController(
   refs: CombatRefs,
   movementUpdate: (dt: number, canMove: boolean) => void,
+  applyPlayerKnockback: (impulse: Vector3) => void,
   resetMovement: () => void,
   signal: AbortSignal,
 ) {
@@ -37,6 +47,7 @@ export function createCombatController(
   let rivalHealth = 100;
   let playerHealth = 100;
   let blocking = false;
+  let parryWindow = 0;
   let roundOver = false;
   let rivalState: RivalState = 'approach';
   let rivalStateTimer = 0;
@@ -46,6 +57,7 @@ export function createCombatController(
   let playerHitFlash = 0;
   let hitFlash = 0;
   let defeatedTimer = 0;
+  const rivalKnockback = new Vector3(0, 0, 0);
 
   const finishRound = (won: boolean) => {
     if (roundOver) return;
@@ -65,6 +77,7 @@ export function createCombatController(
 
   const startBlock = () => {
     if (!roundOver && attackAnimation <= 0 && playerStun <= 0) {
+      if (!blocking) parryWindow = PARRY_WINDOW; // only the initial press opens the parry window
       blocking = true;
       blockButton.classList.add('active');
     }
@@ -92,6 +105,7 @@ export function createCombatController(
     rivalHealth = 100;
     roundOver = false;
     blocking = false;
+    parryWindow = 0;
     attackCooldown = 0;
     attackAnimation = 0;
     attackHasHit = false;
@@ -103,6 +117,7 @@ export function createCombatController(
     rivalState = 'approach';
     rivalStateTimer = 0;
     rivalCooldown = 0.8;
+    rivalKnockback.setAll(0);
     resetMovement();
     fighter.position.set(0, GROUND_Y, 0);
     fighter.rotation.y = 0;
@@ -134,27 +149,35 @@ export function createCombatController(
     attackAnimation = Math.max(0, attackAnimation - dt);
     hitFlash = Math.max(0, hitFlash - dt);
     defeatedTimer = Math.max(0, defeatedTimer - dt);
+    parryWindow = Math.max(0, parryWindow - dt);
     attackButton.disabled = attackCooldown > 0;
 
     const canMove = playerStun <= 0 && attackAnimation <= 0 && !blocking;
     movementUpdate(dt, canMove);
+
+    // Rival knockback: same decaying-impulse approach as the player's, but
+    // inlined here since the training rival has no movement module of its own.
+    if (rivalKnockback.lengthSquared() > 0.0025) {
+      rival.position.addInPlace(rivalKnockback.scale(dt));
+      rivalKnockback.scaleInPlace(Math.max(0, 1 - 7 * dt));
+    } else {
+      rivalKnockback.setAll(0);
+    }
 
     if (blocking) fighter.scaling.set(0.9, 1.08, 0.9);
     if (attackAnimation > 0 && !blocking) {
       const punchScale = 1 + Math.sin((attackAnimation / 0.22) * Math.PI) * 0.16;
       fighter.scaling.set(punchScale, 1 - (punchScale - 1) * 0.55, punchScale);
       if (!attackHasHit) {
-        const toRival = rival.position.subtract(fighter.position);
-        const distance = toRival.length();
         const facing = new Vector3(Math.sin(fighter.rotation.y), 0, Math.cos(fighter.rotation.y));
-        const inFront = distance > 0 && Vector3.Dot(facing, toRival.normalize()) > 0.35;
-        if (distance <= ATTACK_RANGE && inFront && rivalHealth > 0) {
+        if (rivalHealth > 0 && hitboxOverlaps(fighter.position, facing, rival.position)) {
+          const isCombo = rivalStun > 0;
           rivalHealth = Math.max(0, rivalHealth - ATTACK_DAMAGE);
-          rivalStun = 0.3;
-          rival.position.addInPlace(facing.scale(0.35));
+          rivalStun = isCombo ? STUN_RIVAL * COMBO_STUN_MULTIPLIER : STUN_RIVAL;
+          rivalKnockback.addInPlace(facing.scale(isCombo ? KNOCKBACK_COMBO : KNOCKBACK_LIGHT));
           hitFlash = 0.16;
           attackHasHit = true;
-          setCombatStatus(hud, `פגיעה! נזק ${ATTACK_DAMAGE}`);
+          setCombatStatus(hud, isCombo ? `קומבו! נזק ${ATTACK_DAMAGE}` : `פגיעה! נזק ${ATTACK_DAMAGE}`);
           if (rivalHealth === 0) finishRound(true);
         }
       }
@@ -182,19 +205,25 @@ export function createCombatController(
       } else if (rivalState === 'telegraph' && rivalStateTimer <= 0) {
         rivalState = 'attack';
         rivalStateTimer = 0.18;
-        if (distanceToPlayer < 2.8) {
+        const rivalFacing = new Vector3(Math.sin(rival.rotation.y), 0, Math.cos(rival.rotation.y));
+        if (hitboxOverlaps(rival.position, rivalFacing, fighter.position)) {
           const towardRival = rival.position.subtract(fighter.position);
           const playerFacing = new Vector3(Math.sin(fighter.rotation.y), 0, Math.cos(fighter.rotation.y));
           const guardFacing = towardRival.lengthSquared() > 0
             && Vector3.Dot(playerFacing, towardRival.normalize()) > 0.15;
-          if (blocking && guardFacing) {
+          if (blocking && guardFacing && parryWindow > 0) {
+            setCombatStatus(hud, 'פראי מושלם! היריב המום');
+            rivalStun = PERFECT_PARRY_STUN;
+            rivalKnockback.addInPlace(toPlayer.normalize().scale(KNOCKBACK_COMBO));
+          } else if (blocking && guardFacing) {
             setCombatStatus(hud, 'חסימה מוצלחת!');
-            rivalStun = 0.42;
+            rivalStun = BLOCK_STUN;
           } else {
+            const isCombo = playerStun > 0;
             playerHealth = Math.max(0, playerHealth - 10);
-            playerStun = 0.2;
+            playerStun = isCombo ? STUN_PLAYER * COMBO_STUN_MULTIPLIER : STUN_PLAYER;
             playerHitFlash = 0.2;
-            fighter.position.addInPlace(toPlayer.normalize().scale(0.22));
+            applyPlayerKnockback(toPlayer.normalize().scale(isCombo ? KNOCKBACK_COMBO : KNOCKBACK_LIGHT));
             setCombatStatus(hud, blocking ? 'החסימה לא הייתה בכיוון הנכון' : 'חטפת 10 נזק');
             if (playerHealth === 0) finishRound(false);
           }
