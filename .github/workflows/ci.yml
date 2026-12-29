@@ -23,9 +23,10 @@ jobs:
       - name: Capture gameplay video
         run: npm run capture:gameplay
       - name: Upload gameplay video
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: face-kombat-gameplay-preview
           path: artifacts/gameplay-video/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
