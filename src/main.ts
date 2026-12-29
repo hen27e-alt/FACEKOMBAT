@@ -13,27 +13,44 @@ const main = $('main-menu');
 const modes = $('mode-menu');
 const fighterMenu = $('fighter-menu');
 const upgradesMenu = $('upgrades-menu');
+const customMenu = $('custom-menu');
 const game = $('game-screen');
 const rotate = $('rotate-overlay');
 let selectedMode = '3d';
 let selectedFighter = pilotFighters[0]?.id ?? 'FK01';
 let selectedTeam: string[] = [];
 
+const CUSTOM_FIGHTER: Fighter = {
+  id: 'CUSTOM', nameHe: 'הדמות המשוגעת שלי', name: 'Crazy Fighter', availability: 'pilot',
+};
+
+/** pilotFighters plus the player's own face-capture "crazy fighter", if they've saved one. */
+function getSelectableFighters(): Fighter[] {
+  const profile = loadProfile();
+  return profile.customFighter ? [...pilotFighters, CUSTOM_FIGHTER] : pilotFighters;
+}
+
 function pickRivalDuo(exclude: string[]): [string, string] {
+  // Never picks CUSTOM — the AI rival shouldn't randomly wear the player's
+  // own face.
   const pool = pilotFighters.map(f => f.id).filter(id => !exclude.includes(id));
   const a = pool[Math.floor(Math.random() * pool.length)] ?? 'FK02';
   const b = pool.filter(id => id !== a)[Math.floor(Math.random() * (pool.length - 1))] ?? 'FK03';
   return [a, b];
 }
 
-function show(screen: 'main' | 'modes' | 'fighters' | 'game' | 'upgrades') {
+function show(screen: 'main' | 'modes' | 'fighters' | 'game' | 'upgrades' | 'custom') {
   main.classList.toggle('hidden', screen !== 'main');
   modes.classList.toggle('hidden', screen !== 'modes');
   fighterMenu.classList.toggle('hidden', screen !== 'fighters');
   upgradesMenu.classList.toggle('hidden', screen !== 'upgrades');
+  customMenu.classList.toggle('hidden', screen !== 'custom');
   game.classList.toggle('hidden', screen !== 'game');
   if (screen === 'main') refreshCurrencyPill();
   if (screen === 'upgrades') renderUpgrades();
+  if (screen === 'custom') refreshCustomScreen();
+  if (screen !== 'custom') stopCamera();
+  if (screen === 'fighters') renderFighters();
   if (screen === 'game') {
     updateOrientation();
     if (selectedMode === '2d') {
@@ -55,7 +72,7 @@ function updateOrientation() {
 function renderFighters() {
   const grid = $('fighters-grid');
   grid.innerHTML = '';
-  pilotFighters.forEach((fighter, index) => {
+  getSelectableFighters().forEach((fighter, index) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `fighter-card${fighter.id === selectedFighter ? ' selected' : ''}`;
@@ -97,7 +114,7 @@ function renderUpgrades() {
   currencyLabel.textContent = String(profile.currency);
   const list = $('upgrades-list');
   list.innerHTML = '';
-  pilotFighters.forEach(fighter => {
+  getSelectableFighters().forEach(fighter => {
     const row = document.createElement('div');
     row.className = 'upgrade-row';
     const head = document.createElement('div');
@@ -185,3 +202,92 @@ window.addEventListener('orientationchange', updateOrientation);
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(console.error));
 }
+
+// --- Crazy fighter: face capture via the device camera -------------------
+// The photo never leaves the browser — it's read straight from a local
+// camera stream into a canvas and saved to localStorage as a data: URL
+// (see progression/store.ts). No upload, no server involved.
+let cameraStream: MediaStream | null = null;
+let capturedPhoto: string | null = null;
+
+function stopCamera() {
+  cameraStream?.getTracks().forEach(track => track.stop());
+  cameraStream = null;
+}
+
+function resetCameraUi() {
+  capturedPhoto = null;
+  ($('camera-video') as HTMLVideoElement).classList.add('hidden');
+  $('camera-preview').classList.add('hidden');
+  $('camera-capture').classList.add('hidden');
+  $('camera-retake').classList.add('hidden');
+  $('camera-save').classList.add('hidden');
+  $('camera-start').classList.remove('hidden');
+}
+
+function refreshCustomScreen() {
+  resetCameraUi();
+  const hasCustom = !!loadProfile().customFighter;
+  $('custom-delete').classList.toggle('hidden', !hasCustom);
+  $('camera-status').textContent = hasCustom
+    ? 'יש לך כבר דמות משוגעת שמורה. אפשר לצלם מחדש כדי להחליף אותה.'
+    : 'אין עדיין דמות משוגעת שמורה.';
+}
+
+$('custom-button').addEventListener('click', () => show('custom'));
+$('custom-back').addEventListener('click', () => show('main'));
+
+$('camera-start').addEventListener('click', async () => {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    const video = $('camera-video') as HTMLVideoElement;
+    video.srcObject = cameraStream;
+    video.classList.remove('hidden');
+    $('camera-start').classList.add('hidden');
+    $('camera-capture').classList.remove('hidden');
+    $('camera-status').textContent = 'מצלמה פעילה — מקם את הפנים במרכז ולחץ על "צלם".';
+  } catch {
+    $('camera-status').textContent = 'לא הצלחתי לגשת למצלמה. בדוק הרשאות דפדפן ונסה שוב.';
+  }
+});
+
+$('camera-capture').addEventListener('click', () => {
+  const video = $('camera-video') as HTMLVideoElement;
+  const canvas = $('camera-canvas') as HTMLCanvasElement;
+  const size = Math.min(video.videoWidth || 480, video.videoHeight || 480);
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const sx = ((video.videoWidth || size) - size) / 2;
+  const sy = ((video.videoHeight || size) - size) / 2;
+  ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+  capturedPhoto = canvas.toDataURL('image/jpeg', 0.85);
+  const preview = $('camera-preview') as HTMLImageElement;
+  preview.src = capturedPhoto;
+  preview.classList.remove('hidden');
+  video.classList.add('hidden');
+  $('camera-capture').classList.add('hidden');
+  $('camera-retake').classList.remove('hidden');
+  $('camera-save').classList.remove('hidden');
+  $('camera-status').textContent = 'ככה זה ייראה. אפשר לצלם שוב או לשמור.';
+  stopCamera();
+});
+
+$('camera-retake').addEventListener('click', () => resetCameraUi());
+
+$('camera-save').addEventListener('click', () => {
+  if (!capturedPhoto) return;
+  const profile = loadProfile();
+  profile.customFighter = { photoDataUrl: capturedPhoto };
+  saveProfile(profile);
+  $('camera-status').textContent = 'נשמר! חפש את "הדמות המשוגעת שלי" ברשימת הלוחמים.';
+  $('custom-delete').classList.remove('hidden');
+});
+
+$('custom-delete').addEventListener('click', () => {
+  const profile = loadProfile();
+  delete profile.customFighter;
+  saveProfile(profile);
+  refreshCustomScreen();
+});

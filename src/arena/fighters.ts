@@ -1,5 +1,5 @@
 import {
-  Color3, MeshBuilder, Scene, SceneLoader, StandardMaterial, TransformNode,
+  Color3, MeshBuilder, Scene, SceneLoader, StandardMaterial, Texture, TransformNode,
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 import { GROUND_Y } from './constants';
@@ -44,7 +44,7 @@ export interface FighterHandle {
  * hit-flash effect can tint every submesh of a multi-material glTF import
  * exactly like it tints a single StandardMaterial. Targets can be swapped
  * out later (see createFk01Fighter) once a background asset load resolves. */
-class EmissiveGroup implements EmissiveTarget {
+export class EmissiveGroup implements EmissiveTarget {
   private targets: EmissiveTarget[];
 
   constructor(targets: EmissiveTarget[]) {
@@ -164,15 +164,71 @@ function createFk01Fighter(scene: Scene): FighterHandle {
   };
 }
 
-export function createFighter(scene: Scene, fighterId: string): FighterHandle {
+export function createFighter(scene: Scene, fighterId: string, customPhotoDataUrl?: string): FighterHandle {
   if (fighterId === 'FK01') {
     const handle = createFk01Fighter(scene);
+    handle.root.position.y = GROUND_Y;
+    return handle;
+  }
+  if (fighterId === 'CUSTOM' && customPhotoDataUrl) {
+    const handle = createCustomFighter(scene, customPhotoDataUrl);
     handle.root.position.y = GROUND_Y;
     return handle;
   }
   const handle = createCapsuleFighter(scene, 'pilot-fighter', FIGHTER_PALETTE[fighterId] ?? FIGHTER_PALETTE.FK01);
   handle.root.position.y = GROUND_Y;
   return handle;
+}
+
+/**
+ * "Crazy fighter": the player's own captured face (see src/main.ts's camera
+ * capture flow) on an oversized floating head, over a deliberately tiny,
+ * mismatched goofy body. Pure placeholder-tier primitives, same spirit as
+ * the rest of the roster's capsule blockouts — the joke is the proportions,
+ * not production art. Not visually verified in a real browser in this
+ * session (no camera/headless Chromium available here) — only
+ * typecheck/build were run; CI exercises it with a synthetic fake camera
+ * feed (see scripts/capture-gameplay.mjs), but a real face photo should be
+ * checked once on an actual device.
+ */
+function createCustomFighter(scene: Scene, photoDataUrl: string): FighterHandle {
+  const root = new TransformNode('custom-fighter-root', scene);
+
+  const torso = MeshBuilder.CreateCapsule('custom-torso', { height: 1.0, radius: 0.28 }, scene);
+  torso.position.y = -0.45;
+  torso.parent = root;
+  const torsoMat = new StandardMaterial('custom-torso-mat', scene);
+  torsoMat.diffuseColor = new Color3(1, 0.62, 0.04);
+  torso.material = torsoMat;
+
+  const head = MeshBuilder.CreateSphere('custom-head', { diameter: 1.5, segments: 20 }, scene);
+  head.position.y = 0.95;
+  head.parent = root;
+  const headMat = new StandardMaterial('custom-head-mat', scene);
+  headMat.diffuseTexture = new Texture(photoDataUrl, scene);
+  headMat.specularColor = Color3.Black();
+  head.material = headMat;
+
+  const glove = MeshBuilder.CreateSphere('custom-glove', { diameter: 0.55 }, scene);
+  glove.position.set(0.5, 0.05, 0.25);
+  glove.parent = root;
+  const gloveMat = new StandardMaterial('custom-glove-mat', scene);
+  gloveMat.diffuseColor = new Color3(0.85, 0.07, 0.1);
+  glove.material = gloveMat;
+
+  const legMat = new StandardMaterial('custom-leg-mat', scene);
+  legMat.diffuseColor = new Color3(0.1, 0.85, 0.3);
+  [-0.2, 0.2].forEach((x, index) => {
+    const leg = MeshBuilder.CreateCylinder(
+      `custom-leg-${index}`, { height: 1.2, diameterTop: 0.12, diameterBottom: 0.2 }, scene,
+    );
+    leg.position.set(x, -1.1, 0);
+    leg.parent = root;
+    leg.material = legMat;
+  });
+
+  const emissiveGroup = new EmissiveGroup([torsoMat, headMat, gloveMat, legMat]);
+  return { root, material: emissiveGroup, setMoving: () => {} };
 }
 
 export function createRival(scene: Scene): FighterHandle {
