@@ -14,19 +14,20 @@ async function assertHidden(page, selector, label) {
 }
 
 // #custom-button (see runCrazyFighterFlow) intermittently fails Playwright's
-// click actionability check even though it is genuinely rendered on screen -
-// confirmed via a screenshot and getComputedStyle/isVisible() captured right
-// at the point of failure. Polling isVisible() ourselves with real pauses,
-// then forcing the click once it reports true (or after a few tries
-// regardless), works around whatever briefly unsettles Playwright's own
-// check without masking a real rendering bug.
-async function clickWhenReady(page, selector, { attempts = 8, delayMs = 250 } = {}) {
-  const locator = page.locator(selector);
-  for (let i = 0; i < attempts; i += 1) {
-    if (await locator.isVisible().catch(() => false)) break;
-    await page.waitForTimeout(delayMs);
-  }
-  await locator.click({ force: true });
+// click actionability check immediately after page load, even though
+// getComputedStyle/isVisible()/a screenshot all confirm it is genuinely
+// rendered on screen. isVisible() alone reports true right away, so this
+// isn't a simple "not visible yet" race the usual way - but empirically,
+// giving the page some real wall-clock time to settle after `goto` before
+// attempting the click (observed during debugging: a slow diagnostic path
+// that took ~1-3s before the click made it succeed reliably, while clicking
+// immediately after `goto` did not) avoids it. So wait out a flat settle
+// period first, then force the click (still a real click at the element's
+// actual on-screen position; force only skips Playwright's own recheck,
+// which has disagreed with reality here).
+async function clickWhenReady(page, selector, { settleMs = 1500 } = {}) {
+  await page.waitForTimeout(settleMs);
+  await page.locator(selector).click({ force: true });
 }
 
 async function assertVisible(page, selector, label) {
