@@ -4,6 +4,7 @@ import {
 } from '@babylonjs/core';
 import { ARENA_THEMES, DEFAULT_ARENA_ID, getArenaTheme } from './arenaThemes';
 import type { ArenaTheme } from './arenaThemes';
+import { addAccentLight, createFloorTexture, dressArena } from './arenaDressing';
 
 /**
  * Builds the static arena environment for the given theme: scene
@@ -31,6 +32,7 @@ export function createArenaScene(engine: Engine, arenaId: string = DEFAULT_ARENA
   const floor = MeshBuilder.CreateGround('arena-floor', { width: 24, height: 24 }, scene);
   const floorMaterial = new StandardMaterial('floor-mat', scene);
   floorMaterial.diffuseColor = theme.floor;
+  floorMaterial.diffuseTexture = createFloorTexture(scene, theme);
   floor.material = floorMaterial;
 
   const ring = MeshBuilder.CreateTorus('arena-ring', {
@@ -49,6 +51,9 @@ export function createArenaScene(engine: Engine, arenaId: string = DEFAULT_ARENA
     material.diffuseColor = theme.blockout;
     prop.material = material;
   }
+
+  dressArena(scene, theme);
+  addAccentLight(scene, theme);
 
   return { scene, camera, theme };
 }
