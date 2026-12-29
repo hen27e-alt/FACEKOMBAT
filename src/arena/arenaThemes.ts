@@ -18,6 +18,12 @@ export interface ArenaTheme {
   propPrimary: Color3;
   propAccent: Color3;
   npc: Color3;
+  /** PBR surface response for the floor — how shiny/rough and how metallic it reads. */
+  floorRoughness: number;
+  floorMetallic: number;
+  /** Fog tint + density, so distance fades into the arena's own mood instead of flat clear color. */
+  fogColor: Color3;
+  fogDensity: number;
 }
 
 export const ARENA_THEMES: Record<string, ArenaTheme> = {
@@ -32,6 +38,10 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     propPrimary: new Color3(0.88, 0.9, 0.92),
     propAccent: new Color3(0.4, 0.7, 0.85),
     npc: new Color3(0.65, 0.78, 0.8),
+    floorRoughness: 0.25,
+    floorMetallic: 0.04,
+    fogColor: new Color3(0.78, 0.82, 0.86),
+    fogDensity: 0.012,
   },
   AR12: {
     id: 'AR12',
@@ -44,6 +54,10 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     propPrimary: new Color3(0.85, 0.65, 0.15),
     propAccent: new Color3(0.9, 0.1, 0.15),
     npc: new Color3(0.2, 0.18, 0.22),
+    floorRoughness: 0.75,
+    floorMetallic: 0.0,
+    fogColor: new Color3(0.1, 0.03, 0.06),
+    fogDensity: 0.018,
   },
   AR06: {
     id: 'AR06',
@@ -56,6 +70,10 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     propPrimary: new Color3(0.95, 0.85, 0.5),
     propAccent: new Color3(0.2, 0.55, 0.3),
     npc: new Color3(0.9, 0.6, 0.45),
+    floorRoughness: 0.95,
+    floorMetallic: 0.0,
+    fogColor: new Color3(0.55, 0.75, 0.88),
+    fogDensity: 0.008,
   },
 };
 

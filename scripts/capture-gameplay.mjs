@@ -174,6 +174,28 @@ async function run2DFlow(page) {
   await page.waitForSelector('#fighter-menu:not(.hidden)');
 }
 
+// TEMPORARY: visually verify PBR materials + post-processing (bloom/SSAO/fog)
+// via a real screenshot. Removed once confirmed.
+async function dumpArenaScreenshot(page, arenaId) {
+  await page.goto(baseURL, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /כניסה לזירה/ }).click();
+  await page.getByRole('button', { name: /התחל קרב ניסיון/ }).click();
+  await page.waitForSelector('#fighters-grid .fighter-card');
+  await page.locator('#fighter-confirm').click();
+  await page.waitForSelector('#arena-menu:not(.hidden)');
+  await page.locator(`#arenas-grid .arena-card[data-arena-id="${arenaId}"]`).click();
+  await page.locator('#arena-confirm').click();
+  await page.waitForSelector('#game-canvas');
+  await page.waitForTimeout(2200);
+  const shot = await page.locator('#game-canvas').screenshot({ type: 'jpeg', quality: 50 });
+  const b64 = shot.toString('base64');
+  console.log(`DEBUG SCREENSHOT ${arenaId} BEGIN`);
+  for (let i = 0; i < b64.length; i += 2000) console.log(b64.slice(i, i + 2000));
+  console.log(`DEBUG SCREENSHOT ${arenaId} END`);
+  await page.locator('#exit-game').click();
+  await page.waitForSelector('#fighter-menu:not(.hidden)');
+}
+
 let browser;
 try {
   await mkdir('artifacts/gameplay-video', { recursive: true });
@@ -215,6 +237,9 @@ try {
   await runCrazyFighterFlow(page);
   await run3DFlow(page);
   await run2DFlow(page);
+  await dumpArenaScreenshot(page, 'AR15');
+  await dumpArenaScreenshot(page, 'AR12');
+  await dumpArenaScreenshot(page, 'AR06');
 
   if (errors.length) throw new Error('Browser runtime/console errors: ' + errors.join(' | '));
   await context.close();

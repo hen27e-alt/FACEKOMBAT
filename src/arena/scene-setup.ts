@@ -1,10 +1,11 @@
 import {
   ArcRotateCamera, Color3, Engine, HemisphericLight, MeshBuilder,
-  Scene, StandardMaterial, Vector3,
+  PBRMaterial, Scene, Vector3,
 } from '@babylonjs/core';
 import { ARENA_THEMES, DEFAULT_ARENA_ID, getArenaTheme } from './arenaThemes';
 import type { ArenaTheme } from './arenaThemes';
 import { addAccentLight, createFloorTexture, dressArena } from './arenaDressing';
+import { applyArenaPostProcessing } from './postProcessing';
 
 /**
  * Builds the static arena environment for the given theme: scene
@@ -30,30 +31,38 @@ export function createArenaScene(engine: Engine, arenaId: string = DEFAULT_ARENA
   new HemisphericLight('arena-light', new Vector3(0, 1, 0), scene).intensity = 0.95;
 
   const floor = MeshBuilder.CreateGround('arena-floor', { width: 24, height: 24 }, scene);
-  const floorMaterial = new StandardMaterial('floor-mat', scene);
-  floorMaterial.diffuseColor = theme.floor;
-  floorMaterial.diffuseTexture = createFloorTexture(scene, theme);
+  const floorMaterial = new PBRMaterial('floor-mat', scene);
+  floorMaterial.albedoColor = theme.floor;
+  floorMaterial.albedoTexture = createFloorTexture(scene, theme);
+  floorMaterial.roughness = theme.floorRoughness;
+  floorMaterial.metallic = theme.floorMetallic;
   floor.material = floorMaterial;
 
   const ring = MeshBuilder.CreateTorus('arena-ring', {
     diameter: 17, thickness: 0.12, tessellation: 96,
   }, scene);
   ring.position.y = 0.08;
-  const ringMaterial = new StandardMaterial('ring-mat', scene);
+  const ringMaterial = new PBRMaterial('ring-mat', scene);
+  ringMaterial.albedoColor = theme.ring.scale(0.3);
   ringMaterial.emissiveColor = theme.ring;
+  ringMaterial.roughness = 0.35;
+  ringMaterial.metallic = 0.2;
   ring.material = ringMaterial;
 
   for (let i = 0; i < 8; i++) {
     const angle = (Math.PI * 2 * i) / 8;
     const prop = MeshBuilder.CreateBox(`blockout-prop-${i}`, { size: 1.1 }, scene);
     prop.position.set(Math.cos(angle) * 8, 0.55, Math.sin(angle) * 8);
-    const material = new StandardMaterial(`prop-mat-${i}`, scene);
-    material.diffuseColor = theme.blockout;
+    const material = new PBRMaterial(`prop-mat-${i}`, scene);
+    material.albedoColor = theme.blockout;
+    material.roughness = 0.7;
+    material.metallic = 0.05;
     prop.material = material;
   }
 
   dressArena(scene, theme);
   addAccentLight(scene, theme);
+  applyArenaPostProcessing(scene, camera, theme);
 
   return { scene, camera, theme };
 }
