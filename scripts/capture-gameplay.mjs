@@ -72,7 +72,7 @@ async function runCrazyFighterFlow(page) {
     for (let i = 0; i < b64.length; i += 2000) console.log(b64.slice(i, i + 2000));
     console.log('DEBUG SCREENSHOT END');
   }
-  await page.locator('#custom-button').click();
+  await page.locator('#custom-button').click({ force: true, timeout: 5000 });
   await page.waitForSelector('#custom-menu:not(.hidden)');
 
   await page.locator('#camera-start').click();
