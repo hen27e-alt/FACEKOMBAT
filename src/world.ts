@@ -56,6 +56,7 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
   const combat = createCombatController(
     { fighter, fighterMaterial, rival, rivalMaterial, hud },
     movement.update,
+    movement.applyKnockback,
     movement.reset,
     signal,
   );

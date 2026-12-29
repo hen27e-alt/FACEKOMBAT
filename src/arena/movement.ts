@@ -1,6 +1,6 @@
 import type { ArcRotateCamera, TransformNode } from '@babylonjs/core';
 import { Vector3 } from '@babylonjs/core';
-import { ARENA_LIMIT, GRAVITY, GROUND_Y, JUMP_SPEED, PLAYER_SPEED } from './constants';
+import { ARENA_LIMIT, GRAVITY, GROUND_Y, JUMP_SPEED, KNOCKBACK_DECAY, PLAYER_SPEED } from './constants';
 import type { MoveInput } from './controls';
 
 /**
@@ -20,12 +20,18 @@ export function createMovementController(
 ) {
   let verticalVelocity = 0;
   let grounded = true;
+  const knockback = new Vector3(0, 0, 0);
 
   jumpButton.addEventListener('click', () => {
     if (!grounded) return;
     grounded = false;
     verticalVelocity = JUMP_SPEED;
   }, { signal });
+
+  /** Adds an instantaneous knockback impulse (units/second); it decays on its own. */
+  function applyKnockback(impulse: Vector3) {
+    knockback.addInPlace(impulse);
+  }
 
   function update(dt: number, canMove: boolean) {
     const forward = new Vector3(Math.sin(camera.alpha), 0, Math.cos(camera.alpha));
@@ -36,10 +42,22 @@ export function createMovementController(
     if (isWalking) {
       movement.normalize().scaleInPlace(PLAYER_SPEED * dt);
       fighter.position.addInPlace(movement);
+    }
+
+    // Knockback applies even while stunned/attacking/blocking (canMove
+    // false) — getting hit should still push you, unlike voluntary movement.
+    if (knockback.lengthSquared() > 0.0025) {
+      fighter.position.addInPlace(knockback.scale(dt));
+      knockback.scaleInPlace(Math.max(0, 1 - KNOCKBACK_DECAY * dt));
+    } else {
+      knockback.setAll(0);
+    }
+
+    if (isWalking || knockback.lengthSquared() > 0.0025) {
       fighter.position.x = Math.max(-ARENA_LIMIT, Math.min(ARENA_LIMIT, fighter.position.x));
       fighter.position.z = Math.max(-ARENA_LIMIT, Math.min(ARENA_LIMIT, fighter.position.z));
-      fighter.rotation.y = Math.atan2(movement.x, movement.z);
     }
+    if (isWalking) fighter.rotation.y = Math.atan2(movement.x, movement.z);
 
     if (!grounded) {
       verticalVelocity -= GRAVITY * dt;
@@ -55,7 +73,8 @@ export function createMovementController(
   function reset() {
     grounded = true;
     verticalVelocity = 0;
+    knockback.setAll(0);
   }
 
-  return { update, reset };
+  return { update, reset, applyKnockback };
 }
