@@ -32,6 +32,8 @@ try {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /כניסה לזירה/ }).click();
   await page.getByRole('button', { name: /התחל קרב ניסיון/ }).click();
+  await page.waitForSelector('#fighters-grid .fighter-card');
+  await page.getByRole('button', { name: /לזירה/ }).click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
 
