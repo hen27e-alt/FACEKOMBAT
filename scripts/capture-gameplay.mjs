@@ -41,7 +41,31 @@ async function runCrazyFighterFlow(page) {
       const cs = getComputedStyle(el);
       return { display: cs.display, visibility: cs.visibility, opacity: cs.opacity, width: cs.width, height: cs.height };
     });
-    console.log('DEBUG custom-button box:', box, 'viewport:', viewport, 'style:', style);
+    const isVisible = await page.locator('#custom-button').isVisible();
+    const ancestors = await page.locator('#custom-button').evaluate(el => {
+      const chain = [];
+      let node = el;
+      while (node) {
+        if (node.nodeType === 1) {
+          const cs = getComputedStyle(node);
+          const rect = node.getBoundingClientRect();
+          chain.push({
+            tag: node.tagName,
+            id: node.id || null,
+            cls: node.className || null,
+            display: cs.display,
+            visibility: cs.visibility,
+            opacity: cs.opacity,
+            overflow: cs.overflow,
+            rect: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+          });
+        }
+        node = node.parentElement;
+      }
+      return chain;
+    });
+    console.log('DEBUG custom-button box:', box, 'viewport:', viewport, 'style:', style, 'isVisible:', isVisible);
+    console.log('DEBUG ancestor chain:', JSON.stringify(ancestors, null, 1));
     await page.screenshot({ path: 'artifacts/gameplay-video/debug-main-menu.png', fullPage: true });
   }
   await page.locator('#custom-button').click();
