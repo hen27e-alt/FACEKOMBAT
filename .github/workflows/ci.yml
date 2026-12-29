@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "work/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-gameplay-capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run validation, typecheck and production build
+        run: npm test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Capture gameplay video
+        run: npm run capture:gameplay
+      - name: Upload gameplay video
+        uses: actions/upload-artifact@v4
+        with:
+          name: face-kombat-gameplay-preview
+          path: artifacts/gameplay-video/
+          if-no-files-found: error
+          retention-days: 14
