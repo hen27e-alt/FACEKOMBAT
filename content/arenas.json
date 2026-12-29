@@ -1186,5 +1186,1489 @@
       "recover-return"
     ],
     "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR31",
+    "name": "Carmel Bazaar",
+    "nameHe": "שוק הכרמל",
+    "theme": "Market",
+    "availability": "locked",
+    "uniqueProps": [
+      "crate stacks",
+      "olive trays",
+      "ice blocks",
+      "fruit carts",
+      "striped awnings"
+    ],
+    "interactiveNPC": [
+      "vendors",
+      "shoppers",
+      "haggler"
+    ],
+    "uniqueEvents": [
+      "awning collapse",
+      "cart pileup"
+    ],
+    "signatureDestruction": "a full vendor stall collapsing in a domino chain",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR32",
+    "name": "Kibbutz Dining Hall",
+    "nameHe": "חדר האוכל של הקיבוץ",
+    "theme": "Communal dining",
+    "availability": "locked",
+    "uniqueProps": [
+      "metal trays",
+      "soup pots",
+      "long benches",
+      "serving carts",
+      "water jugs"
+    ],
+    "interactiveNPC": [
+      "members",
+      "cook",
+      "dishwasher"
+    ],
+    "uniqueEvents": [
+      "spilled-soup flood",
+      "bench domino"
+    ],
+    "signatureDestruction": "an industrial soup pot flooding the floor",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR33",
+    "name": "Pita Alley",
+    "nameHe": "רחוב הפלאפל",
+    "theme": "Street food",
+    "availability": "locked",
+    "uniqueProps": [
+      "fryer baskets",
+      "falafel balls",
+      "plastic tables",
+      "oil drums",
+      "menu boards"
+    ],
+    "interactiveNPC": [
+      "vendors",
+      "line of customers",
+      "food blogger"
+    ],
+    "uniqueEvents": [
+      "oil-drum avalanche",
+      "fryer flare-up"
+    ],
+    "signatureDestruction": "a stacked wall of oil drums toppling",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR34",
+    "name": "Boot Camp Yard",
+    "nameHe": "בסיס הטירונות",
+    "theme": "Military comedy",
+    "availability": "locked",
+    "uniqueProps": [
+      "sandbags",
+      "stretchers",
+      "helmets",
+      "field cots",
+      "ammo crates (empty)",
+      "canteen cups"
+    ],
+    "interactiveNPC": [
+      "recruits",
+      "shouting commander",
+      "a drill sergeant's assistant"
+    ],
+    "uniqueEvents": [
+      "barbed-wire tear",
+      "tent collapse"
+    ],
+    "signatureDestruction": "the command tent collapsing on everyone inside",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR35",
+    "name": "Night Promenade",
+    "nameHe": "הטיילת בלילה",
+    "theme": "Beachfront nightlife",
+    "availability": "locked",
+    "uniqueProps": [
+      "e-bikes",
+      "juice-bar stools",
+      "beach loungers",
+      "life rings",
+      "string lights"
+    ],
+    "interactiveNPC": [
+      "joggers",
+      "street vendor",
+      "lifeguard"
+    ],
+    "uniqueEvents": [
+      "fountain burst",
+      "e-bike pileup"
+    ],
+    "signatureDestruction": "a seafront fountain bursting over the arena",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR36",
+    "name": "Study Hall",
+    "nameHe": "בית המדרש",
+    "theme": "Study hall comedy",
+    "availability": "locked",
+    "uniqueProps": [
+      "stacked books",
+      "reading stands",
+      "folding chairs",
+      "desk lamps",
+      "prayer-book stands",
+      "coat hooks"
+    ],
+    "interactiveNPC": [
+      "students",
+      "teacher",
+      "a janitor"
+    ],
+    "uniqueEvents": [
+      "bookcase collapse",
+      "lamp short-circuit"
+    ],
+    "signatureDestruction": "a full bookcase toppling into a paper avalanche",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR37",
+    "name": "Open-Space Startup",
+    "nameHe": "הסטארטאפ",
+    "theme": "Tech office",
+    "availability": "locked",
+    "uniqueProps": [
+      "standing desks",
+      "office chairs",
+      "coffee machine",
+      "whiteboards",
+      "standing-desk monitors"
+    ],
+    "interactiveNPC": [
+      "employees",
+      "panicking founder",
+      "an investor on a video call"
+    ],
+    "uniqueEvents": [
+      "rolling-chair chase",
+      "whiteboard collapse"
+    ],
+    "signatureDestruction": "a row of rolling chairs crashing into the glass wall",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR38",
+    "name": "Banquet Kitchen",
+    "nameHe": "מטבח אולם האירועים",
+    "theme": "Event kitchen",
+    "availability": "locked",
+    "uniqueProps": [
+      "stock pots",
+      "dessert trays",
+      "industrial ovens",
+      "kitchen carts",
+      "champagne flutes"
+    ],
+    "interactiveNPC": [
+      "chefs",
+      "waiters",
+      "an event planner"
+    ],
+    "uniqueEvents": [
+      "giant cake explosion",
+      "oven flare-up"
+    ],
+    "signatureDestruction": "an enormous wedding cake exploding across the arena",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR39",
+    "name": "Celebration Hall",
+    "nameHe": "אולם השמחות",
+    "theme": "Family celebration",
+    "availability": "locked",
+    "uniqueProps": [
+      "round tables",
+      "plastic chairs",
+      "hummus trays",
+      "heavy balloons",
+      "party favors"
+    ],
+    "interactiveNPC": [
+      "dancing grandmother",
+      "DJ",
+      "kids",
+      "a photographer"
+    ],
+    "uniqueEvents": [
+      "circle-dance chaos",
+      "balloon-arch collapse"
+    ],
+    "signatureDestruction": "the balloon arch collapsing over the dance floor",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR40",
+    "name": "Desert Camp",
+    "nameHe": "מחנה הבדואים",
+    "theme": "Desert hospitality",
+    "availability": "locked",
+    "uniqueProps": [
+      "floor cushions",
+      "copper kettle",
+      "rugs",
+      "tent poles",
+      "camel saddles"
+    ],
+    "interactiveNPC": [
+      "hosts",
+      "lost tourist",
+      "a camel"
+    ],
+    "uniqueEvents": [
+      "tent collapse",
+      "campfire scatter"
+    ],
+    "signatureDestruction": "the main tent collapsing on top of the fight",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR41",
+    "name": "Construction Site",
+    "nameHe": "אתר הבנייה",
+    "theme": "Construction",
+    "availability": "locked",
+    "uniqueProps": [
+      "bricks",
+      "paint buckets",
+      "hard hats",
+      "rebar bundles",
+      "wheelbarrows"
+    ],
+    "interactiveNPC": [
+      "workers",
+      "engineer",
+      "site inspector"
+    ],
+    "uniqueEvents": [
+      "scaffold collapse",
+      "crane swing"
+    ],
+    "signatureDestruction": "a support scaffold collapsing in sections",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR42",
+    "name": "Cell Block Yard",
+    "nameHe": "חצר הכלא",
+    "theme": "Prison yard comedy",
+    "availability": "locked",
+    "uniqueProps": [
+      "dumbbells",
+      "gym mats",
+      "meal trays",
+      "laundry carts",
+      "basketball hoops"
+    ],
+    "interactiveNPC": [
+      "inmates",
+      "guard",
+      "a visiting lawyer"
+    ],
+    "uniqueEvents": [
+      "water-pipe burst",
+      "yard siren panic"
+    ],
+    "signatureDestruction": "a yard water pipe bursting into a geyser",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR43",
+    "name": "Contestants' House",
+    "nameHe": "בית המתמודדים",
+    "theme": "Reality-show set",
+    "availability": "locked",
+    "uniqueProps": [
+      "couch cushions",
+      "boom microphones",
+      "host's table",
+      "confessional chair",
+      "luggage bags"
+    ],
+    "interactiveNPC": [
+      "contestants",
+      "producer",
+      "a camera operator"
+    ],
+    "uniqueEvents": [
+      "set-wall collapse",
+      "live-feed glitch"
+    ],
+    "signatureDestruction": "a studio set wall collapsing to reveal the crew behind it",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR44",
+    "name": "Carnival Midway",
+    "nameHe": "לונה פארק",
+    "theme": "Carnival",
+    "availability": "locked",
+    "uniqueProps": [
+      "giant prize plushies",
+      "spinning chairs",
+      "neon signs",
+      "ticket booths",
+      "ticket rolls"
+    ],
+    "interactiveNPC": [
+      "ride operator",
+      "kids",
+      "a balloon-animal vendor"
+    ],
+    "uniqueEvents": [
+      "runaway coaster car",
+      "ferris-wheel flicker"
+    ],
+    "signatureDestruction": "a runaway roller-coaster car breaking loose",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR45",
+    "name": "Safari Park",
+    "nameHe": "הספארי",
+    "theme": "Zoo/safari",
+    "availability": "locked",
+    "uniqueProps": [
+      "feed buckets",
+      "portable fences",
+      "warning signs",
+      "binoculars",
+      "rope barriers"
+    ],
+    "interactiveNPC": [
+      "zookeepers",
+      "tourists",
+      "escaped parrot",
+      "a safari guide"
+    ],
+    "uniqueEvents": [
+      "animal-pen breach",
+      "feed-truck tip"
+    ],
+    "signatureDestruction": "a pen gate breaking open and animals scattering",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR46",
+    "name": "Big Top Circus",
+    "nameHe": "הקרקס",
+    "theme": "Circus",
+    "availability": "locked",
+    "uniqueProps": [
+      "juggling balls",
+      "springboard",
+      "elephant saddle",
+      "rigging ropes",
+      "unicycle"
+    ],
+    "interactiveNPC": [
+      "clown",
+      "acrobat",
+      "a ringmaster"
+    ],
+    "uniqueEvents": [
+      "human-cannon misfire",
+      "tightrope snap"
+    ],
+    "signatureDestruction": "the human cannon misfiring a performer across the arena",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR47",
+    "name": "Strike Zone Bowling",
+    "nameHe": "מסלולי הבאולינג",
+    "theme": "Bowling alley",
+    "availability": "locked",
+    "uniqueProps": [
+      "bowling balls",
+      "pins",
+      "rental shoes",
+      "scoreboards",
+      "scoring screens"
+    ],
+    "interactiveNPC": [
+      "players",
+      "shoe attendant",
+      "a league commentator"
+    ],
+    "uniqueEvents": [
+      "pinsetter malfunction",
+      "gutter flood"
+    ],
+    "signatureDestruction": "the pinsetter machine firing pins across the lanes",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR48",
+    "name": "Frost Rink",
+    "nameHe": "אולם ההחלקה על קרח",
+    "theme": "Ice rink",
+    "availability": "locked",
+    "uniqueProps": [
+      "bench seats",
+      "ice-resurfacer brush",
+      "glass panels",
+      "skate guards",
+      "zamboni-style ice brush"
+    ],
+    "interactiveNPC": [
+      "skaters",
+      "referee",
+      "a figure-skating coach"
+    ],
+    "uniqueEvents": [
+      "ice-crack spread",
+      "glass-panel shatter"
+    ],
+    "signatureDestruction": "the ice sheet cracking open under the fight",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR49",
+    "name": "Wave Pool Park",
+    "nameHe": "פארק המים",
+    "theme": "Water park",
+    "availability": "locked",
+    "uniqueProps": [
+      "inner tubes",
+      "slide sections",
+      "pool noodles",
+      "lifeguard chair",
+      "beach balls"
+    ],
+    "interactiveNPC": [
+      "lifeguards",
+      "families",
+      "a snack-bar vendor"
+    ],
+    "uniqueEvents": [
+      "wave-machine surge",
+      "slide detachment"
+    ],
+    "signatureDestruction": "the wave machine surging and flooding the whole arena",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR50",
+    "name": "Skyline Rooftop Bar",
+    "nameHe": "הבר על הגג",
+    "theme": "Rooftop lounge",
+    "availability": "locked",
+    "uniqueProps": [
+      "lounge chairs",
+      "cocktail coolers",
+      "patio umbrellas",
+      "string lights",
+      "ice buckets"
+    ],
+    "interactiveNPC": [
+      "bartender",
+      "patrons",
+      "a rooftop DJ"
+    ],
+    "uniqueEvents": [
+      "glass-wall shatter",
+      "jacuzzi overflow"
+    ],
+    "signatureDestruction": "the glass parapet shattering to reveal the skyline drop",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR51",
+    "name": "Graffiti Skate Park",
+    "nameHe": "פארק הסקייט",
+    "theme": "Skate park",
+    "availability": "locked",
+    "uniqueProps": [
+      "skateboards",
+      "spray cans",
+      "ramps",
+      "trash cans",
+      "helmets"
+    ],
+    "interactiveNPC": [
+      "skaters",
+      "security guard",
+      "a park ranger"
+    ],
+    "uniqueEvents": [
+      "ramp collapse",
+      "spray-paint cloud"
+    ],
+    "signatureDestruction": "a full quarter-pipe ramp collapsing",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR52",
+    "name": "Lecture Hall",
+    "nameHe": "אולם ההרצאות",
+    "theme": "University",
+    "availability": "locked",
+    "uniqueProps": [
+      "laptops",
+      "notebooks",
+      "folding seats",
+      "podium",
+      "water bottles"
+    ],
+    "interactiveNPC": [
+      "students",
+      "professor",
+      "a teaching assistant"
+    ],
+    "uniqueEvents": [
+      "projector-screen fall",
+      "seat-row collapse"
+    ],
+    "signatureDestruction": "the tiered seating collapsing row by row",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR53",
+    "name": "Command Room",
+    "nameHe": "חדר המצב",
+    "theme": "Control room",
+    "availability": "locked",
+    "uniqueProps": [
+      "monitors",
+      "office phones",
+      "rolling chairs",
+      "security cameras",
+      "radio headsets"
+    ],
+    "interactiveNPC": [
+      "officers",
+      "analysts",
+      "a radio operator"
+    ],
+    "uniqueEvents": [
+      "blackout flicker",
+      "map-table collapse"
+    ],
+    "signatureDestruction": "every monitor wall going dark then red at once",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR54",
+    "name": "Wood-Fire Pizzeria",
+    "nameHe": "מטבח הפיצרייה",
+    "theme": "Pizzeria kitchen",
+    "availability": "locked",
+    "uniqueProps": [
+      "dough balls",
+      "pizza trays",
+      "pizza cutters",
+      "delivery boxes",
+      "flour sacks"
+    ],
+    "interactiveNPC": [
+      "pizzaiolo",
+      "delivery rider",
+      "a dough-tossing apprentice"
+    ],
+    "uniqueEvents": [
+      "oven flare-up",
+      "dough explosion"
+    ],
+    "signatureDestruction": "the wood-fire oven bursting into flame",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR55",
+    "name": "Spin Salon",
+    "nameHe": "המספרה",
+    "theme": "Hair salon",
+    "availability": "locked",
+    "uniqueProps": [
+      "swivel chairs",
+      "hair dryers",
+      "gel bottles",
+      "mirrors",
+      "spray bottles"
+    ],
+    "interactiveNPC": [
+      "barber",
+      "clients",
+      "a receptionist"
+    ],
+    "uniqueEvents": [
+      "swivel-chair spin-attack",
+      "mirror shatter"
+    ],
+    "signatureDestruction": "a full wall of mirrors shattering in sequence",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR56",
+    "name": "Flatpack Furniture Hall",
+    "nameHe": "רהיטי הקרטון הצפוני",
+    "theme": "Furniture showroom",
+    "availability": "locked",
+    "uniqueProps": [
+      "giant cushions",
+      "flat-pack boxes",
+      "floor lamps",
+      "display sofas",
+      "allen-key bins"
+    ],
+    "interactiveNPC": [
+      "lost shoppers",
+      "sales clerk",
+      "a lost child"
+    ],
+    "uniqueEvents": [
+      "shelf domino collapse",
+      "showroom maze reveal"
+    ],
+    "signatureDestruction": "a full aisle of shelving toppling in a domino chain",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR57",
+    "name": "Circuit Row Electronics",
+    "nameHe": "חנות האלקטרוניקה",
+    "theme": "Electronics store",
+    "availability": "locked",
+    "uniqueProps": [
+      "TV boxes",
+      "speakers",
+      "TV stands",
+      "demo remotes",
+      "charging cables"
+    ],
+    "interactiveNPC": [
+      "sales staff",
+      "sneaky shoplifter",
+      "a tech-support clerk"
+    ],
+    "uniqueEvents": [
+      "TV-wall power surge",
+      "speaker feedback screech"
+    ],
+    "signatureDestruction": "an entire wall of display TVs sparking and going out at once",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR58",
+    "name": "Showroom Motors",
+    "nameHe": "אולם תצוגת הרכב",
+    "theme": "Car showroom",
+    "availability": "locked",
+    "uniqueProps": [
+      "price banners",
+      "waiting chairs",
+      "oversized price signs",
+      "velvet ropes",
+      "key racks"
+    ],
+    "interactiveNPC": [
+      "sales agent",
+      "customers",
+      "a finance-office clerk"
+    ],
+    "uniqueEvents": [
+      "display-car tip-over",
+      "banner avalanche"
+    ],
+    "signatureDestruction": "a showroom car tipping onto its side",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR59",
+    "name": "Coop Farm",
+    "nameHe": "הלול",
+    "theme": "Farm",
+    "availability": "locked",
+    "uniqueProps": [
+      "eggs",
+      "feed sacks",
+      "buckets",
+      "wooden fences",
+      "wheelbarrows"
+    ],
+    "interactiveNPC": [
+      "farmer",
+      "a flock of chickens",
+      "a veterinarian"
+    ],
+    "uniqueEvents": [
+      "chicken stampede",
+      "fence collapse"
+    ],
+    "signatureDestruction": "the whole chicken coop fence collapsing in a feathery stampede",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR60",
+    "name": "Hillside Winery",
+    "nameHe": "היקב",
+    "theme": "Winery",
+    "availability": "locked",
+    "uniqueProps": [
+      "wine barrels",
+      "bottle racks",
+      "grape crates",
+      "tasting cups",
+      "corkscrews"
+    ],
+    "interactiveNPC": [
+      "vintner",
+      "tasting tourists",
+      "a sommelier"
+    ],
+    "uniqueEvents": [
+      "rolling-barrel chain",
+      "rack collapse"
+    ],
+    "signatureDestruction": "a giant barrel rolling through and flattening everything in its path",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR61",
+    "name": "Costume Con Floor",
+    "nameHe": "כנס התחפושות",
+    "theme": "Pop-culture convention",
+    "availability": "locked",
+    "uniqueProps": [
+      "foam shields",
+      "foam swords",
+      "giant figurines",
+      "poster walls",
+      "autograph boards"
+    ],
+    "interactiveNPC": [
+      "cosplayers",
+      "booth vendor",
+      "a convention photographer"
+    ],
+    "uniqueEvents": [
+      "poster-wall collapse",
+      "booth domino"
+    ],
+    "signatureDestruction": "the poster wall falling to reveal the backstage crew",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR62",
+    "name": "Mad Science Lab",
+    "nameHe": "המעבדה המטורפת",
+    "theme": "Mad-science lab",
+    "availability": "locked",
+    "uniqueProps": [
+      "bubbling flasks",
+      "chemical vials",
+      "glass cabinets",
+      "control panels",
+      "safety goggles"
+    ],
+    "interactiveNPC": [
+      "scientist",
+      "nervous assistant",
+      "a lab-safety inspector"
+    ],
+    "uniqueEvents": [
+      "experiment overload",
+      "colored-smoke burst"
+    ],
+    "signatureDestruction": "the main experiment overloading and filling the arena with colored smoke",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR63",
+    "name": "Sunken Pyramid",
+    "nameHe": "הפירמידה",
+    "theme": "Ancient tomb",
+    "availability": "locked",
+    "uniqueProps": [
+      "clay urns",
+      "golden statuettes",
+      "torch poles",
+      "stone tablets",
+      "sand piles"
+    ],
+    "interactiveNPC": [
+      "archaeologist",
+      "tomb raider",
+      "a museum curator"
+    ],
+    "uniqueEvents": [
+      "trapdoor opening",
+      "torch-fueled collapse"
+    ],
+    "signatureDestruction": "a trapdoor opening beneath the fight into a hidden chamber",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR64",
+    "name": "Keep's Throne Room",
+    "nameHe": "חדר הטרון בטירה",
+    "theme": "Medieval castle",
+    "availability": "locked",
+    "uniqueProps": [
+      "shields",
+      "metal plates",
+      "tankards",
+      "banner poles",
+      "candle stands"
+    ],
+    "interactiveNPC": [
+      "knight",
+      "court jester",
+      "a royal herald"
+    ],
+    "uniqueEvents": [
+      "banner collapse",
+      "stone-wall breach"
+    ],
+    "signatureDestruction": "a castle wall breaching open onto the moat",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR65",
+    "name": "Canal Walkway",
+    "nameHe": "תעלות הסירות",
+    "theme": "Canal city",
+    "availability": "locked",
+    "uniqueProps": [
+      "gondola oars",
+      "cafe tables",
+      "potted plants",
+      "mooring posts",
+      "striped mooring poles"
+    ],
+    "interactiveNPC": [
+      "gondolier",
+      "tourists",
+      "a souvenir seller"
+    ],
+    "uniqueEvents": [
+      "gondola set adrift",
+      "cafe-table pileup"
+    ],
+    "signatureDestruction": "a gondola breaking loose and drifting through the fight",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR66",
+    "name": "Deep Sub Corridor",
+    "nameHe": "הצוללת",
+    "theme": "Submarine",
+    "availability": "locked",
+    "uniqueProps": [
+      "emergency valves",
+      "equipment crates",
+      "oxygen tanks",
+      "oxygen masks",
+      "periscope housing"
+    ],
+    "interactiveNPC": [
+      "crew",
+      "captain",
+      "an engineer"
+    ],
+    "uniqueEvents": [
+      "corridor flooding",
+      "valve burst"
+    ],
+    "signatureDestruction": "a burst pipe flooding the corridor around the fighters",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR67",
+    "name": "Live News Desk",
+    "nameHe": "אולפן החדשות",
+    "theme": "News studio",
+    "availability": "locked",
+    "uniqueProps": [
+      "cameras",
+      "microphones",
+      "anchor desk",
+      "teleprompters",
+      "cue cards"
+    ],
+    "interactiveNPC": [
+      "anchor",
+      "director",
+      "a weather presenter"
+    ],
+    "uniqueEvents": [
+      "set-wall glitch",
+      "live feed leak"
+    ],
+    "signatureDestruction": "the studio backdrop screen glitching open across every monitor in the arena",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR68",
+    "name": "Corner Boxing Gym",
+    "nameHe": "אולם האגרוף",
+    "theme": "Boxing gym",
+    "availability": "locked",
+    "uniqueProps": [
+      "giant boxing gloves",
+      "sandbags",
+      "towels",
+      "water buckets",
+      "scoreboards"
+    ],
+    "interactiveNPC": [
+      "coach",
+      "sparring partners",
+      "a cut-man"
+    ],
+    "uniqueEvents": [
+      "ring-rope tear",
+      "sandbag swing"
+    ],
+    "signatureDestruction": "the ring ropes tearing loose and spilling the fight into the crowd",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR69",
+    "name": "Public Laundromat",
+    "nameHe": "המכבסה הציבורית",
+    "theme": "Laundromat",
+    "availability": "locked",
+    "uniqueProps": [
+      "laundry baskets",
+      "detergent boxes",
+      "bedsheets",
+      "laundry carts",
+      "coin-op machines"
+    ],
+    "interactiveNPC": [
+      "customers",
+      "owner",
+      "a regular customer"
+    ],
+    "uniqueEvents": [
+      "washer foam explosion",
+      "sheet-tangle chaos"
+    ],
+    "signatureDestruction": "a washing machine exploding into a foam cloud across the arena",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
+  },
+  {
+    "id": "AR70",
+    "name": "Polar Research Station",
+    "nameHe": "תחנת המחקר הקוטבית",
+    "theme": "Polar research station",
+    "availability": "locked",
+    "uniqueProps": [
+      "ice blocks",
+      "camping gear",
+      "heater units",
+      "national flags",
+      "weather instruments"
+    ],
+    "interactiveNPC": [
+      "researchers",
+      "a curious penguin",
+      "a documentary filmmaker"
+    ],
+    "uniqueEvents": [
+      "glacier crack",
+      "generator blackout"
+    ],
+    "signatureDestruction": "the ice floor cracking and drifting the fighters apart mid-round",
+    "destructionTiers": {
+      "gameplayCritical": true,
+      "majorSetPiece": true,
+      "localCosmeticDebris": true
+    },
+    "npcStateMachine": [
+      "idle",
+      "notice-fight",
+      "react",
+      "flee-or-hide",
+      "recover-return"
+    ],
+    "notes": "NPCs are environmental noncombatants. Server-authoritative gameplay state; cosmetic debris is local. Preserve clear navigation and camera visibility."
   }
 ]
