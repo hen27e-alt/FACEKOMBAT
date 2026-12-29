@@ -149,20 +149,20 @@ function driftwoodLog(scene: Scene, x: number, z: number, rotY: number) {
 export function dressArena(scene: Scene, theme: ArenaTheme): void {
   switch (theme.id) {
     case 'AR15':
-      hospitalReceptionDesk(scene, 0, 10.3);
-      ivStand(scene, 'iv-stand-a', -2.4, 9.2);
-      ivStand(scene, 'iv-stand-b', 2.4, 9.2);
-      ceilingLightPanel(scene, 'ceiling-light-a', -3, 0);
-      ceilingLightPanel(scene, 'ceiling-light-b', 3, 0);
-      ceilingLightPanel(scene, 'ceiling-light-c', 0, -4);
+      hospitalReceptionDesk(scene, 0, 8.8);
+      ivStand(scene, 'iv-stand-a', -2.6, 7.7);
+      ivStand(scene, 'iv-stand-b', 2.6, 7.7);
+      ceilingLightPanel(scene, 'ceiling-light-a', -3, 1);
+      ceilingLightPanel(scene, 'ceiling-light-b', 3, 1);
+      ceilingLightPanel(scene, 'ceiling-light-c', 0, 5);
       break;
     case 'AR12':
       slotMachine(scene, 'slot-a', -9.4, -2, Math.PI / 2);
       slotMachine(scene, 'slot-b', -9.4, 0, Math.PI / 2);
       slotMachine(scene, 'slot-c', -9.4, 2, Math.PI / 2);
-      rouletteTable(scene, 9, -9);
+      rouletteTable(scene, 9.4, -3);
       chandelier(scene, 0, 0);
-      neonSign(scene, 0, 10.5, 0);
+      neonSign(scene, 0, 8.6, 0);
       break;
     case 'AR06':
       palmTree(scene, 'palm-a', -9.5, 6, 1.1);
