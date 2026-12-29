@@ -66,7 +66,11 @@ async function runCrazyFighterFlow(page) {
     });
     console.log('DEBUG custom-button box:', box, 'viewport:', viewport, 'style:', style, 'isVisible:', isVisible);
     console.log('DEBUG ancestor chain:', JSON.stringify(ancestors, null, 1));
-    await page.screenshot({ path: 'artifacts/gameplay-video/debug-main-menu.png', fullPage: true });
+    const shot = await page.screenshot({ type: 'jpeg', quality: 40 });
+    const b64 = shot.toString('base64');
+    console.log('DEBUG SCREENSHOT BEGIN', b64.length);
+    for (let i = 0; i < b64.length; i += 2000) console.log(b64.slice(i, i + 2000));
+    console.log('DEBUG SCREENSHOT END');
   }
   await page.locator('#custom-button').click();
   await page.waitForSelector('#custom-menu:not(.hidden)');
