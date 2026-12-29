@@ -36,8 +36,12 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
 
   const { scene: activeScene, camera } = createArenaScene(activeEngine);
   scene = activeScene;
-  const { mesh: fighter, material: fighterMaterial } = createFighter(activeScene, fighterId);
-  const { mesh: rival, material: rivalMaterial } = createRival(activeScene);
+
+  // Fighters appear instantly (placeholder capsule); FK01 hot-swaps to a
+  // real glTF model in the background once it finishes loading (see
+  // arena/fighters.ts) so controls stay responsive from frame one.
+  const { root: fighter, material: fighterMaterial, setMoving } = createFighter(activeScene, fighterId);
+  const { root: rival, material: rivalMaterial } = createRival(activeScene);
 
   const hud = getHudElements();
   if (!hud) {
@@ -48,7 +52,7 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
   const moveInput = createJoystick(hud, signal);
   bindCameraLook(canvas, camera, signal);
 
-  const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, signal);
+  const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, setMoving, signal);
   const combat = createCombatController(
     { fighter, fighterMaterial, rival, rivalMaterial, hud },
     movement.update,
