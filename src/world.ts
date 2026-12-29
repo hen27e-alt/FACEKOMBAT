@@ -53,6 +53,8 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
     stopArena();
     throw new Error('Arena controls are missing from index.html');
   }
+  hud.tagButton?.classList.add('hidden'); // tag is 2D-mode only
+  document.getElementById('bench-row')?.classList.add('hidden');
 
   const moveInput = createJoystick(hud, signal);
   bindCameraLook(canvas, camera, signal);
