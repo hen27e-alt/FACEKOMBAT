@@ -31,12 +31,28 @@ function hitboxOverlaps(origin: Vector3, facing: Vector3, target: Vector3): bool
  * `movementUpdate`/`applyPlayerKnockback` mid-frame so gating and knockback
  * are applied in the same order as the original inline render loop.
  */
+export interface PlayerStatMultipliers {
+  damageMultiplier: number;
+  incomingDamageMultiplier: number;
+  healthBonus: number;
+}
+
+const DEFAULT_PLAYER_STATS: PlayerStatMultipliers = {
+  damageMultiplier: 1,
+  incomingDamageMultiplier: 1,
+  healthBonus: 0,
+};
+
 export function createCombatController(
   refs: CombatRefs,
   movementUpdate: (dt: number, canMove: boolean) => void,
   applyPlayerKnockback: (impulse: Vector3) => void,
   resetMovement: () => void,
   signal: AbortSignal,
+  playerStats: PlayerStatMultipliers = DEFAULT_PLAYER_STATS,
+  // Called once when a round ends; may return a short status suffix (e.g. a
+  // currency-earned line) to append to the result text.
+  onRoundEnd?: (won: boolean) => string | void,
 ) {
   const { fighter, fighterMaterial, rival, rivalMaterial, hud } = refs;
   const { jumpButton, attackButton, blockButton, restartButton, resultOverlay, resultTitle, resultText } = hud;
@@ -45,7 +61,7 @@ export function createCombatController(
   let attackAnimation = 0;
   let attackHasHit = false;
   let rivalHealth = 100;
-  let playerHealth = 100;
+  let playerHealth = 100 + playerStats.healthBonus;
   let blocking = false;
   let parryWindow = 0;
   let roundOver = false;
@@ -78,7 +94,9 @@ export function createCombatController(
     blockButton.disabled = true;
     resultOverlay?.classList.remove('hidden');
     if (resultTitle) resultTitle.textContent = won ? 'ניצחון!' : 'הפסד!';
-    if (resultText) resultText.textContent = pick(won ? WIN_LINES : LOSE_LINES);
+    const base = pick(won ? WIN_LINES : LOSE_LINES);
+    const extra = onRoundEnd?.(won);
+    if (resultText) resultText.textContent = extra ? `${base} ${extra}` : base;
     hitstopRequest = Math.max(hitstopRequest, 0.15);
     setCombatStatus(hud, 'הקרב הוכרע');
   };
@@ -109,7 +127,7 @@ export function createCombatController(
   blockButton.addEventListener('lostpointercapture', endBlock, { signal });
 
   restartButton?.addEventListener('click', () => {
-    playerHealth = 100;
+    playerHealth = 100 + playerStats.healthBonus;
     rivalHealth = 100;
     roundOver = false;
     blocking = false;
@@ -141,7 +159,7 @@ export function createCombatController(
     attackButton.disabled = false;
     jumpButton.disabled = false;
     blockButton.disabled = false;
-    updateHealth(hud, playerHealth, rivalHealth);
+    updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
     setCombatStatus(hud, 'מוכן לקרב');
   }, { signal });
 
@@ -181,13 +199,14 @@ export function createCombatController(
         const facing = new Vector3(Math.sin(fighter.rotation.y), 0, Math.cos(fighter.rotation.y));
         if (rivalHealth > 0 && hitboxOverlaps(fighter.position, facing, rival.position)) {
           const isCombo = rivalStun > 0;
-          rivalHealth = Math.max(0, rivalHealth - ATTACK_DAMAGE);
+          const dmg = Math.round(ATTACK_DAMAGE * playerStats.damageMultiplier);
+          rivalHealth = Math.max(0, rivalHealth - dmg);
           rivalStun = isCombo ? STUN_RIVAL * COMBO_STUN_MULTIPLIER : STUN_RIVAL;
           rivalKnockback.addInPlace(facing.scale(isCombo ? KNOCKBACK_COMBO : KNOCKBACK_LIGHT));
           hitFlash = 0.16;
           attackHasHit = true;
           hitstopRequest = Math.max(hitstopRequest, isCombo ? 0.09 : 0.06);
-          setCombatStatus(hud, isCombo ? `קומבו! נזק ${ATTACK_DAMAGE}` : `פגיעה! נזק ${ATTACK_DAMAGE}`);
+          setCombatStatus(hud, isCombo ? `קומבו! נזק ${dmg}` : `פגיעה! נזק ${dmg}`);
           if (rivalHealth === 0) finishRound(true);
         }
       }
@@ -231,15 +250,16 @@ export function createCombatController(
             rivalStun = BLOCK_STUN;
           } else {
             const isCombo = playerStun > 0;
-            playerHealth = Math.max(0, playerHealth - 10);
+            const dmg = Math.round(10 * playerStats.incomingDamageMultiplier);
+            playerHealth = Math.max(0, playerHealth - dmg);
             playerStun = isCombo ? STUN_PLAYER * COMBO_STUN_MULTIPLIER : STUN_PLAYER;
             playerHitFlash = 0.2;
             applyPlayerKnockback(toPlayer.normalize().scale(isCombo ? KNOCKBACK_COMBO : KNOCKBACK_LIGHT));
             hitstopRequest = Math.max(hitstopRequest, 0.08);
-            setCombatStatus(hud, blocking ? 'החסימה לא הייתה בכיוון הנכון' : 'חטפת 10 נזק');
+            setCombatStatus(hud, blocking ? 'החסימה לא הייתה בכיוון הנכון' : `חטפת ${dmg} נזק`);
             if (playerHealth === 0) finishRound(false);
           }
-          updateHealth(hud, playerHealth, rivalHealth);
+          updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
         }
       } else if (rivalState === 'attack' && rivalStateTimer <= 0) {
         rivalState = 'recover';
@@ -248,7 +268,7 @@ export function createCombatController(
         rivalState = 'approach';
       }
     }
-    updateHealth(hud, playerHealth, rivalHealth);
+    updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
 
     // Note: if finishRound() fired above (health hit 0 this frame), the
     // original loop still finished this frame's camera lerp + render before
@@ -266,7 +286,7 @@ export function createCombatController(
     hitFlash = 0.2;
     hitstopRequest = Math.max(hitstopRequest, 0.1);
     setCombatStatus(hud, 'פגיעה ממיטה מעופפת!');
-    updateHealth(hud, playerHealth, rivalHealth);
+    updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
     if (rivalHealth === 0) finishRound(true);
   }
 

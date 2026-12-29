@@ -2,6 +2,9 @@ import './style.css';
 import { startArena, stopArena } from './world';
 import { startArena2D, stopArena2D } from './world2d';
 import fighters from '../content/fighters.json';
+import { loadProfile, getFighterProgress, setFighterProgress, saveProfile } from './progression/store';
+import { UPGRADE_STATS, UPGRADE_LABELS, MAX_UPGRADE_LEVEL, upgradeCost } from './progression/economy';
+import type { UpgradeStat } from './progression/economy';
 
 type Fighter = { id: string; nameHe: string; name: string; availability: string };
 const pilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
@@ -9,6 +12,7 @@ const $ = (id: string) => document.getElementById(id)!;
 const main = $('main-menu');
 const modes = $('mode-menu');
 const fighterMenu = $('fighter-menu');
+const upgradesMenu = $('upgrades-menu');
 const game = $('game-screen');
 const rotate = $('rotate-overlay');
 let selectedMode = '3d';
@@ -22,11 +26,14 @@ function pickRivalDuo(exclude: string[]): [string, string] {
   return [a, b];
 }
 
-function show(screen: 'main' | 'modes' | 'fighters' | 'game') {
+function show(screen: 'main' | 'modes' | 'fighters' | 'game' | 'upgrades') {
   main.classList.toggle('hidden', screen !== 'main');
   modes.classList.toggle('hidden', screen !== 'modes');
   fighterMenu.classList.toggle('hidden', screen !== 'fighters');
+  upgradesMenu.classList.toggle('hidden', screen !== 'upgrades');
   game.classList.toggle('hidden', screen !== 'game');
+  if (screen === 'main') refreshCurrencyPill();
+  if (screen === 'upgrades') renderUpgrades();
   if (screen === 'game') {
     updateOrientation();
     if (selectedMode === '2d') {
@@ -79,7 +86,73 @@ function renderFighters() {
     grid.append(card);
   });
 }
+function refreshCurrencyPill() {
+  const pill = document.getElementById('main-currency-pill');
+  if (pill) pill.textContent = `${loadProfile().currency} מטבעות`;
+}
+
+function renderUpgrades() {
+  const profile = loadProfile();
+  const currencyLabel = $('upgrades-currency');
+  currencyLabel.textContent = String(profile.currency);
+  const list = $('upgrades-list');
+  list.innerHTML = '';
+  pilotFighters.forEach(fighter => {
+    const row = document.createElement('div');
+    row.className = 'upgrade-row';
+    const head = document.createElement('div');
+    head.className = 'upgrade-row-head';
+    head.innerHTML = `<span>${fighter.nameHe}</span><small>${fighter.name}</small>`;
+    row.append(head);
+
+    const progress = getFighterProgress(profile, fighter.id);
+    UPGRADE_STATS.forEach((stat: UpgradeStat) => {
+      const level = progress[stat];
+      const statRow = document.createElement('div');
+      statRow.className = 'upgrade-stat';
+
+      const label = document.createElement('span');
+      label.textContent = UPGRADE_LABELS[stat];
+
+      const dots = document.createElement('span');
+      dots.className = 'upgrade-stat-levels';
+      for (let i = 0; i < MAX_UPGRADE_LEVEL; i++) {
+        const dot = document.createElement('span');
+        dot.className = `upgrade-dot${i < level ? ' filled' : ''}`;
+        dots.append(dot);
+      }
+
+      const buyButton = document.createElement('button');
+      buyButton.type = 'button';
+      buyButton.className = 'upgrade-buy';
+      const maxed = level >= MAX_UPGRADE_LEVEL;
+      const cost = maxed ? 0 : upgradeCost(level);
+      buyButton.textContent = maxed ? 'מקסימום' : `שדרג (${cost})`;
+      buyButton.disabled = maxed || profile.currency < cost;
+      buyButton.addEventListener('click', () => {
+        const current = loadProfile();
+        const currentProgress = getFighterProgress(current, fighter.id);
+        const currentLevel = currentProgress[stat];
+        const buyCost = upgradeCost(currentLevel);
+        if (currentLevel >= MAX_UPGRADE_LEVEL || current.currency < buyCost) return;
+        current.currency -= buyCost;
+        setFighterProgress(current, fighter.id, { ...currentProgress, [stat]: currentLevel + 1 });
+        saveProfile(current);
+        renderUpgrades();
+      });
+
+      statRow.append(label, dots, buyButton);
+      row.append(statRow);
+    });
+
+    list.append(row);
+  });
+}
+
 renderFighters();
+$('upgrades-button').addEventListener('click', () => show('upgrades'));
+$('upgrades-back').addEventListener('click', () => show('main'));
+refreshCurrencyPill();
 $('play-button').addEventListener('click', () => show('modes'));
 $('back-button').addEventListener('click', () => show('main'));
 $('launch-button').addEventListener('click', () => {

@@ -10,6 +10,8 @@ import type { ThrowableProp } from './arena/props';
 import {
   createHospitalProps, findNearbyIdleProp, pickUpProp, resetHospitalProps, throwProp, updatePropsAndNpcs,
 } from './arena/props';
+import { loadProfile, getFighterProgress, saveProfile } from './progression/store';
+import { computeStatMultipliers, matchCurrencyReward } from './progression/economy';
 
 let engine: Engine | null = null;
 let scene: Scene | null = null;
@@ -53,11 +55,16 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
     stopArena();
     throw new Error('Arena controls are missing from index.html');
   }
-  hud.tagButton?.classList.add('hidden'); // tag is 2D-mode only
+  hud.tagButton?.classList.add('hidden'); // tag + assist are 2D-mode only
+  hud.assistButton?.classList.add('hidden');
   document.getElementById('bench-row')?.classList.add('hidden');
 
   const moveInput = createJoystick(hud, signal);
   bindCameraLook(canvas, camera, signal);
+
+  const profile = loadProfile();
+  const progress = getFighterProgress(profile, fighterId);
+  const stats = computeStatMultipliers(progress);
 
   const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, setMoving, signal);
   const combat = createCombatController(
@@ -66,6 +73,13 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
     movement.applyKnockback,
     movement.reset,
     signal,
+    stats,
+    (won) => {
+      const reward = matchCurrencyReward(won);
+      profile.currency += reward;
+      saveProfile(profile);
+      return `(+${reward} מטבעות)`;
+    },
   );
 
   // Hospital arena props: throwable beds + patient NPCs you can fling into

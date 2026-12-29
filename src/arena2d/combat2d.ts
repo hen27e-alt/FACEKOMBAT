@@ -3,7 +3,8 @@ import type { HudElements } from '../arena/hud';
 import { setCombatStatus, updateHealth } from '../arena/hud';
 import type { Fighter2D } from './scene2d';
 import {
-  AI_COMEBACK_TAG_HEALTH, ATTACK_COOLDOWN_2D, ATTACK_DAMAGE_2D, BENCH_OFFSET_2D,
+  AI_COMEBACK_TAG_HEALTH, ASSIST_BLOCK_CHANCE, ASSIST_COOLDOWN_2D, ASSIST_DAMAGE_2D,
+  ASSIST_RANGE_BONUS_2D, ASSIST_WINDUP_2D, ATTACK_COOLDOWN_2D, ATTACK_DAMAGE_2D, BENCH_OFFSET_2D,
   GRAVITY_2D, GROUND_Y_2D, HITBOX_OFFSET_2D, HITBOX_RADIUS_2D, HURTBOX_RADIUS_2D,
   JUMP_SPEED_2D, KNOCKBACK_2D, KNOCKBACK_DECAY_2D,
   STAGE_HALF_WIDTH, STUN_ON_BLOCKED_HIT_2D, STUN_ON_HIT_2D, TAG_COOLDOWN_2D,
@@ -13,7 +14,23 @@ export interface Team2D {
   active: Fighter2D;
   bench: Fighter2D;
   tagCooldown: number;
+  assistCooldown: number;
+  // Max health for this team's fighters this round (player's can be raised
+  // by purchased "vitality" upgrades; the rival always plays at 100).
+  baseHealth: number;
 }
+
+export interface PlayerStatMultipliers {
+  damageMultiplier: number;
+  incomingDamageMultiplier: number;
+  healthBonus: number;
+}
+
+const DEFAULT_PLAYER_STATS: PlayerStatMultipliers = {
+  damageMultiplier: 1,
+  incomingDamageMultiplier: 1,
+  healthBonus: 0,
+};
 
 type RivalState = 'approach' | 'telegraph' | 'attack' | 'recover';
 
@@ -36,14 +53,30 @@ function applyKnockbackAndStun(target: Fighter2D, fromX: number, stun: number) {
  * is swapped in automatically once the active one is badly hurt — a simple
  * "comeback" tag).
  */
-export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudElements, signal: AbortSignal) {
+export function createCombat2D(
+  playerTeam: Team2D,
+  rivalTeam: Team2D,
+  hud: HudElements,
+  signal: AbortSignal,
+  playerStats: PlayerStatMultipliers = DEFAULT_PLAYER_STATS,
+  // Called once when a round ends; may return a short status suffix (e.g. a
+  // currency-earned line) to append to the result text.
+  onRoundEnd?: (won: boolean) => string | void,
+) {
   let roundOver = false;
   let blocking = false;
   let rivalState: RivalState = 'approach';
   let rivalStateTimer = 0;
+  let playerAssist: { timer: number } | null = null;
 
   const refreshHud = () => {
-    updateHealth(hud, Math.max(0, playerTeam.active.health), Math.max(0, rivalTeam.active.health));
+    updateHealth(
+      hud,
+      Math.max(0, playerTeam.active.health),
+      Math.max(0, rivalTeam.active.health),
+      playerTeam.baseHealth,
+      rivalTeam.baseHealth,
+    );
     const benchRowAlly = document.getElementById('ally-bench-health');
     const benchRowRival = document.getElementById('rival-bench-health');
     if (benchRowAlly) benchRowAlly.textContent = String(Math.max(0, Math.round(playerTeam.bench.health)));
@@ -58,13 +91,14 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
     hud.attackButton.disabled = true;
     hud.jumpButton.disabled = true;
     hud.blockButton.disabled = true;
+    if (hud.assistButton) hud.assistButton.disabled = true;
     hud.resultOverlay?.classList.remove('hidden');
     if (hud.resultTitle) hud.resultTitle.textContent = playerWon ? 'ניצחון!' : 'הפסד!';
-    if (hud.resultText) {
-      hud.resultText.textContent = playerWon
-        ? 'הצוות שלך ניקה את שני היריבים!'
-        : 'שני הלוחמים שלך נפלו — הצוות היריב ניצח.';
-    }
+    const base = playerWon
+      ? 'הצוות שלך ניקה את שני היריבים!'
+      : 'שני הלוחמים שלך נפלו — הצוות היריב ניצח.';
+    const extra = onRoundEnd?.(playerWon);
+    if (hud.resultText) hud.resultText.textContent = extra ? `${base} ${extra}` : base;
     setCombatStatus(hud, 'הקרב הוכרע');
   };
 
@@ -94,6 +128,13 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
   hud.blockButton.addEventListener('lostpointercapture', endBlock, { signal });
 
   hud.tagButton?.addEventListener('click', () => swapTag(playerTeam), { signal });
+
+  hud.assistButton?.addEventListener('click', () => {
+    if (roundOver || playerAssist || playerTeam.assistCooldown > 0 || playerTeam.bench.health <= 0) return;
+    playerTeam.assistCooldown = ASSIST_COOLDOWN_2D;
+    playerAssist = { timer: ASSIST_WINDUP_2D };
+    setCombatStatus(hud, 'הצוות שלך מכין מהלך סיוע!');
+  }, { signal });
 
   hud.jumpButton.addEventListener('click', () => {
     const fighter = playerTeam.active;
@@ -132,7 +173,11 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
 
     playerTeam.tagCooldown = Math.max(0, playerTeam.tagCooldown - dt);
     rivalTeam.tagCooldown = Math.max(0, rivalTeam.tagCooldown - dt);
+    playerTeam.assistCooldown = Math.max(0, playerTeam.assistCooldown - dt);
     rivalStateTimer = Math.max(0, rivalStateTimer - dt);
+    if (hud.assistButton) {
+      hud.assistButton.disabled = !!playerAssist || playerTeam.assistCooldown > 0 || playerTeam.bench.health <= 0;
+    }
 
     const player = playerTeam.active;
     const rival = rivalTeam.active;
@@ -147,14 +192,43 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
 
     if (player.attackAnimation > 0 && !player.attackHasHit && rival.health > 0) {
       if (hitLands(player, rival)) {
-        rival.health = Math.max(0, rival.health - ATTACK_DAMAGE_2D);
+        const dmg = Math.round(ATTACK_DAMAGE_2D * playerStats.damageMultiplier);
+        rival.health = Math.max(0, rival.health - dmg);
         player.attackHasHit = true;
         applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D);
         rival.hitFlash = 0.16;
-        setCombatStatus(hud, `פגיעה! נזק ${ATTACK_DAMAGE_2D}`);
+        setCombatStatus(hud, `פגיעה! נזק ${dmg}`);
         if (rival.health === 0) {
           if (rivalTeam.bench.health <= 0) finish(true);
           else swapTag(rivalTeam);
+        }
+      }
+    }
+
+    // Assist move: resolves at the end of its windup. A real attack with its
+    // own range (not a guaranteed hit) and a chance the rival avoids/blocks
+    // it outright — see ASSIST_BLOCK_CHANCE.
+    if (playerAssist) {
+      playerAssist.timer -= dt;
+      if (playerAssist.timer <= 0) {
+        playerAssist = null;
+        const distance = Math.abs(player.mesh.position.x - rival.mesh.position.x);
+        const inRange = rival.health > 0
+          && distance <= HITBOX_RADIUS_2D + HURTBOX_RADIUS_2D + ASSIST_RANGE_BONUS_2D;
+        if (!inRange) {
+          setCombatStatus(hud, 'מהלך הסיוע החטיא — היריב היה רחוק מדי');
+        } else if (Math.random() < ASSIST_BLOCK_CHANCE) {
+          setCombatStatus(hud, 'היריב חסם את מהלך הסיוע!');
+        } else {
+          const dmg = Math.round(ASSIST_DAMAGE_2D * playerStats.damageMultiplier);
+          rival.health = Math.max(0, rival.health - dmg);
+          applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D * 1.3);
+          rival.hitFlash = 0.22;
+          setCombatStatus(hud, `מהלך סיוע פגע! נזק ${dmg}`);
+          if (rival.health === 0) {
+            if (rivalTeam.bench.health <= 0) finish(true);
+            else swapTag(rivalTeam);
+          }
         }
       }
     }
@@ -178,10 +252,11 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
           if (playerBlocking) {
             setCombatStatus(hud, 'חסימה מוצלחת!');
           } else {
-            player.health = Math.max(0, player.health - 10);
+            const dmg = Math.round(10 * playerStats.incomingDamageMultiplier);
+            player.health = Math.max(0, player.health - dmg);
             applyKnockbackAndStun(player, rival.mesh.position.x, STUN_ON_BLOCKED_HIT_2D);
             player.hitFlash = 0.2;
-            setCombatStatus(hud, 'חטפת 10 נזק');
+            setCombatStatus(hud, `חטפת ${dmg} נזק`);
             if (player.health === 0) {
               if (playerTeam.bench.health <= 0) finish(false);
               else swapTag(playerTeam);
@@ -206,8 +281,8 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
     return true;
   }
 
-  function resetFighter(fighter: Fighter2D, x: number) {
-    fighter.health = 100;
+  function resetFighter(fighter: Fighter2D, x: number, maxHealth: number) {
+    fighter.health = maxHealth;
     fighter.mesh.position.set(x, GROUND_Y_2D, 0);
     fighter.attackCooldown = 0;
     fighter.attackAnimation = 0;
@@ -225,12 +300,14 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
     blocking = false;
     rivalState = 'approach';
     rivalStateTimer = 0;
+    playerAssist = null;
     playerTeam.tagCooldown = 0;
     rivalTeam.tagCooldown = 0;
-    resetFighter(playerTeam.active, -3);
-    resetFighter(playerTeam.bench, -4.6);
-    resetFighter(rivalTeam.active, 3);
-    resetFighter(rivalTeam.bench, 4.6);
+    playerTeam.assistCooldown = 0;
+    resetFighter(playerTeam.active, -3, playerTeam.baseHealth);
+    resetFighter(playerTeam.bench, -4.6, playerTeam.baseHealth);
+    resetFighter(rivalTeam.active, 3, rivalTeam.baseHealth);
+    resetFighter(rivalTeam.bench, 4.6, rivalTeam.baseHealth);
     playerTeam.active.mesh.scaling.setAll(1);
     playerTeam.bench.mesh.scaling.setAll(0.82);
     rivalTeam.active.mesh.scaling.setAll(1);
@@ -240,6 +317,7 @@ export function createCombat2D(playerTeam: Team2D, rivalTeam: Team2D, hud: HudEl
     hud.attackButton.disabled = false;
     hud.jumpButton.disabled = false;
     hud.blockButton.disabled = false;
+    if (hud.assistButton) hud.assistButton.disabled = false;
     refreshHud();
     setCombatStatus(hud, 'מוכן לקרב');
   }

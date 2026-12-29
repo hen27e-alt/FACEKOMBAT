@@ -19,7 +19,7 @@ export interface Fighter2D {
   grounded: boolean;
 }
 
-function createFighter2D(scene: Scene, id: string, x: number, tint: Color3): Fighter2D {
+function createFighter2D(scene: Scene, id: string, x: number, tint: Color3, maxHealth = 100): Fighter2D {
   const mesh = MeshBuilder.CreateCapsule(`fighter2d-${id}-${x}`, { height: 1.8, radius: 0.42 }, scene);
   mesh.position.set(x, GROUND_Y_2D, 0);
   const material = new StandardMaterial(`fighter2d-mat-${id}-${x}`, scene);
@@ -27,13 +27,22 @@ function createFighter2D(scene: Scene, id: string, x: number, tint: Color3): Fig
   material.emissiveColor = Color3.Black();
   mesh.material = material;
   return {
-    mesh, material, health: 100, facing: x < 0 ? 1 : -1, attackCooldown: 0, attackAnimation: 0,
+    mesh, material, health: maxHealth, facing: x < 0 ? 1 : -1, attackCooldown: 0, attackAnimation: 0,
     attackHasHit: false, stun: 0, knockback: 0, hitFlash: 0, verticalVelocity: 0, grounded: true,
   };
 }
 
-/** Builds the flat side-view stage and the 4 fighters (2 per team, on a shared X line). */
-export function createArena2DScene(engine: Engine, teamA: [string, string], teamB: [string, string]) {
+/**
+ * Builds the flat side-view stage and the 4 fighters (2 per team, on a
+ * shared X line). `playerMaxHealth` lets the player's own purchased
+ * "vitality" upgrades raise their team's max health above the rival's 100.
+ */
+export function createArena2DScene(
+  engine: Engine,
+  teamA: [string, string],
+  teamB: [string, string],
+  playerMaxHealth = 100,
+) {
   const scene = new Scene(engine);
   scene.clearColor = new Color3(0.03, 0.02, 0.05).toColor4(1);
 
@@ -55,8 +64,12 @@ export function createArena2DScene(engine: Engine, teamA: [string, string], team
   floorMaterial.diffuseColor = new Color3(0.1, 0.1, 0.15);
   floor.material = floorMaterial;
 
-  const playerActive = createFighter2D(scene, teamA[0], -3, FIGHTER_PALETTE[teamA[0]] ?? new Color3(0.8, 0.2, 0.3));
-  const playerBench = createFighter2D(scene, teamA[1], -4.6, FIGHTER_PALETTE[teamA[1]] ?? new Color3(0.8, 0.5, 0.3));
+  const playerActive = createFighter2D(
+    scene, teamA[0], -3, FIGHTER_PALETTE[teamA[0]] ?? new Color3(0.8, 0.2, 0.3), playerMaxHealth,
+  );
+  const playerBench = createFighter2D(
+    scene, teamA[1], -4.6, FIGHTER_PALETTE[teamA[1]] ?? new Color3(0.8, 0.5, 0.3), playerMaxHealth,
+  );
   const rivalActive = createFighter2D(scene, teamB[0], 3, FIGHTER_PALETTE[teamB[0]] ?? new Color3(0.2, 0.3, 0.8));
   const rivalBench = createFighter2D(scene, teamB[1], 4.6, FIGHTER_PALETTE[teamB[1]] ?? new Color3(0.3, 0.5, 0.8));
   playerBench.mesh.scaling.setAll(0.82);

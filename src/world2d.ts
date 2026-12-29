@@ -5,6 +5,8 @@ import type { Team2D } from './arena2d/combat2d';
 import { getHudElements } from './arena/hud';
 import { createJoystick } from './arena/controls';
 import { MOVE_SPEED_2D, STAGE_HALF_WIDTH } from './arena2d/constants2d';
+import { loadProfile, getFighterProgress, saveProfile } from './progression/store';
+import { computeStatMultipliers, matchCurrencyReward } from './progression/economy';
 
 let engine: Engine | null = null;
 let scene: import('@babylonjs/core').Scene | null = null;
@@ -31,7 +33,15 @@ export function startArena2D(canvas: HTMLCanvasElement, teamA: [string, string],
   const activeEngine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
   engine = activeEngine;
 
-  const built = createArena2DScene(activeEngine, teamA, teamB);
+  // Purchased upgrades affect the whole team: use the lead fighter's
+  // progress for both team members this round (keeps the shop simple — one
+  // upgrade track per fighter you've leveled, not per-slot).
+  const profile = loadProfile();
+  const progress = getFighterProgress(profile, teamA[0]);
+  const stats = computeStatMultipliers(progress);
+  const playerMaxHealth = 100 + stats.healthBonus;
+
+  const built = createArena2DScene(activeEngine, teamA, teamB, playerMaxHealth);
   scene = built.scene;
 
   const hud = getHudElements();
@@ -41,13 +51,24 @@ export function startArena2D(canvas: HTMLCanvasElement, teamA: [string, string],
   }
   hud.interactButton?.classList.add('hidden'); // hospital props are 3D-mode only
   hud.tagButton?.classList.remove('hidden');
+  hud.assistButton?.classList.remove('hidden');
   const benchRow = document.getElementById('bench-row');
   benchRow?.classList.remove('hidden');
 
-  const playerTeam: Team2D = { active: built.playerActive, bench: built.playerBench, tagCooldown: 0 };
-  const rivalTeam: Team2D = { active: built.rivalActive, bench: built.rivalBench, tagCooldown: 0 };
+  const playerTeam: Team2D = {
+    active: built.playerActive, bench: built.playerBench, tagCooldown: 0, assistCooldown: 0,
+    baseHealth: playerMaxHealth,
+  };
+  const rivalTeam: Team2D = {
+    active: built.rivalActive, bench: built.rivalBench, tagCooldown: 0, assistCooldown: 0, baseHealth: 100,
+  };
 
-  const combat = createCombat2D(playerTeam, rivalTeam, hud, signal);
+  const combat = createCombat2D(playerTeam, rivalTeam, hud, signal, stats, (won) => {
+    const reward = matchCurrencyReward(won);
+    profile.currency += reward;
+    saveProfile(profile);
+    return `(+${reward} מטבעות)`;
+  });
 
   // Horizontal movement: reuse the same joystick input as 3D mode, reading
   // only its X axis (classic 2D fighting-game plane movement).

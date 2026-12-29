@@ -20,3 +20,14 @@
 .result-card .primary-button{width:100%;justify-content:center;margin-bottom:10px}
 .result-card .back-button{width:100%;color:#aaa}
 @media(max-width:520px){.fighters-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fighter-card{min-height:100px}}
+.secondary-button{margin-top:12px;background:#1c161a;border:1px solid #ffffff2c;padding:12px 18px;border-radius:10px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:14px;min-width:190px}
+.secondary-button span{font-size:11px;color:#ffb3ba;background:#ffffff14;padding:4px 9px;border-radius:999px}
+.upgrades-list{display:flex;flex-direction:column;gap:10px;margin:18px 0;max-width:850px;max-height:calc(100dvh - 230px);overflow-y:auto}
+.upgrade-row{border:1px solid #ffffff24;border-radius:12px;padding:12px 14px;background:linear-gradient(145deg,#211b22,#111116)}
+.upgrade-row-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:8px}
+.upgrade-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#c9c1c6;padding:4px 0}
+.upgrade-stat-levels{display:flex;gap:3px}
+.upgrade-dot{width:9px;height:9px;border-radius:50%;background:#ffffff22}
+.upgrade-dot.filled{background:#ff4655}
+.upgrade-buy{background:#a7192bdd;border:1px solid #ff6873;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:800;white-space:nowrap}
+.upgrade-buy:disabled{opacity:.35;cursor:not-allowed}
