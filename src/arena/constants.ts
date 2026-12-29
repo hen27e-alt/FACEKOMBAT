@@ -38,3 +38,20 @@ export const KNOCKBACK_DECAY = 7;
 export const PARRY_WINDOW = 0.15;
 export const BLOCK_STUN = 0.42;
 export const PERFECT_PARRY_STUN = 0.75;
+
+// --- Hospital arena props/NPCs (step 5 — exaggerated environmental mayhem) -
+// Throwable beds: pick up near one, throw it at the rival or at a patient
+// NPC. On impact it "breaks" (becomes inert wreckage) and knocks whatever
+// it hit — which can in turn knock a second NPC into a chain/domino hit.
+export const PROP_PICKUP_RADIUS = 2.2;
+export const PROP_CARRY_RADIUS = 0.75;
+export const PROP_RADIUS = 0.75;
+export const PROP_THROW_SPEED = 11;
+export const PROP_THROW_UP_SPEED = 2.5;
+export const NPC_RADIUS = 0.6;
+export const NPC_CHAIN_RADIUS = 1.1;
+export const NPC_KNOCKBACK_DECAY = 6;
+export const NPC_CHAIN_TRANSFER = 0.6;
+export const PROP_HIT_RIVAL_DAMAGE = 14;
+export const PROP_HIT_RIVAL_STUN = 0.5;
+export const PROP_HIT_KNOCKBACK = 8.5;

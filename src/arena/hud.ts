@@ -6,6 +6,7 @@ export interface HudElements {
   jumpButton: HTMLButtonElement;
   attackButton: HTMLButtonElement;
   blockButton: HTMLButtonElement;
+  interactButton: HTMLButtonElement | null;
   playerFill: HTMLElement | null;
   playerLabel: HTMLElement | null;
   resultOverlay: HTMLElement | null;
@@ -33,6 +34,7 @@ export function getHudElements(): HudElements | null {
     jumpButton,
     attackButton,
     blockButton,
+    interactButton: document.getElementById('interact-button') as HTMLButtonElement | null,
     playerFill: document.getElementById('player-health-fill'),
     playerLabel: document.getElementById('player-health-label'),
     resultOverlay: document.getElementById('result-overlay'),
