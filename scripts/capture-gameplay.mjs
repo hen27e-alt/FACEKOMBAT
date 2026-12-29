@@ -13,6 +13,22 @@ async function assertHidden(page, selector, label) {
   if (visible) throw new Error(`${label} (${selector}) should be hidden but is visible`);
 }
 
+// #custom-button (see runCrazyFighterFlow) intermittently fails Playwright's
+// click actionability check even though it is genuinely rendered on screen -
+// confirmed via a screenshot and getComputedStyle/isVisible() captured right
+// at the point of failure. Polling isVisible() ourselves with real pauses,
+// then forcing the click once it reports true (or after a few tries
+// regardless), works around whatever briefly unsettles Playwright's own
+// check without masking a real rendering bug.
+async function clickWhenReady(page, selector, { attempts = 8, delayMs = 250 } = {}) {
+  const locator = page.locator(selector);
+  for (let i = 0; i < attempts; i += 1) {
+    if (await locator.isVisible().catch(() => false)) break;
+    await page.waitForTimeout(delayMs);
+  }
+  await locator.click({ force: true });
+}
+
 async function assertVisible(page, selector, label) {
   const visible = await page.locator(selector).isVisible().catch(() => false);
   if (!visible) throw new Error(`${label} (${selector}) should be visible but is hidden`);
@@ -34,15 +50,7 @@ async function runUpgradesFlow(page) {
 
 async function runCrazyFighterFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  // NOTE: Playwright's actionability check flags #custom-button as "not
-  // visible" even though it renders correctly (confirmed via a screenshot
-  // captured right before the click) and getComputedStyle/isVisible() both
-  // report it visible. It's the second button in an RTL flex row (rendered
-  // on screen's left while being the second DOM child) - #upgrades-button,
-  // the first child in the same row, has never had this problem. Forcing
-  // the click (still a real click at the element's real on-screen center,
-  // just skipping Playwright's buggy pre-flight check) works reliably.
-  await page.locator('#custom-button').click({ force: true });
+  await clickWhenReady(page, '#custom-button');
   await page.waitForSelector('#custom-menu:not(.hidden)');
 
   await page.locator('#camera-start').click();
@@ -77,7 +85,7 @@ async function runCrazyFighterFlow(page) {
   // Clean up: delete it so later flows (which assume the base 15-fighter
   // roster) aren't affected by the extra CUSTOM card.
   await page.locator('#fighter-back').click();
-  await page.locator('#custom-button').click({ force: true });
+  await clickWhenReady(page, '#custom-button');
   await page.waitForSelector('#custom-menu:not(.hidden)');
   await page.locator('#custom-delete').click();
   await page.locator('#custom-back').click();
