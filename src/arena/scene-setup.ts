@@ -2,15 +2,19 @@ import {
   ArcRotateCamera, Color3, Engine, HemisphericLight, MeshBuilder,
   Scene, StandardMaterial, Vector3,
 } from '@babylonjs/core';
+import { ARENA_THEMES, DEFAULT_ARENA_ID, getArenaTheme } from './arenaThemes';
+import type { ArenaTheme } from './arenaThemes';
 
 /**
- * Builds the static training-arena environment: scene background, camera,
- * light, floor, ring and the ring of blockout props around the edge.
- * Contains no fighter/combat/input logic.
+ * Builds the static arena environment for the given theme: scene
+ * background, camera, light, floor, ring and the ring of blockout props
+ * around the edge. Contains no fighter/combat/input logic. Defaults to the
+ * hospital theme so existing callers keep working unchanged.
  */
-export function createArenaScene(engine: Engine) {
+export function createArenaScene(engine: Engine, arenaId: string = DEFAULT_ARENA_ID) {
+  const theme = getArenaTheme(arenaId);
   const scene = new Scene(engine);
-  scene.clearColor = new Color3(0.025, 0.025, 0.04).toColor4(1);
+  scene.clearColor = theme.sky.toColor4(1);
 
   const camera = new ArcRotateCamera(
     'local-player-camera', -Math.PI / 2, 1.08, 13,
@@ -26,7 +30,7 @@ export function createArenaScene(engine: Engine) {
 
   const floor = MeshBuilder.CreateGround('arena-floor', { width: 24, height: 24 }, scene);
   const floorMaterial = new StandardMaterial('floor-mat', scene);
-  floorMaterial.diffuseColor = new Color3(0.12, 0.12, 0.16);
+  floorMaterial.diffuseColor = theme.floor;
   floor.material = floorMaterial;
 
   const ring = MeshBuilder.CreateTorus('arena-ring', {
@@ -34,7 +38,7 @@ export function createArenaScene(engine: Engine) {
   }, scene);
   ring.position.y = 0.08;
   const ringMaterial = new StandardMaterial('ring-mat', scene);
-  ringMaterial.emissiveColor = new Color3(0.9, 0.04, 0.1);
+  ringMaterial.emissiveColor = theme.ring;
   ring.material = ringMaterial;
 
   for (let i = 0; i < 8; i++) {
@@ -42,9 +46,12 @@ export function createArenaScene(engine: Engine) {
     const prop = MeshBuilder.CreateBox(`blockout-prop-${i}`, { size: 1.1 }, scene);
     prop.position.set(Math.cos(angle) * 8, 0.55, Math.sin(angle) * 8);
     const material = new StandardMaterial(`prop-mat-${i}`, scene);
-    material.diffuseColor = new Color3(0.2, 0.18, 0.2);
+    material.diffuseColor = theme.blockout;
     prop.material = material;
   }
 
-  return { scene, camera };
+  return { scene, camera, theme };
 }
+
+export { ARENA_THEMES, DEFAULT_ARENA_ID };
+export type { ArenaTheme };

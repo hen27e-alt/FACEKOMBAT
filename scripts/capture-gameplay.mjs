@@ -71,6 +71,8 @@ async function runCrazyFighterFlow(page) {
   await assertVisible(page, '#fighters-grid .fighter-card[data-fighter-id="CUSTOM"]', 'crazy-fighter roster card');
   await customCard.click();
   await page.locator('#fighter-confirm').click();
+  await page.waitForSelector('#arena-menu:not(.hidden)');
+  await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1500);
   await page.locator('#attack-button').click();
@@ -92,7 +94,17 @@ async function run3DFlow(page) {
   await page.getByRole('button', { name: /כניסה לזירה/ }).click();
   await page.getByRole('button', { name: /התחל קרב ניסיון/ }).click();
   await page.waitForSelector('#fighters-grid .fighter-card');
-  await page.getByRole('button', { name: /לזירה/ }).click();
+  await page.locator('#fighter-confirm').click();
+
+  // Inspector check: the arena-select screen must offer the 3 pilot arenas,
+  // and picking a non-default one must carry through into the match (its
+  // name is unique per arena so this also proves arena selection is wired).
+  await page.waitForSelector('#arena-menu:not(.hidden)');
+  await page.waitForSelector('#arenas-grid .arena-card');
+  const arenaCount = await page.locator('#arenas-grid .arena-card').count();
+  if (arenaCount < 3) throw new Error(`Expected at least 3 selectable arenas, got ${arenaCount}`);
+  await page.locator('#arenas-grid .arena-card[data-arena-id="AR12"]').click();
+  await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
 
@@ -132,6 +144,9 @@ async function run2DFlow(page) {
   await cards.nth(0).click();
   await cards.nth(1).click();
   await page.locator('#fighter-confirm').click();
+  await page.waitForSelector('#arena-menu:not(.hidden)');
+  await page.locator('#arenas-grid .arena-card[data-arena-id="AR06"]').click();
+  await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
 

@@ -5,10 +5,14 @@ import {
   PROP_HIT_KNOCKBACK, PROP_HIT_RIVAL_DAMAGE, PROP_HIT_RIVAL_STUN, PROP_RADIUS,
   PROP_THROW_SPEED, PROP_THROW_UP_SPEED,
 } from './constants';
+import { DEFAULT_ARENA_ID, getArenaTheme } from './arenaThemes';
 
 export type PropState = 'idle' | 'held' | 'thrown' | 'broken';
 
-const BED_SPOTS: [number, number][] = [[-5.5, -2], [5.5, -2], [0, -5.5]];
+// Same layout for every arena (3 throwable set-pieces + 2 bystander NPCs) -
+// only the theme's colors change per arena (see arenaThemes.ts). Keeps the
+// chain-reaction physics below fully generic.
+const PROP_SPOTS: [number, number][] = [[-5.5, -2], [5.5, -2], [0, -5.5]];
 const NPC_SPOTS: [number, number][] = [[-5.5, -3.6], [5.5, -3.6]];
 
 export interface ThrowableProp {
@@ -29,23 +33,32 @@ export interface PatientNpc {
   hitFlash: number;
 }
 
-/** Hospital-themed interactive set-dressing: throwable beds + patient NPCs standing by them. */
-export function createHospitalProps(scene: Scene): { props: ThrowableProp[]; npcs: PatientNpc[] } {
-  const props: ThrowableProp[] = BED_SPOTS.map(([x, z], i) => {
-    const mesh = MeshBuilder.CreateBox(`hospital-bed-${i}`, { width: 1.6, height: 0.7, depth: 0.9 }, scene);
+/**
+ * Per-arena interactive set-dressing: throwable props + bystander NPCs
+ * standing by them. Same physical layout in every arena — only the colors
+ * change (see arenaThemes.ts) — so the chain-reaction mechanics below never
+ * need to know which arena is active.
+ */
+export function createArenaProps(
+  scene: Scene, arenaId: string = DEFAULT_ARENA_ID,
+): { props: ThrowableProp[]; npcs: PatientNpc[] } {
+  const theme = getArenaTheme(arenaId);
+
+  const props: ThrowableProp[] = PROP_SPOTS.map(([x, z], i) => {
+    const mesh = MeshBuilder.CreateBox(`arena-prop-${i}`, { width: 1.6, height: 0.7, depth: 0.9 }, scene);
     mesh.position.set(x, 0.35, z);
-    const material = new StandardMaterial(`hospital-bed-mat-${i}`, scene);
-    material.diffuseColor = new Color3(0.88, 0.9, 0.92);
+    const material = new StandardMaterial(`arena-prop-mat-${i}`, scene);
+    material.diffuseColor = theme.propPrimary;
     material.emissiveColor = Color3.Black();
     mesh.material = material;
     return { root: mesh, mesh, material, radius: PROP_RADIUS, state: 'idle', velocity: Vector3.Zero() };
   });
 
   const npcs: PatientNpc[] = NPC_SPOTS.map(([x, z], i) => {
-    const mesh = MeshBuilder.CreateCapsule(`patient-npc-${i}`, { height: 1.7, radius: 0.38 }, scene);
+    const mesh = MeshBuilder.CreateCapsule(`arena-npc-${i}`, { height: 1.7, radius: 0.38 }, scene);
     mesh.position.set(x, GROUND_Y, z);
-    const material = new StandardMaterial(`patient-mat-${i}`, scene);
-    material.diffuseColor = new Color3(0.65, 0.78, 0.8);
+    const material = new StandardMaterial(`arena-npc-mat-${i}`, scene);
+    material.diffuseColor = theme.npc;
     material.emissiveColor = Color3.Black();
     mesh.material = material;
     return { root: mesh, mesh, material, radius: NPC_RADIUS, knockback: Vector3.Zero(), hitFlash: 0 };
@@ -163,14 +176,17 @@ export function updatePropsAndNpcs(
   return hitstop;
 }
 
-/** Restores all hospital props/NPCs to their starting spots (used on round restart). */
-export function resetHospitalProps(props: ThrowableProp[], npcs: PatientNpc[]) {
+/** Restores all arena props/NPCs to their starting spots (used on round restart). */
+export function resetArenaProps(
+  props: ThrowableProp[], npcs: PatientNpc[], arenaId: string = DEFAULT_ARENA_ID,
+) {
+  const theme = getArenaTheme(arenaId);
   props.forEach((prop, i) => {
-    const [x, z] = BED_SPOTS[i] ?? [0, 0];
+    const [x, z] = PROP_SPOTS[i] ?? [0, 0];
     prop.root.position.set(x, 0.35, z);
     prop.mesh.rotation.set(0, 0, 0);
     prop.mesh.scaling.set(1, 1, 1);
-    prop.material.diffuseColor = new Color3(0.88, 0.9, 0.92);
+    prop.material.diffuseColor = theme.propPrimary;
     prop.velocity.setAll(0);
     prop.state = 'idle';
   });

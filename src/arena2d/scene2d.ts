@@ -3,6 +3,7 @@ import {
 } from '@babylonjs/core';
 import { FIGHTER_PALETTE } from '../arena/fighters';
 import { GROUND_Y_2D } from './constants2d';
+import { DEFAULT_ARENA_ID, getArenaTheme } from '../arena/arenaThemes';
 
 export interface Fighter2D {
   mesh: import('@babylonjs/core').Mesh;
@@ -52,9 +53,11 @@ export function createArena2DScene(
   teamB: [string, string],
   playerMaxHealth = 100,
   playerCustomPhotoDataUrl?: string,
+  arenaId: string = DEFAULT_ARENA_ID,
 ) {
+  const theme = getArenaTheme(arenaId);
   const scene = new Scene(engine);
-  scene.clearColor = new Color3(0.03, 0.02, 0.05).toColor4(1);
+  scene.clearColor = theme.sky.toColor4(1);
 
   // Orthographic side camera: a classic 2D fighting-game "stage line" view.
   const camera = new FreeCamera('side-camera', new Vector3(0, 2.4, -14), scene);
@@ -71,7 +74,7 @@ export function createArena2DScene(
 
   const floor = MeshBuilder.CreateGround('arena2d-floor', { width: 20, height: 6 }, scene);
   const floorMaterial = new StandardMaterial('arena2d-floor-mat', scene);
-  floorMaterial.diffuseColor = new Color3(0.1, 0.1, 0.15);
+  floorMaterial.diffuseColor = theme.floor.scale(0.35); // darker than the 3D floor so fighters stay readable
   floor.material = floorMaterial;
 
   const playerActive = createFighter2D(
