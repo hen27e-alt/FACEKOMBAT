@@ -238,10 +238,32 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
   blockButton.addEventListener('pointercancel', endBlock, { signal });
   blockButton.addEventListener('lostpointercapture', endBlock, { signal });
   restartButton?.addEventListener('click', () => {
-    playerHealth = 100; rivalHealth = 100; roundOver = false; blocking = false;
-    rivalState = 'approach'; rivalStateTimer = 0; rivalCooldown = 0.8;
-    fighter.position.set(0, GROUND_Y, 0); rival.position.set(0, GROUND_Y, 3.2);
-    fighter.scaling.setAll(1); rival.scaling.setAll(1);
+    playerHealth = 100;
+    rivalHealth = 100;
+    roundOver = false;
+    blocking = false;
+    attackCooldown = 0;
+    attackAnimation = 0;
+    attackHasHit = false;
+    playerStun = 0;
+    rivalStun = 0;
+    playerHitFlash = 0;
+    hitFlash = 0;
+    defeatedTimer = 0;
+    grounded = true;
+    verticalVelocity = 0;
+    rivalState = 'approach';
+    rivalStateTimer = 0;
+    rivalCooldown = 0.8;
+    fighter.position.set(0, GROUND_Y, 0);
+    fighter.rotation.y = 0;
+    rival.position.set(0, GROUND_Y, 3.2);
+    rival.rotation.y = Math.PI;
+    fighter.scaling.setAll(1);
+    rival.scaling.setAll(1);
+    fighterMaterial.emissiveColor = Color3.Black();
+    rivalMaterial.emissiveColor = Color3.Black();
+    endBlock();
     if (resultOverlay) resultOverlay.classList.add('hidden');
     attackButton.disabled = false; jumpButton.disabled = false; blockButton.disabled = false;
     updateHealth(); if (combatStatus) combatStatus.textContent = 'מוכן לקרב';
@@ -329,22 +351,25 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
       } else if (rivalState === 'telegraph' && rivalStateTimer <= 0) {
         rivalState = 'attack'; rivalStateTimer = 0.18;
         if (distanceToPlayer < 2.8) {
-          if (blocking) { if (combatStatus) combatStatus.textContent = 'חסימה מוצלחת!'; rivalStun = 0.42; }
-          else {
-            playerHealth = Math.max(0, playerHealth - 10); playerStun = 0.2; playerHitFlash = 0.2;
+          const towardRival = rival.position.subtract(fighter.position);
+          const playerFacing = new Vector3(Math.sin(fighter.rotation.y), 0, Math.cos(fighter.rotation.y));
+          const guardFacing = towardRival.lengthSquared() > 0 &&
+            Vector3.Dot(playerFacing, towardRival.normalize()) > 0.15;
+          if (blocking && guardFacing) {
+            if (combatStatus) combatStatus.textContent = 'חסימה מוצלחת!';
+            rivalStun = 0.42;
+          } else {
+            playerHealth = Math.max(0, playerHealth - 10);
+            playerStun = 0.2;
+            playerHitFlash = 0.2;
             fighter.position.addInPlace(toPlayer.normalize().scale(0.22));
-            if (combatStatus) combatStatus.textContent = 'חטפת 10 נזק';
+            if (combatStatus) combatStatus.textContent = blocking ? 'החסימה לא הייתה בכיוון הנכון' : 'חטפת 10 נזק';
             if (playerHealth === 0) finishRound(false);
           }
           updateHealth();
         }
       } else if (rivalState === 'attack' && rivalStateTimer <= 0) { rivalState = 'recover'; rivalStateTimer = 0.42; }
       else if (rivalState === 'recover' && rivalStateTimer <= 0) rivalState = 'approach';
-    }
-    if (defeatedTimer === 0 && rivalHealth === 0) {
-      rivalHealth = 100;
-      rival.position.set(0, GROUND_Y, 3.2);
-      if (combatStatus) combatStatus.textContent = 'היריב חזר לאימון';
     }
     updateHealth();
 
