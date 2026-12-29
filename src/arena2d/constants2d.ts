@@ -20,3 +20,17 @@ export const KNOCKBACK_DECAY_2D = 7;
 export const TAG_COOLDOWN_2D = 3;
 export const BENCH_OFFSET_2D = 1.6; // how far behind the active fighter the benched teammate stands
 export const AI_COMEBACK_TAG_HEALTH = 30; // rival AI tags its bench fighter in once its active one drops below this
+
+// Assist move: the bench partner leaps in for one extra hit. It is a real,
+// blockable-ish attack, not a guaranteed combo extender — it has its own
+// range, a windup (telegraph) the rival can be lucky/unlucky against, and a
+// long cooldown so it's a deliberate resource, not a spammable button.
+export const ASSIST_COOLDOWN_2D = 7;
+export const ASSIST_WINDUP_2D = 0.4;
+export const ASSIST_DAMAGE_2D = 22;
+export const ASSIST_RANGE_BONUS_2D = 1.4;
+// Chance the rival "reads" the assist and avoids/blocks it for zero damage.
+// A full reactive-block state machine for the rival is a further upgrade;
+// this probability is the current, honest approximation of "sometimes it
+// gets blocked".
+export const ASSIST_BLOCK_CHANCE = 0.35;

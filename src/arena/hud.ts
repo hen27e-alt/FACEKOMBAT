@@ -8,6 +8,7 @@ export interface HudElements {
   blockButton: HTMLButtonElement;
   interactButton: HTMLButtonElement | null;
   tagButton: HTMLButtonElement | null;
+  assistButton: HTMLButtonElement | null;
   playerFill: HTMLElement | null;
   playerLabel: HTMLElement | null;
   resultOverlay: HTMLElement | null;
@@ -37,6 +38,7 @@ export function getHudElements(): HudElements | null {
     blockButton,
     interactButton: document.getElementById('interact-button') as HTMLButtonElement | null,
     tagButton: document.getElementById('tag-button') as HTMLButtonElement | null,
+    assistButton: document.getElementById('assist-button') as HTMLButtonElement | null,
     playerFill: document.getElementById('player-health-fill'),
     playerLabel: document.getElementById('player-health-label'),
     resultOverlay: document.getElementById('result-overlay'),
@@ -49,11 +51,17 @@ export function getHudElements(): HudElements | null {
   };
 }
 
-export function updateHealth(hud: HudElements, playerHealth: number, rivalHealth: number) {
-  if (hud.healthFill) hud.healthFill.style.width = `${rivalHealth}%`;
-  if (hud.playerFill) hud.playerFill.style.width = `${playerHealth}%`;
-  if (hud.healthLabel) hud.healthLabel.textContent = `יריב אימון · ${rivalHealth}/100`;
-  if (hud.playerLabel) hud.playerLabel.textContent = `אתה · ${playerHealth}/100`;
+export function updateHealth(
+  hud: HudElements,
+  playerHealth: number,
+  rivalHealth: number,
+  playerMaxHealth = 100,
+  rivalMaxHealth = 100,
+) {
+  if (hud.healthFill) hud.healthFill.style.width = `${Math.min(100, (rivalHealth / rivalMaxHealth) * 100)}%`;
+  if (hud.playerFill) hud.playerFill.style.width = `${Math.min(100, (playerHealth / playerMaxHealth) * 100)}%`;
+  if (hud.healthLabel) hud.healthLabel.textContent = `יריב אימון · ${rivalHealth}/${rivalMaxHealth}`;
+  if (hud.playerLabel) hud.playerLabel.textContent = `אתה · ${playerHealth}/${playerMaxHealth}`;
 }
 
 export function setCombatStatus(hud: HudElements, text: string) {

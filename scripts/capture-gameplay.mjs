@@ -18,6 +18,20 @@ async function assertVisible(page, selector, label) {
   if (!visible) throw new Error(`${label} (${selector}) should be visible but is hidden`);
 }
 
+async function runUpgradesFlow(page) {
+  await page.goto(baseURL, { waitUntil: 'networkidle' });
+  await page.locator('#upgrades-button').click();
+  await page.waitForSelector('#upgrades-menu:not(.hidden)');
+  await page.waitForSelector('#upgrades-list .upgrade-row');
+  const rowCount = await page.locator('#upgrades-list .upgrade-row').count();
+  if (rowCount < 10) throw new Error(`Expected many upgrade rows (one per pilot fighter), got ${rowCount}`);
+  // With 0 currency the buy buttons must all be disabled (no free upgrades).
+  const firstBuyDisabled = await page.locator('.upgrade-buy').first().isDisabled();
+  if (!firstBuyDisabled) throw new Error('Upgrade buy button should be disabled at 0 currency');
+  await page.locator('#upgrades-back').click();
+  await page.waitForSelector('#main-menu:not(.hidden)');
+}
+
 async function run3DFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /כניסה לזירה/ }).click();
@@ -80,6 +94,9 @@ async function run2DFlow(page) {
   await page.waitForTimeout(900);
   await page.locator('#tag-button').click();
   await page.waitForTimeout(900);
+  await assertVisible(page, '#assist-button', '2D mode assist-button');
+  await page.locator('#assist-button').click();
+  await page.waitForTimeout(900);
   await page.locator('#attack-button').click();
   await page.waitForTimeout(1200);
 
@@ -113,12 +130,13 @@ try {
     if (message.type() === 'error') errors.push(message.text());
   });
 
+  await runUpgradesFlow(page);
   await run3DFlow(page);
   await run2DFlow(page);
 
   if (errors.length) throw new Error('Browser runtime/console errors: ' + errors.join(' | '));
   await context.close();
-  console.log('Gameplay video captured successfully (3D + 2D flows, no console errors).');
+  console.log('Gameplay video captured successfully (upgrades + 3D + 2D flows, no console errors).');
 } finally {
   if (browser) await browser.close();
   server.kill();
