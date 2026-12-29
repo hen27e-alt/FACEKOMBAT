@@ -1,16 +1,17 @@
-import type { Mesh, StandardMaterial } from '@babylonjs/core';
+import type { TransformNode } from '@babylonjs/core';
 import { Color3, Vector3 } from '@babylonjs/core';
 import { ATTACK_COOLDOWN, ATTACK_DAMAGE, ATTACK_RANGE, GROUND_Y } from './constants';
+import type { EmissiveTarget } from './fighters';
 import type { HudElements } from './hud';
 import { setCombatStatus, updateHealth } from './hud';
 
 type RivalState = 'approach' | 'telegraph' | 'attack' | 'recover';
 
 export interface CombatRefs {
-  fighter: Mesh;
-  fighterMaterial: StandardMaterial;
-  rival: Mesh;
-  rivalMaterial: StandardMaterial;
+  fighter: TransformNode;
+  fighterMaterial: EmissiveTarget;
+  rival: TransformNode;
+  rivalMaterial: EmissiveTarget;
   hud: HudElements;
 }
 
