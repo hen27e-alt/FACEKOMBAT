@@ -41,7 +41,8 @@ export function startArena2D(canvas: HTMLCanvasElement, teamA: [string, string],
   const stats = computeStatMultipliers(progress);
   const playerMaxHealth = 100 + stats.healthBonus;
 
-  const built = createArena2DScene(activeEngine, teamA, teamB, playerMaxHealth);
+  const customPhoto = (teamA[0] === 'CUSTOM' || teamA[1] === 'CUSTOM') ? profile.customFighter?.photoDataUrl : undefined;
+  const built = createArena2DScene(activeEngine, teamA, teamB, playerMaxHealth, customPhoto);
   scene = built.scene;
 
   const hud = getHudElements();

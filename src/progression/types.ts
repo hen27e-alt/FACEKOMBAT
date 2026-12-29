@@ -17,4 +17,9 @@ export interface PlayerProfile {
   playerName: string;
   currency: number;
   fighters: Record<string, FighterProgress>;
+  // The player's own "crazy fighter": their captured face on a goofy
+  // placeholder body (see src/arena/fighters.ts's createCustomFighter and
+  // src/main.ts's camera capture flow). The photo is a data: URL, saved
+  // only in this browser's localStorage — never uploaded anywhere.
+  customFighter?: { photoDataUrl: string };
 }

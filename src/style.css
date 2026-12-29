@@ -31,3 +31,7 @@
 .upgrade-dot.filled{background:#ff4655}
 .upgrade-buy{background:#a7192bdd;border:1px solid #ff6873;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:800;white-space:nowrap}
 .upgrade-buy:disabled{opacity:.35;cursor:not-allowed}
+.camera-box{position:relative;width:100%;max-width:340px;aspect-ratio:1;border-radius:18px;overflow:hidden;border:2px solid #ff4655;background:#000;margin:14px 0}
+.camera-box video,.camera-box img{width:100%;height:100%;object-fit:cover;display:block}
+.camera-status{font-size:12px;color:#ffb3ba;min-height:16px;margin:4px 0 10px}
+.camera-actions{display:flex;flex-wrap:wrap;gap:10px}

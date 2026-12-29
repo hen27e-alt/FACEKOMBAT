@@ -1,5 +1,5 @@
 import {
-  Color3, Engine, FreeCamera, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3,
+  Color3, Engine, FreeCamera, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Texture, Vector3,
 } from '@babylonjs/core';
 import { FIGHTER_PALETTE } from '../arena/fighters';
 import { GROUND_Y_2D } from './constants2d';
@@ -19,12 +19,21 @@ export interface Fighter2D {
   grounded: boolean;
 }
 
-function createFighter2D(scene: Scene, id: string, x: number, tint: Color3, maxHealth = 100): Fighter2D {
+function createFighter2D(
+  scene: Scene, id: string, x: number, tint: Color3, maxHealth = 100, customPhotoDataUrl?: string,
+): Fighter2D {
   const mesh = MeshBuilder.CreateCapsule(`fighter2d-${id}-${x}`, { height: 1.8, radius: 0.42 }, scene);
   mesh.position.set(x, GROUND_Y_2D, 0);
   const material = new StandardMaterial(`fighter2d-mat-${id}-${x}`, scene);
   material.diffuseColor = tint;
   material.emissiveColor = Color3.Black();
+  if (id === 'CUSTOM' && customPhotoDataUrl) {
+    // 2D mode has no separate "head" mesh (unlike the 3D crazy-fighter rig
+    // in arena/fighters.ts) — the player's own face wraps the whole
+    // capsule body instead. Simpler, still reads as "crazy".
+    material.diffuseTexture = new Texture(customPhotoDataUrl, scene);
+    material.specularColor = Color3.Black();
+  }
   mesh.material = material;
   return {
     mesh, material, health: maxHealth, facing: x < 0 ? 1 : -1, attackCooldown: 0, attackAnimation: 0,
@@ -42,6 +51,7 @@ export function createArena2DScene(
   teamA: [string, string],
   teamB: [string, string],
   playerMaxHealth = 100,
+  playerCustomPhotoDataUrl?: string,
 ) {
   const scene = new Scene(engine);
   scene.clearColor = new Color3(0.03, 0.02, 0.05).toColor4(1);
@@ -66,9 +76,11 @@ export function createArena2DScene(
 
   const playerActive = createFighter2D(
     scene, teamA[0], -3, FIGHTER_PALETTE[teamA[0]] ?? new Color3(0.8, 0.2, 0.3), playerMaxHealth,
+    playerCustomPhotoDataUrl,
   );
   const playerBench = createFighter2D(
     scene, teamA[1], -4.6, FIGHTER_PALETTE[teamA[1]] ?? new Color3(0.8, 0.5, 0.3), playerMaxHealth,
+    playerCustomPhotoDataUrl,
   );
   const rivalActive = createFighter2D(scene, teamB[0], 3, FIGHTER_PALETTE[teamB[0]] ?? new Color3(0.2, 0.3, 0.8));
   const rivalBench = createFighter2D(scene, teamB[1], 4.6, FIGHTER_PALETTE[teamB[1]] ?? new Color3(0.3, 0.5, 0.8));

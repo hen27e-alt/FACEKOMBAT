@@ -44,10 +44,18 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
   const { scene: activeScene, camera } = createArenaScene(activeEngine);
   scene = activeScene;
 
+  const profile = loadProfile();
+  const progress = getFighterProgress(profile, fighterId);
+  const stats = computeStatMultipliers(progress);
+
   // Fighters appear instantly (placeholder capsule); FK01 hot-swaps to a
   // real glTF model in the background once it finishes loading (see
-  // arena/fighters.ts) so controls stay responsive from frame one.
-  const { root: fighter, material: fighterMaterial, setMoving } = createFighter(activeScene, fighterId);
+  // arena/fighters.ts) so controls stay responsive from frame one. The
+  // 'CUSTOM' fighter (face-capture "crazy" character) carries the player's
+  // saved photo along.
+  const { root: fighter, material: fighterMaterial, setMoving } = createFighter(
+    activeScene, fighterId, fighterId === 'CUSTOM' ? profile.customFighter?.photoDataUrl : undefined,
+  );
   const { root: rival, material: rivalMaterial } = createRival(activeScene);
 
   const hud = getHudElements();
@@ -61,10 +69,6 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
 
   const moveInput = createJoystick(hud, signal);
   bindCameraLook(canvas, camera, signal);
-
-  const profile = loadProfile();
-  const progress = getFighterProgress(profile, fighterId);
-  const stats = computeStatMultipliers(progress);
 
   const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, setMoving, signal);
   const combat = createCombatController(

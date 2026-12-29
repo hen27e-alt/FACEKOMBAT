@@ -32,6 +32,49 @@ async function runUpgradesFlow(page) {
   await page.waitForSelector('#main-menu:not(.hidden)');
 }
 
+async function runCrazyFighterFlow(page) {
+  await page.goto(baseURL, { waitUntil: 'networkidle' });
+  await page.locator('#custom-button').click();
+  await page.waitForSelector('#custom-menu:not(.hidden)');
+
+  await page.locator('#camera-start').click();
+  await page.waitForSelector('#camera-video:not(.hidden)');
+  await page.waitForTimeout(800); // let the (fake, in CI) camera stream reach loadedmetadata
+
+  await page.locator('#camera-capture').click();
+  await assertVisible(page, '#camera-preview', 'crazy-fighter photo preview');
+  await assertVisible(page, '#camera-save', 'crazy-fighter save button');
+
+  await page.locator('#camera-save').click();
+  await assertVisible(page, '#custom-delete', 'crazy-fighter delete button (confirms the save took)');
+
+  await page.locator('#custom-back').click();
+  await page.waitForSelector('#main-menu:not(.hidden)');
+
+  // The saved crazy fighter must now be selectable and playable in 3D mode.
+  await page.locator('#play-button').click();
+  await page.locator('#launch-button').click();
+  await page.waitForSelector('#fighters-grid .fighter-card');
+  const customCard = page.locator('#fighters-grid .fighter-card[data-fighter-id="CUSTOM"]');
+  await assertVisible(page, '#fighters-grid .fighter-card[data-fighter-id="CUSTOM"]', 'crazy-fighter roster card');
+  await customCard.click();
+  await page.locator('#fighter-confirm').click();
+  await page.waitForSelector('#game-canvas');
+  await page.waitForTimeout(1500);
+  await page.locator('#attack-button').click();
+  await page.waitForTimeout(800);
+  await page.locator('#exit-game').click();
+  await page.waitForSelector('#fighter-menu:not(.hidden)');
+
+  // Clean up: delete it so later flows (which assume the base 15-fighter
+  // roster) aren't affected by the extra CUSTOM card.
+  await page.locator('#fighter-back').click();
+  await page.locator('#custom-button').click();
+  await page.waitForSelector('#custom-menu:not(.hidden)');
+  await page.locator('#custom-delete').click();
+  await page.locator('#custom-back').click();
+}
+
 async function run3DFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /כניסה לזירה/ }).click();
@@ -117,11 +160,22 @@ try {
   }
   if (!ready) throw new Error('Vite preview server did not become ready');
 
-  browser = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+  browser = await chromium.launch({
+    headless: true,
+    args: [
+      '--use-gl=swiftshader',
+      // Synthetic test-pattern camera + auto-grant the permission prompt, so
+      // the crazy-fighter face-capture flow is exercised with a real
+      // getUserMedia() call in CI (no actual webcam exists on the runner).
+      '--use-fake-device-for-media-stream',
+      '--use-fake-ui-for-media-stream',
+    ],
+  });
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     deviceScaleFactor: 1,
     recordVideo: { dir: 'artifacts/gameplay-video', size: { width: 1280, height: 720 } },
+    permissions: ['camera'],
   });
   const page = await context.newPage();
   const errors = [];
@@ -131,6 +185,7 @@ try {
   });
 
   await runUpgradesFlow(page);
+  await runCrazyFighterFlow(page);
   await run3DFlow(page);
   await run2DFlow(page);
 
