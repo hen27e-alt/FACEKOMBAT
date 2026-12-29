@@ -5,6 +5,7 @@ import fighters from '../content/fighters.json';
 import { loadProfile, getFighterProgress, setFighterProgress, saveProfile } from './progression/store';
 import { UPGRADE_STATS, UPGRADE_LABELS, MAX_UPGRADE_LEVEL, upgradeCost } from './progression/economy';
 import type { UpgradeStat } from './progression/economy';
+import { SELECTABLE_ARENAS, DEFAULT_ARENA_ID } from './arena/arenaThemes';
 
 type Fighter = { id: string; nameHe: string; name: string; availability: string };
 const pilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
@@ -12,6 +13,7 @@ const $ = (id: string) => document.getElementById(id)!;
 const main = $('main-menu');
 const modes = $('mode-menu');
 const fighterMenu = $('fighter-menu');
+const arenaMenu = $('arena-menu');
 const upgradesMenu = $('upgrades-menu');
 const customMenu = $('custom-menu');
 const game = $('game-screen');
@@ -19,6 +21,7 @@ const rotate = $('rotate-overlay');
 let selectedMode = '3d';
 let selectedFighter = pilotFighters[0]?.id ?? 'FK01';
 let selectedTeam: string[] = [];
+let selectedArena = DEFAULT_ARENA_ID;
 
 const CUSTOM_FIGHTER: Fighter = {
   id: 'CUSTOM', nameHe: 'הדמות המשוגעת שלי', name: 'Crazy Fighter', availability: 'pilot',
@@ -39,10 +42,11 @@ function pickRivalDuo(exclude: string[]): [string, string] {
   return [a, b];
 }
 
-function show(screen: 'main' | 'modes' | 'fighters' | 'game' | 'upgrades' | 'custom') {
+function show(screen: 'main' | 'modes' | 'fighters' | 'arenas' | 'game' | 'upgrades' | 'custom') {
   main.classList.toggle('hidden', screen !== 'main');
   modes.classList.toggle('hidden', screen !== 'modes');
   fighterMenu.classList.toggle('hidden', screen !== 'fighters');
+  arenaMenu.classList.toggle('hidden', screen !== 'arenas');
   upgradesMenu.classList.toggle('hidden', screen !== 'upgrades');
   customMenu.classList.toggle('hidden', screen !== 'custom');
   game.classList.toggle('hidden', screen !== 'game');
@@ -51,20 +55,39 @@ function show(screen: 'main' | 'modes' | 'fighters' | 'game' | 'upgrades' | 'cus
   if (screen === 'custom') refreshCustomScreen();
   if (screen !== 'custom') stopCamera();
   if (screen === 'fighters') renderFighters();
+  if (screen === 'arenas') renderArenas();
   if (screen === 'game') {
     updateOrientation();
     if (selectedMode === '2d') {
       const teamA: [string, string] = [selectedTeam[0] ?? selectedFighter, selectedTeam[1] ?? pickRivalDuo([selectedFighter])[0]];
       const teamB = pickRivalDuo(teamA);
-      startArena2D($('game-canvas') as HTMLCanvasElement, teamA, teamB);
+      startArena2D($('game-canvas') as HTMLCanvasElement, teamA, teamB, selectedArena);
     } else {
-      startArena($('game-canvas') as HTMLCanvasElement, selectedFighter);
+      startArena($('game-canvas') as HTMLCanvasElement, selectedFighter, selectedArena);
     }
   } else {
     stopArena();
     stopArena2D();
     rotate.classList.add('hidden');
   }
+}
+
+function renderArenas() {
+  const grid = $('arenas-grid');
+  grid.innerHTML = '';
+  SELECTABLE_ARENAS.forEach(arena => {
+    const card = document.createElement('button');
+    card.className = 'fighter-card arena-card';
+    card.dataset.arenaId = arena.id;
+    card.classList.toggle('selected', arena.id === selectedArena);
+    card.innerHTML = `<strong>${arena.emoji} ${arena.nameHe}</strong>`;
+    card.addEventListener('click', () => {
+      selectedArena = arena.id;
+      grid.querySelectorAll('.arena-card').forEach(item => item.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+    grid.appendChild(card);
+  });
 }
 function updateOrientation() {
   rotate.classList.toggle('hidden', !window.matchMedia('(orientation: portrait)').matches || game.classList.contains('hidden'));
@@ -186,7 +209,9 @@ $('launch-button').addEventListener('click', () => {
   show('fighters');
 });
 $('fighter-back').addEventListener('click', () => show('modes'));
-$('fighter-confirm').addEventListener('click', () => show('game'));
+$('fighter-confirm').addEventListener('click', () => show('arenas'));
+$('arena-back').addEventListener('click', () => show('fighters'));
+$('arena-confirm').addEventListener('click', () => show('game'));
 $('exit-game').addEventListener('click', () => show('fighters'));
 $('result-exit').addEventListener('click', () => show('fighters'));
 document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button => {

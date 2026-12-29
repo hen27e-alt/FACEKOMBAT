@@ -8,8 +8,9 @@ import { createCombatController } from './arena/combat';
 import { PROP_CARRY_RADIUS, PROP_HIT_RIVAL_DAMAGE, PROP_HIT_RIVAL_STUN, PROP_PICKUP_RADIUS } from './arena/constants';
 import type { ThrowableProp } from './arena/props';
 import {
-  createHospitalProps, findNearbyIdleProp, pickUpProp, resetHospitalProps, throwProp, updatePropsAndNpcs,
+  createArenaProps, findNearbyIdleProp, pickUpProp, resetArenaProps, throwProp, updatePropsAndNpcs,
 } from './arena/props';
+import { DEFAULT_ARENA_ID } from './arena/arenaThemes';
 import { loadProfile, getFighterProgress, saveProfile } from './progression/store';
 import { computeStatMultipliers, matchCurrencyReward } from './progression/economy';
 
@@ -27,7 +28,7 @@ export function stopArena() {
   engine = null;
 }
 
-export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
+export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaId: string = DEFAULT_ARENA_ID) {
   stopArena();
 
   const events = new AbortController();
@@ -41,7 +42,7 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
   });
   engine = activeEngine;
 
-  const { scene: activeScene, camera } = createArenaScene(activeEngine);
+  const { scene: activeScene, camera } = createArenaScene(activeEngine, arenaId);
   scene = activeScene;
 
   const profile = loadProfile();
@@ -86,9 +87,10 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
     },
   );
 
-  // Hospital arena props: throwable beds + patient NPCs you can fling into
-  // each other. Purely additive — doesn't touch the attack/block/parry logic.
-  const { props: hospitalProps, npcs: patientNpcs } = createHospitalProps(activeScene);
+  // Arena props: throwable set-pieces + bystander NPCs you can fling into
+  // each other, themed per arena (see arenaThemes.ts). Purely additive —
+  // doesn't touch the attack/block/parry logic.
+  const { props: hospitalProps, npcs: patientNpcs } = createArenaProps(activeScene, arenaId);
   let heldProp: ThrowableProp | null = null;
 
   const updateInteractButton = () => {
@@ -121,7 +123,7 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01') {
   }, { signal });
 
   hud.restartButton?.addEventListener('click', () => {
-    resetHospitalProps(hospitalProps, patientNpcs);
+    resetArenaProps(hospitalProps, patientNpcs, arenaId);
     heldProp = null;
     updateInteractButton();
   }, { signal });

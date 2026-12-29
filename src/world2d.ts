@@ -7,6 +7,7 @@ import { createJoystick } from './arena/controls';
 import { MOVE_SPEED_2D, STAGE_HALF_WIDTH } from './arena2d/constants2d';
 import { loadProfile, getFighterProgress, saveProfile } from './progression/store';
 import { computeStatMultipliers, matchCurrencyReward } from './progression/economy';
+import { DEFAULT_ARENA_ID } from './arena/arenaThemes';
 
 let engine: Engine | null = null;
 let scene: import('@babylonjs/core').Scene | null = null;
@@ -23,7 +24,10 @@ export function stopArena2D() {
 }
 
 /** Starts a 2D Classic 2v2 round: teamA is the player's duo, teamB is the AI-controlled rival duo. */
-export function startArena2D(canvas: HTMLCanvasElement, teamA: [string, string], teamB: [string, string]) {
+export function startArena2D(
+  canvas: HTMLCanvasElement, teamA: [string, string], teamB: [string, string],
+  arenaId: string = DEFAULT_ARENA_ID,
+) {
   stopArena2D();
 
   const events = new AbortController();
@@ -42,7 +46,7 @@ export function startArena2D(canvas: HTMLCanvasElement, teamA: [string, string],
   const playerMaxHealth = 100 + stats.healthBonus;
 
   const customPhoto = (teamA[0] === 'CUSTOM' || teamA[1] === 'CUSTOM') ? profile.customFighter?.photoDataUrl : undefined;
-  const built = createArena2DScene(activeEngine, teamA, teamB, playerMaxHealth, customPhoto);
+  const built = createArena2DScene(activeEngine, teamA, teamB, playerMaxHealth, customPhoto, arenaId);
   scene = built.scene;
 
   const hud = getHudElements();
