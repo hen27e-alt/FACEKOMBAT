@@ -5,6 +5,9 @@ import { getHudElements } from './arena/hud';
 import { bindCameraLook, createJoystick } from './arena/controls';
 import { createMovementController } from './arena/movement';
 import { createCombatController } from './arena/combat';
+import { createCombatSounds } from './arena/combat-sounds';
+import { createNoopCombatVFX } from './arena/combat-vfx';
+import { DEFAULT_PHYSICS } from './arena/combat-physics';
 import { PROP_CARRY_RADIUS, PROP_HIT_RIVAL_DAMAGE, PROP_HIT_RIVAL_STUN, PROP_PICKUP_RADIUS } from './arena/constants';
 import type { ThrowableProp } from './arena/props';
 import {
@@ -76,13 +79,32 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
   const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, setMoving, signal);
   const combat = createCombatController(
     {
-      fighter, fighterMaterial, rival, rivalMaterial, hud, playAttack, playHit, playVictory,
+      fighter,
+      fighterMaterial,
+      rival,
+      rivalMaterial,
+      hud,
+      scene: activeScene,
+      camera,
+      // Real .mp3 files aren't in the project yet (see combat-sounds.ts) -
+      // these stay silently unready and playSafe() no-ops, by design.
+      sounds: createCombatSounds(activeScene),
+      // No real particle/shake implementation exists yet (see
+      // combat-vfx.ts) - a no-op stub keeps every vfx?.___() call safe.
+      // world.ts's own existing hitstop-driven camera shake (below, via
+      // combat.takeHitstop()) is unaffected either way.
+      vfx: createNoopCombatVFX(),
+      playAttack,
+      playHit,
+      playVictory,
     },
     movement.update,
     movement.applyKnockback,
     movement.reset,
     signal,
     stats,
+    DEFAULT_PHYSICS,
+    DEFAULT_PHYSICS,
     (won) => {
       const reward = matchCurrencyReward(won);
       profile.currency += reward;

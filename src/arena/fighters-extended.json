@@ -1,0 +1,29 @@
+[
+  {
+    "id": "brawler",
+    "name": "Brawler",
+    "weight": 1.05,
+    "moveSpeed": 4.0,
+    "jumpSpeed": 7.2,
+    "pilot": true,
+    "attacks": ["light_punch", "heavy_kick", "launcher"]
+  },
+  {
+    "id": "speedster",
+    "name": "Speedster",
+    "weight": 0.82,
+    "moveSpeed": 5.4,
+    "jumpSpeed": 8.1,
+    "pilot": true,
+    "attacks": ["light_punch", "heavy_kick"]
+  },
+  {
+    "id": "tank",
+    "name": "Tank",
+    "weight": 1.45,
+    "moveSpeed": 3.1,
+    "jumpSpeed": 6.2,
+    "pilot": true,
+    "attacks": ["heavy_kick", "launcher"]
+  }
+]

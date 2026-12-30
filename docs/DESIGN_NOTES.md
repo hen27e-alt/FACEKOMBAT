@@ -218,3 +218,52 @@ begins, shrinking the critical main-bundle path by about that much. The
 main chunk is still large (Babylon.js core itself, ~5.2MB) - a full
 code-split of the engine itself is a bigger refactor, intentionally not
 attempted here per "don't rewrite working systems unnecessarily".
+
+## PHASE 11 QA PASS (cont'd): 3D combat replaced with a real frame-data hit/hurtbox system
+
+The 3D arena's `src/arena/combat.ts` previously resolved every hit with a
+single hardcoded sphere-vs-sphere overlap test (`HITBOX_RADIUS`/
+`HURTBOX_RADIUS` in `constants.ts`) and one fixed attack (damage/cooldown/
+stun all hardcoded constants, no per-attack data, no weight, no launch/
+juggle). This was replaced, in place, with:
+
+- `src/arena/attack-data.ts` - `AttackData` type (startup/active/recovery
+  in seconds, damage, knockback x/y, hitstun/blockstun, an AABB `Box`
+  hitbox, `canJuggle`, `priority`) plus three authored attacks (Light
+  Punch, Heavy Kick, Launcher) and `DEFAULT_HURTBOX`.
+- `src/arena/combat-physics.ts` - `boxesOverlap` (a Y-axis-rotation-aware
+  AABB overlap test matching the 3D arena's facing convention, unlike a
+  2D ±1 facing flag), `computeKnockback` (scales by target weight and adds
+  a juggle bonus for airborne `canJuggle` hits), `isAttackActive` /
+  `attackDuration`, and `FighterPhysics` (weight/moveSpeed/jumpSpeed/
+  hurtbox) with a `DEFAULT_PHYSICS` baseline.
+- `src/arena/combat-sounds.ts` / `src/arena/combat-vfx.ts` - optional hit/
+  block/parry/KO sound hooks and hit-spark/screen-shake/damage-number/
+  parry-burst/block-flash VFX hooks, both entirely optional on
+  `CombatRefs` and safe no-ops when absent. **Honest gap:** no real sound
+  files exist yet (`combat-sounds.ts`'s `Sound()` calls point at
+  `sounds/*.mp3` paths that aren't in `public/`, so they simply never
+  become ready - `playSafe` already guards for this by design) and
+  `combat-vfx.ts`'s actual particle/shake implementation wasn't supplied,
+  so `world.ts` wires in a no-op stub (`createNoopCombatVFX`) rather than
+  leaving `vfx` unimplemented-but-required. `world.ts`'s own pre-existing
+  hitstop-driven camera shake (via `combat.takeHitstop()`) still works
+  unchanged and isn't doubled up by the new (currently inert) `vfx` hook.
+- `src/arena/fighters-extended.json` - example archetype physics (Brawler/
+  Speedster/Tank) showing how `FighterPhysics` varies per fighter; not yet
+  wired to the actual 15-pilot roster (every fighter still uses
+  `DEFAULT_PHYSICS` in `world.ts` - per-fighter weight/speed tuning is a
+  follow-up, not done in this pass).
+- **Bug caught and fixed while integrating:** the supplied code's restart
+  handler reset both fighters to literal `y=0`; this project's ground
+  plane is `GROUND_Y=1.1` (`constants.ts`), not 0, so unpatched this would
+  have sunk both fighters into the floor on every "Rematch". Fixed to use
+  `GROUND_Y` (same fix applied to the `isAirborne` check's threshold).
+- Verified with a real, runnable check (`npx tsx
+  src/arena/combat-verify-demo.ts`, 16/16 passing) covering frame-window
+  timing, rotation-aware box overlap (including the "attack now faces
+  away, so it misses" case), weight-scaled knockback, the juggle bonus,
+  and the extended-fighters archetype data - then `npm test` (content
+  validation + typecheck + production build), all green.
+- 2D Classic mode's `arena2d/combat2d.ts` is untouched - this only
+  replaces the 3D mode's hit resolution.
