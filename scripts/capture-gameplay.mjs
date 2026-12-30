@@ -91,19 +91,22 @@ async function runCrazyFighterFlow(page) {
 
 async function run3DFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /כניסה לזירה/ }).click();
-  await page.getByRole('button', { name: /התחל קרב ניסיון/ }).click();
+  await page.getByRole('button', { name: /Enter the arena/ }).click();
+  await page.getByRole('button', { name: /Start a training fight/ }).click();
   await page.waitForSelector('#fighters-grid .fighter-card');
   await page.locator('#fighter-confirm').click();
 
-  // Inspector check: the arena-select screen must offer the 3 pilot arenas,
-  // and picking a non-default one must carry through into the match (its
-  // name is unique per arena so this also proves arena selection is wired).
+  // Inspector check: the arena-select screen must offer all 12 built
+  // arenas, and picking a non-default one must carry through into the match
+  // (its name is unique per arena so this also proves arena selection is
+  // wired). Picks by position (not a hardcoded id) so it never goes stale
+  // when arenas are added, removed or renamed.
   await page.waitForSelector('#arena-menu:not(.hidden)');
   await page.waitForSelector('#arenas-grid .arena-card');
-  const arenaCount = await page.locator('#arenas-grid .arena-card').count();
-  if (arenaCount < 3) throw new Error(`Expected at least 3 selectable arenas, got ${arenaCount}`);
-  await page.locator('#arenas-grid .arena-card[data-arena-id="AR12"]').click();
+  const arenaCards = page.locator('#arenas-grid .arena-card');
+  const arenaCount = await arenaCards.count();
+  if (arenaCount < 12) throw new Error(`Expected at least 12 selectable arenas, got ${arenaCount}`);
+  await arenaCards.nth(1).click(); // second arena in display order - not the default
   await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
@@ -135,7 +138,7 @@ async function run3DFlow(page) {
 
 async function run2DFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /כניסה לזירה/ }).click();
+  await page.getByRole('button', { name: /Enter the arena/ }).click();
   await page.waitForSelector('.mode-card[data-mode="2d"]');
   await page.locator('.mode-card[data-mode="2d"]').click();
   await page.locator('#launch-button').click();
@@ -145,7 +148,10 @@ async function run2DFlow(page) {
   await cards.nth(1).click();
   await page.locator('#fighter-confirm').click();
   await page.waitForSelector('#arena-menu:not(.hidden)');
-  await page.locator('#arenas-grid .arena-card[data-arena-id="AR06"]').click();
+  // Picks a different arena than the 3D flow (by position, not a hardcoded
+  // id) so both flows exercise distinct arenas without depending on any
+  // specific arena id continuing to exist.
+  await page.locator('#arenas-grid .arena-card').nth(5).click();
   await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
