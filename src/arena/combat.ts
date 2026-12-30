@@ -87,6 +87,25 @@ export function createCombatController(
   } = refs;
   const { jumpButton, attackButton, blockButton, restartButton, resultOverlay, resultTitle, resultText } = hud;
 
+  // Bigger, punchier press feedback on every in-match HUD button (jump,
+  // block, attack, dash, special, interact/tag/assist) - a bigger scale dip
+  // than the menu's button-press-anim (see style.css's hud-press-anim),
+  // triggered on pointerdown so it reads instantly, not after the click
+  // fires. The generic `.action-buttons button:disabled` dimming already
+  // existed; this adds real per-tap motion, which was previously missing
+  // entirely on these buttons (only the menu's buttons had it).
+  const hudButtons = [
+    jumpButton, attackButton, blockButton, hud.dashButton, hud.specialButton,
+    hud.interactButton, hud.tagButton, hud.assistButton,
+  ].filter((b): b is HTMLButtonElement => !!b);
+  for (const button of hudButtons) {
+    button.addEventListener('pointerdown', () => {
+      button.classList.remove('hud-press-anim');
+      void button.offsetWidth;
+      button.classList.add('hud-press-anim');
+    }, { signal });
+  }
+
   let currentAttack: AttackData | null = null;
   let attackElapsed = 0;
   let attackHasHit = false;

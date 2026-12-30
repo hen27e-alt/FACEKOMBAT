@@ -449,3 +449,56 @@ PHASE 14: Mobile polish pass, per-fighter physics, Medium/Dash/Special.
   Dash and Special each drain the correct stamina amount immediately
   on click, and a landed Special Attack dealt exactly its 24 damage to
   the training rival's health bar.
+
+## PHASE 15: Real announcer audio + combat juice pass
+
+Feedback from real-device testing (phone, not just Playwright): the
+menu/CSS looked unstyled on the first mobile-test build (root-absolute
+asset paths from Vite's default `base: '/'` 404'd under the hosting
+sub-path — fixed with a `--base=./` build for that hosting path only;
+the repo's real `dist/` build is untouched since root-absolute paths
+are correct for a real domain-root deploy), the joystick's up/down
+drag felt unreliable, the announcer sounded robotic/AI, and combat
+felt "anemic" on mobile. This phase addresses the last three:
+
+- **Touch hardening**: `html,body,#app` gained `overscroll-behavior:
+  none`, `touch-action:none`, `-webkit-user-select:none`, `user-
+  select:none`, `-webkit-touch-callout:none`; the viewport meta tag
+  gained `maximum-scale=1,user-scalable=no`. Static review of
+  controls.ts/movement.ts found no x/z axis bug in the joystick logic
+  itself, so this targets the likely real cause: iOS gesture
+  interference (pinch-zoom, text-select callout, elastic overscroll)
+  competing with the drag. Unconfirmed without a real-device retest.
+- **Real announcer audio**: no network access to a TTS API or a sound
+  library site from this sandbox (only package managers + GitHub are
+  reachable), so every static (non-interpolated) announcer line in
+  the game — 44 of them, across announcer.ts/combat.ts/combo.ts/
+  meteors.ts/progression/style.ts — was pre-rendered offline with
+  espeak-ng piped through an ffmpeg chain (pitch-down, compression,
+  slap-delay echo, bit-crush, loudness normalize) to read as a baked
+  arena-PA hype voice instead of a live device TTS voice. Clips live
+  in `public/audio/announcer/*.mp3`, mapped by exact line text in
+  `src/audio/announcer-clips.json`. `announcer.ts`'s `announce()` now
+  plays the matching clip when one exists; genuinely dynamic lines
+  (chaos-modifier text, the interpolated mission-complete line) still
+  fall back to SpeechSynthesis, now with a short synthesized "stinger"
+  (`playAnnouncerStinger` in sfx.ts) layered under them so even that
+  fallback reads as part of a hype beat rather than a bare robot voice.
+  This is a synthesized placeholder voice, not a human VO — real
+  licensed voice packs exist (e.g. VoiceBosch's CC-BY-SA "DRAGON"
+  announcer pack) that would be a straightforward drop-in upgrade:
+  swap the referenced files in announcer-clips.json/public/audio/
+  announcer/ for the licensed clips (crediting the voice actor per
+  its license) and nothing else needs to change.
+- **Combat juice**: hitstop and screen shake already existed from the
+  frame-data/combo system (`hitstopRequest`/`combat-vfx-live.ts`'s DOM
+  shake, gated by the existing Settings "screen shake" toggle, on by
+  default) — this phase didn't touch that math. What was genuinely
+  missing: the in-match HUD buttons (jump/block/attack/dash/special/
+  interact/tag/assist) had zero press feedback — no scale animation,
+  no `:active` state at all — unlike the menu screens, which already
+  had a press-and-bounce animation on every button. Added a bigger,
+  punchier `.hud-press-anim` keyframe (scale to .78 with a brightness
+  flash, vs. the menu's .92 dip) triggered on `pointerdown` for every
+  HUD button, plus a plain `:active` brightness dim on the primary
+  action buttons for instant feedback before the JS class swap lands.

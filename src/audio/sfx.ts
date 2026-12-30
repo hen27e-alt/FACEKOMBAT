@@ -134,6 +134,21 @@ export function playTransitionImpact() {
 /** Short, chunky press sound for every big touch button (distinct from the softer playClick used elsewhere). */
 export function playButtonPress() { tone(180, 0.07, { type: 'square', gain: 0.26, glideTo: 240 }); }
 
+// --- Announcer stinger (see announcer.ts) -----------------------------------
+// There's no real announcer voice recording in the project — announce()
+// uses the browser's built-in SpeechSynthesis, which sounds flat/robotic on
+// most devices no matter how pitch/rate are tuned. A short synthesized
+// "hype" stinger (quick rising horn-ish blast + a noise crack, like an
+// arcade game-show sting) plays under every announcer line to sell the
+// energy the TTS voice alone can't — the same trick real announcer games
+// use to layer SFX under a voice line rather than relying on the voice
+// alone.
+export function playAnnouncerStinger() {
+  tone(220, 0.09, { type: 'sawtooth', gain: 0.22, glideTo: 440 });
+  tone(440, 0.1, { type: 'square', gain: 0.16, delay: 0.06 });
+  noiseBurst(0.08, 0.18, 0.05);
+}
+
 // --- Looping menu music bed -------------------------------------------------
 // A tiny four-note arpeggio loop, not a composed track — a genuine audio
 // cue that fills the silence while the menu is on screen, nothing more.
