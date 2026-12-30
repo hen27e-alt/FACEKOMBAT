@@ -17,6 +17,12 @@ export interface CombatRefs {
   rival: TransformNode;
   rivalMaterial: EmissiveTarget;
   hud: HudElements;
+  /** Optional one-shot model animations (see arena/fighters.ts) - purely
+   * additive visual polish alongside the existing scale-squish/flash-tint
+   * feedback below; never gates or times any combat logic. */
+  playAttack?: () => void;
+  playHit?: () => void;
+  playVictory?: () => void;
 }
 
 /** A sphere hitbox projected `offset` units in front of `origin`, vs. a sphere hurtbox at `target`. */
@@ -94,6 +100,7 @@ export function createCombatController(
     blockButton.disabled = true;
     resultOverlay?.classList.remove('hidden');
     if (resultTitle) resultTitle.textContent = won ? 'Victory!' : 'Defeat!';
+    if (won) refs.playVictory?.(); else refs.playHit?.();
     const base = pick(won ? WIN_LINES : LOSE_LINES);
     const extra = onRoundEnd?.(won);
     if (resultText) resultText.textContent = extra ? `${base} ${extra}` : base;
@@ -118,6 +125,7 @@ export function createCombatController(
     attackCooldown = ATTACK_COOLDOWN;
     attackAnimation = 0.22;
     attackHasHit = false;
+    refs.playAttack?.();
     setCombatStatus(hud, 'Attacking!');
   }, { signal });
 
@@ -254,6 +262,7 @@ export function createCombatController(
             playerHealth = Math.max(0, playerHealth - dmg);
             playerStun = isCombo ? STUN_PLAYER * COMBO_STUN_MULTIPLIER : STUN_PLAYER;
             playerHitFlash = 0.2;
+            refs.playHit?.();
             applyPlayerKnockback(toPlayer.normalize().scale(isCombo ? KNOCKBACK_COMBO : KNOCKBACK_LIGHT));
             hitstopRequest = Math.max(hitstopRequest, 0.08);
             setCombatStatus(hud, blocking ? 'Blocked the wrong direction' : `Took ${dmg} dmg`);

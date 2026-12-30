@@ -54,7 +54,9 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
   // arena/fighters.ts) so controls stay responsive from frame one. The
   // 'CUSTOM' fighter (face-capture "crazy" character) carries the player's
   // saved photo along.
-  const { root: fighter, material: fighterMaterial, setMoving } = createFighter(
+  const {
+    root: fighter, material: fighterMaterial, setMoving, playAttack, playHit, playVictory,
+  } = createFighter(
     activeScene, fighterId, fighterId === 'CUSTOM' ? profile.customFighter?.photoDataUrl : undefined,
   );
   const { root: rival, material: rivalMaterial } = createRival(activeScene);
@@ -73,7 +75,9 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
 
   const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, setMoving, signal);
   const combat = createCombatController(
-    { fighter, fighterMaterial, rival, rivalMaterial, hud },
+    {
+      fighter, fighterMaterial, rival, rivalMaterial, hud, playAttack, playHit, playVictory,
+    },
     movement.update,
     movement.applyKnockback,
     movement.reset,

@@ -47,6 +47,16 @@ export interface FighterHandle {
   material: EmissiveTarget;
   /** No-op for placeholder capsules; drives the walk-cycle for real models. */
   setMoving: (moving: boolean) => void;
+  /**
+   * Plays the matching one-shot animation clip once, then resumes Idle in
+   * whatever moving/idle state it was already in. No-ops for placeholder
+   * capsules and for real models before their background load resolves -
+   * always safe to call unconditionally from combat code, exactly like
+   * setMoving above. Purely visual: never gates or delays game logic.
+   */
+  playAttack: () => void;
+  playHit: () => void;
+  playVictory: () => void;
 }
 
 /** Combines several real materials behind one `.emissiveColor` setter, so the
@@ -81,11 +91,16 @@ function createCapsuleVisual(scene: Scene, name: string, color: Color3) {
   return mesh;
 }
 
+const noop = () => {};
+
 function createCapsuleFighter(scene: Scene, name: string, color: Color3): FighterHandle {
   const root = new TransformNode(`${name}-root`, scene);
   const mesh = createCapsuleVisual(scene, name, color);
   mesh.parent = root;
-  return { root, material: mesh.material as unknown as EmissiveTarget, setMoving: () => {} };
+  return {
+    root, material: mesh.material as unknown as EmissiveTarget, setMoving: noop,
+    playAttack: noop, playHit: noop, playVictory: noop,
+  };
 }
 
 /**
@@ -103,6 +118,11 @@ function createCapsuleFighter(scene: Scene, name: string, color: Color3): Fighte
  * parse and attach correctly. Not visually eyeballed in a real browser -
  * check scale/facing on a real device and adjust the offsets below if
  * something looks off for a particular character.
+ *
+ * Attack/Hit/Victory now ARE triggered (see playAttack/playHit/playVictory
+ * below) from combat.ts, additively alongside the existing scale-squish/
+ * flash-tint feedback there - neither replaces nor times-gate the other, so
+ * this can't change hit timing, damage, or any other combat number.
  */
 async function loadGltfVisual(scene: Scene, fileName: string) {
   await ensureGltfLoader();
@@ -123,7 +143,12 @@ async function loadGltfVisual(scene: Scene, fileName: string) {
     }
   });
 
-  const walkCycle = result.animationGroups.find((group) => group.name === 'Idle') ?? null;
+  const byName = (name: string) => result.animationGroups.find((group) => group.name === name) ?? null;
+  const walkCycle = byName('Idle');
+  const attackClip = byName('Attack');
+  const hitClip = byName('Hit');
+  const victoryClip = byName('Victory');
+
   let moving = false;
   if (walkCycle) {
     walkCycle.start(true);
@@ -135,12 +160,26 @@ async function loadGltfVisual(scene: Scene, fileName: string) {
     if (moving) walkCycle.play(true); else walkCycle.pause();
   };
 
+  /** Plays a one-shot clip to completion, then falls back to the current
+   * idle/moving state - never leaves the character stuck mid-animation. */
+  const playOnce = (clip: ReturnType<typeof byName>) => {
+    if (!clip) return;
+    clip.stop();
+    clip.start(false);
+    clip.onAnimationGroupEndObservable.addOnce(() => {
+      if (walkCycle) { walkCycle.start(true); if (!moving) walkCycle.pause(); }
+    });
+  };
+  const playAttack = () => playOnce(attackClip);
+  const playHit = () => playOnce(hitClip);
+  const playVictory = () => playOnce(victoryClip);
+
   const dispose = () => {
     result.animationGroups.forEach((group) => group.dispose());
     visualRoot.dispose(false, true);
   };
 
-  return { visualRoot, materials, setMoving, dispose };
+  return { visualRoot, materials, setMoving, playAttack, playHit, playVictory, dispose };
 }
 
 /**
@@ -157,7 +196,10 @@ function createRealModelFighter(scene: Scene, fighterId: string, fileName: strin
   placeholder.parent = root;
 
   const emissiveGroup = new EmissiveGroup([placeholder.material as unknown as EmissiveTarget]);
-  let activeSetMoving: (moving: boolean) => void = () => {};
+  let activeSetMoving: (moving: boolean) => void = noop;
+  let activePlayAttack: () => void = noop;
+  let activePlayHit: () => void = noop;
+  let activePlayVictory: () => void = noop;
 
   void loadGltfVisual(scene, fileName).then((loaded) => {
     if (root.isDisposed()) {
@@ -168,6 +210,9 @@ function createRealModelFighter(scene: Scene, fighterId: string, fileName: strin
     loaded.visualRoot.parent = root;
     emissiveGroup.setTargets(loaded.materials);
     activeSetMoving = loaded.setMoving;
+    activePlayAttack = loaded.playAttack;
+    activePlayHit = loaded.playHit;
+    activePlayVictory = loaded.playVictory;
   }).catch((error) => {
     console.error(`${fighterId} glb model failed to load; keeping the placeholder capsule.`, error);
   });
@@ -176,6 +221,9 @@ function createRealModelFighter(scene: Scene, fighterId: string, fileName: strin
     root,
     material: emissiveGroup,
     setMoving: (moving) => activeSetMoving(moving),
+    playAttack: () => activePlayAttack(),
+    playHit: () => activePlayHit(),
+    playVictory: () => activePlayVictory(),
   };
 }
 
@@ -249,7 +297,9 @@ function createCustomFighter(scene: Scene, photoDataUrl: string): FighterHandle 
   });
 
   const emissiveGroup = new EmissiveGroup([torsoMat, headMat, gloveMat, legMat]);
-  return { root, material: emissiveGroup, setMoving: () => {} };
+  return {
+    root, material: emissiveGroup, setMoving: noop, playAttack: noop, playHit: noop, playVictory: noop,
+  };
 }
 
 export function createRival(scene: Scene): FighterHandle {
