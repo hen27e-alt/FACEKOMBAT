@@ -103,7 +103,16 @@ export function createCombat2D(
   };
 
   const swapTag = (team: Team2D) => {
-    if (team.tagCooldown > 0 || team.bench.health <= 0 || team.active.health <= 0) return;
+    // NOTE: deliberately does NOT block on `team.active.health <= 0` - every
+    // call site below calls swapTag() specifically because the active
+    // fighter's health JUST hit 0 (a KO -> auto comeback-tag the bench
+    // fighter in). Blocking on that condition used to make this a no-op in
+    // exactly that case, which soft-locked the round: the KO'd fighter was
+    // never swapped out, the AI/finish() logic downstream never re-checked
+    // (it only ever read `team.active`), and the match would hang forever
+    // with a "dead" fighter still marked active whenever the bench partner
+    // was still alive. See docs/DESIGN_NOTES.md (Phase 11 QA pass).
+    if (team.tagCooldown > 0 || team.bench.health <= 0) return;
     const temp = team.active;
     team.active = team.bench;
     team.bench = temp;

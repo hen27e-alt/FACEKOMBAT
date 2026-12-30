@@ -111,3 +111,52 @@ purely visual) plus a themed procedural floor texture, instead of just a flat co
   table, chandelier, palm tree/tiki torch/umbrella/driftwood) since those two arena
   IDs no longer exist in arenaThemes.ts.
 Verified: tsc --noEmit clean, npm run build succeeds, no Hebrew introduced.
+
+## PHASE 11 QA PASS 2026-12-30: CI fix + real bug found & fixed
+
+**CI (scripts/capture-gameplay.mjs):** fixed in a prior commit (b8df7fa) — was
+referencing deleted arena ids (AR12/AR06) and old Hebrew button text. Verified
+GREEN on actual GitHub Actions (run 52824127793, not just locally): validate-content,
+typecheck, production build, and the full Playwright gameplay-capture (upgrades +
+crazy-fighter + 3D + 2D flows) all passed with zero runtime/console errors. Could not
+run Playwright locally in this sandbox (cdn.playwright.dev not on this session's
+network allowlist) — relied on the real CI run instead, which is the authoritative
+check anyway.
+
+**Real gameplay bug found + fixed (combat2d.ts):** `swapTag()`'s guard blocked the
+swap whenever `team.active.health <= 0` — but every call site invokes swapTag()
+*specifically because* the active fighter's health just hit 0 (comeback-tag the bench
+fighter in). This made the KO'd-fighter-with-a-living-bench-partner case a permanent
+soft-lock: in 2D 2v2, defeating either team's active fighter while their bench
+partner was still alive would freeze that fighter's health at 0 forever (never
+swapped out), the rival AI would silently stop acting (all its logic is gated on
+`rival.health > 0`, and `rival` was captured once per frame from the never-swapped
+`.active`), and the round would never reach `finish()` either (only reachable via the
+bench-already-dead branch). Fixed by dropping the `team.active.health <= 0` clause
+from the guard — the other two conditions (tag cooldown, bench already dead) are
+sufficient on their own. This is a correctness fix, not a balance change: no damage/
+health/cooldown numbers were touched.
+
+**Honest asset-pipeline finding (not fixed, reported as-is):** the 53 Mixamo `.fbx`
+character files + 28 animation `.fbx` files backed up to `assets/characters/` earlier
+today are **not loaded by the game at all**. `src/arena/fighters.ts` renders every
+pilot fighter as a plain colored capsule; only FK01 background-loads ONE sample
+`.glb` model (`public/models/fighters/fk01-placeholder.glb`, explicitly documented in
+its own CREDITS.md as a licensed CesiumMan placeholder, not FACE KOMBAT art). The
+engine's loader setup (`@babylonjs/loaders`) only registers glTF/OBJ/SPLAT/STL
+support — there is no FBX loader imported anywhere, so the committed .fbx files
+cannot be loaded as-is without an offline FBX->glTF conversion step first. Wiring the
+real roster in is a separate, substantial task (not attempted in this QA pass per the
+brief's "do not start building unrelated new features").
+
+**Mobile/PWA:** manifest.webmanifest + service worker (sw.js, registered in prod
+only) are present and correctly wired; orientation-change rotate-prompt overlay
+works via matchMedia. Gap found: no `<link rel="apple-touch-icon">` in index.html —
+only an SVG favicon is declared, which iOS Safari does not reliably use for
+"Add to Home Screen" (wants a PNG apple-touch-icon). Not fixed in this pass
+(needs an actual PNG asset); documented as a known limitation.
+
+**Performance:** production build is a single ~5.4MB JS chunk (Babylon.js core +
+loaders, all eagerly bundled) - Vite's own build output flags this. Not addressed in
+this pass (code-splitting is a nontrivial refactor, out of "stabilize don't rebuild"
+scope) - documented as a known limitation for a future pass.
