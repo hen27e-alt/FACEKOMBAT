@@ -163,7 +163,9 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
         `Style: ${styleScore} — "${rank}"`,
         `Fighter level ${Math.min(10, 1 + Math.floor(mastery.xp / 150))}`,
       ];
-      if (missionCoins > 0) bits.push(`+${missionCoins} mission coins`);
+      // Mission coins aren't auto-granted anymore — claimed from the Missions
+      // Board — so this is a "go collect it" nudge, not an amount already paid.
+      if (missionCoins > 0) bits.push(`+${missionCoins} mission coins ready to claim`);
       if (outcome.newBestStyle) bits.push('New best Style score!');
       if (outcome.newBestStreak) bits.push(`${outcome.streak}-win streak!`);
       return bits.join(' · ');

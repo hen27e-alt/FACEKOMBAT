@@ -7,7 +7,25 @@
 <title>FACE KOMBAT</title></head>
 <body><div id="app">
 <header class="topbar"><div class="brand"><span class="brand-mark">F</span><span>FACE <b>KOMBAT</b></span></div><div class="pilot-tag">PILOT BUILD 0.2</div></header>
-<main id="main-menu" class="menu-screen"><div class="hero-copy"><img src="/branding/logo-variant-black-fighting-game-banner.jpg" alt="In Your Face! Fighting Game" class="hero-logo"><p class="eyebrow">THE ARENA IS YOURS</p><h1 class="menu-title-anim">The fight starts<br><span>now.</span></h1><p class="intro">Interactive arenas. Unhinged powers. No rules that get in the way.</p><button id="play-button" class="primary-button">Enter the arena <span>→</span></button><div class="menu-actions"><button id="upgrades-button" class="secondary-button">My upgrades <span id="main-currency-pill">0 coins</span></button><button id="custom-button" class="secondary-button">Crazy Fighter <span>📸</span></button><button id="missions-button" class="secondary-button">Daily Missions <span id="missions-pill">0/3</span></button><button id="settings-button" class="secondary-button">Settings <span>⚙️</span></button></div><div class="menu-stats-row"><div><strong id="stat-best-style">0</strong><span>best style</span></div><div><strong id="stat-win-streak">0</strong><span>win streak</span></div><div><strong id="stat-fastest-ko">—</strong><span>fastest KO</span></div></div></div><div class="menu-bottom"><div><strong>15</strong><span>fighters unlocked</span></div><div><strong>25</strong><span>powers unlocked</span></div><div><strong>15</strong><span>arenas unlocked</span></div></div></main>
+<main id="main-menu" class="menu-screen arcade-home">
+  <img src="/branding/logo-variant-black-fighting-game-banner.jpg" alt="In Your Face! Fighting Game" class="hero-logo">
+  <h1 class="arcade-title menu-title-anim">IN YOUR<br><span>FACE!</span></h1>
+  <p class="intro">Interactive arenas. Unhinged powers. No rules that get in the way.</p>
+  <nav class="home-button-list stagger-children">
+    <button id="play-button" class="primary-button home-button">PLAY</button>
+    <button id="home-fighters-button" class="primary-button home-button home-button-alt">FIGHTERS</button>
+    <button id="home-arenas-button" class="primary-button home-button home-button-alt">ARENAS</button>
+    <button id="missions-button" class="primary-button home-button home-button-alt">MISSIONS <span id="missions-pill" class="home-button-pill">0/3</span></button>
+    <button id="profile-button" class="primary-button home-button home-button-alt">PROFILE</button>
+    <button id="settings-button" class="primary-button home-button home-button-alt">SETTINGS</button>
+  </nav>
+  <div class="menu-actions home-secondary-row">
+    <button id="upgrades-button" class="secondary-button">My upgrades <span id="main-currency-pill">0 coins</span></button>
+    <button id="custom-button" class="secondary-button">Crazy Fighter <span>📸</span></button>
+  </div>
+  <div class="menu-stats-row"><div><strong id="stat-best-style">0</strong><span>best style</span></div><div><strong id="stat-win-streak">0</strong><span>win streak</span></div><div><strong id="stat-fastest-ko">—</strong><span>fastest KO</span></div></div>
+  <div class="menu-bottom"><div><strong>15</strong><span>fighters unlocked</span></div><div><strong>25</strong><span>powers unlocked</span></div><div><strong>15</strong><span>arenas unlocked</span></div></div>
+</main>
 <section id="settings-menu" class="fighter-screen hidden"><button id="settings-back" class="back-button">← Back</button><p class="eyebrow">DON'T TOUCH THAT DIAL</p><h2>Settings</h2><div class="settings-list">
 <label class="settings-row"><span>Music volume</span><input id="setting-music" type="range" min="0" max="100" value="50"></label>
 <label class="settings-row"><span>SFX volume</span><input id="setting-sfx" type="range" min="0" max="100" value="70"></label>
@@ -16,8 +34,33 @@
 <label class="settings-row settings-toggle-row"><span>Reduce flashing</span><input id="setting-flash" type="checkbox"></label>
 <label class="settings-row settings-toggle-row"><span>Chaos Mode <small>(random match modifiers)</small></span><input id="setting-chaos" type="checkbox"></label>
 </div></section>
-<section id="missions-menu" class="fighter-screen hidden"><button id="missions-back" class="back-button">← Back</button><p class="eyebrow">TIME TO CAUSE PROBLEMS</p><h2>Daily Missions</h2><p class="fighter-note">Re-rolls every day. Finish them for bonus coins.</p><div id="missions-list" class="upgrades-list"></div></section>
+<section id="missions-menu" class="fighter-screen hidden"><button id="missions-back" class="back-button">← Back</button><p class="eyebrow">TIME TO CAUSE PROBLEMS</p><h2>MISSIONS</h2><div class="mission-tabs"><button class="tab-button selected" data-tab="daily">DAILY</button><button class="tab-button" data-tab="weekly">WEEKLY</button><button class="tab-button" data-tab="monthly">MONTHLY</button></div><p class="fighter-note">Daily re-rolls every day, Weekly every week, Monthly every month. Finish them for bonus coins.</p><div id="missions-list" class="upgrades-list"></div></section>
 <div id="onboarding-overlay" class="result-overlay hidden"><div class="result-card"><p class="eyebrow">WELCOME TO FACE KOMBAT</p><h2 id="onboarding-title">Ready?</h2><p id="onboarding-text"></p><button id="onboarding-next" class="primary-button">Next <span>→</span></button><button id="onboarding-skip" class="back-button">Skip tutorial</button></div></div>
+<section id="profile-menu" class="fighter-screen hidden">
+  <button id="profile-back" class="back-button">← Back</button>
+  <p class="eyebrow">YOUR FIGHTER PROFILE</p><h2>PROFILE</h2>
+  <div id="profile-login-view">
+    <p class="fighter-note">No profile yet — pick a name to track your rank, win streak and stats. Saved only in this browser (no cloud account yet).</p>
+    <input id="profile-username-input" class="profile-username-input" type="text" maxlength="18" placeholder="Your fighter name">
+    <button id="profile-create-button" class="primary-button">CREATE</button>
+  </div>
+  <div id="profile-logged-in-view" class="hidden">
+    <div class="profile-card">
+      <div id="profile-avatar" class="profile-avatar">🥊</div>
+      <div class="profile-card-text">
+        <strong id="profile-username-display">Player</strong>
+        <small id="profile-rank-display">Fresh Face</small>
+      </div>
+    </div>
+    <div class="menu-stats-row profile-stats-row">
+      <div><strong id="profile-stat-streak">0</strong><span>win streak</span></div>
+      <div><strong id="profile-stat-style">0</strong><span>best style</span></div>
+      <div><strong id="profile-stat-matches">0</strong><span>matches played</span></div>
+    </div>
+    <button id="profile-edit-button" class="secondary-button">Edit name</button>
+    <button id="profile-missions-button" class="secondary-button">Missions</button>
+  </div>
+</section>
 <section id="upgrades-menu" class="fighter-screen hidden"><button id="upgrades-back" class="back-button">← Back</button><p class="eyebrow">YOUR PROGRESS</p><h2>Upgrade your fighters</h2><p class="fighter-note">Coin balance: <strong id="upgrades-currency">0</strong> · Earn coins at the end of every fight. Upgrades are saved in this browser (no cloud account yet).</p><div id="upgrades-list" class="upgrades-list"></div></section>
 <section id="custom-menu" class="fighter-screen hidden"><button id="custom-back" class="back-button">← Back</button><p class="eyebrow">CRAZY FIGHTER</p><h2>Build your Crazy Fighter</h2><p class="fighter-note">Snap your face with the camera — it'll show up in the arena on a crazy body. The photo is saved only in this browser, never uploaded anywhere.</p><div class="camera-box"><video id="camera-video" class="hidden" autoplay playsinline muted></video><canvas id="camera-canvas" class="hidden"></canvas><img id="camera-preview" class="hidden" alt="Preview of the captured face"></div><p id="camera-status" class="camera-status"></p><div class="camera-actions"><button id="camera-start" class="primary-button">Start camera</button><button id="camera-capture" class="primary-button hidden">Capture 📸</button><button id="camera-retake" class="secondary-button hidden">Retake</button><button id="camera-save" class="primary-button hidden">Save Crazy Fighter</button></div><button id="custom-delete" class="back-button hidden">Delete my Crazy Fighter</button></section>
 <section id="mode-menu" class="mode-screen hidden"><button id="back-button" class="back-button">← Back</button><p class="eyebrow">CHOOSE YOUR FIGHT</p><h2>How do you want to fight today?</h2><div class="mode-grid"><button class="mode-card selected" data-mode="3d"><span class="mode-number">01</span><strong>3D FREE ROAM</strong><small>Free movement with your own camera</small></button><button class="mode-card" data-mode="2d"><span class="mode-number">02</span><strong>2D CLASSIC 2v2</strong><small>Classic side-scroller · two fighters per team</small></button></div><button id="launch-button" class="primary-button">Start a training fight →</button></section>

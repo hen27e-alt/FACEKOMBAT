@@ -53,7 +53,10 @@ export interface DailyMission {
   target: number;
   progress: number;
   reward: number; // currency
+  /** Target reached — reward is ready, but not yet granted until claimed (see missions.ts's claimMission). */
   done: boolean;
+  /** Reward has actually been collected via the Missions Board's "Claim" button. */
+  claimed: boolean;
 }
 
 export interface DailyMissionsState {
@@ -61,6 +64,13 @@ export interface DailyMissionsState {
   rolledFor: string;
   missions: DailyMission[];
 }
+
+// Weekly/Monthly missions share the exact same shape as Daily (a mission
+// list keyed to a re-roll period) — only the key format differs ("2026-W53"
+// for weekly, "2026-12" for monthly). Aliased rather than duplicated so
+// missions.ts can use one generic roll/track function for all three boards.
+export type WeeklyMissionsState = DailyMissionsState;
+export type MonthlyMissionsState = DailyMissionsState;
 
 // --- Local leaderboard + streaks -----------------------------------------
 export interface LeaderboardState {
@@ -97,7 +107,13 @@ export interface PlayerProfile {
   fighters: Record<string, FighterProgress>;
   mastery: Record<string, FighterMastery>;
   dailyMissions: DailyMissionsState | null;
+  weeklyMissions: WeeklyMissionsState | null;
+  monthlyMissions: MonthlyMissionsState | null;
   leaderboard: LeaderboardState;
+  /** Whether the player has gone through the local "Create Profile" step (Profile/Login screen). No real auth/backend — just a display name saved to this browser. */
+  loggedIn: boolean;
+  /** A single emoji used as the player's avatar on the Profile screen. */
+  avatarEmoji: string;
   winStreak: number;
   settings: GameSettings;
   firstStylePoints: number | null;

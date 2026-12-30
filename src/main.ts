@@ -9,12 +9,15 @@ import { masteryLevel, masteryTitle } from './progression/types';
 import { UPGRADE_STATS, UPGRADE_LABELS, MAX_UPGRADE_LEVEL, upgradeCost } from './progression/economy';
 import type { UpgradeStat } from './progression/economy';
 import { SELECTABLE_ARENAS, DEFAULT_ARENA_ID } from './arena/arenaThemes';
-import { ensureDailyMissions } from './progression/missions';
+import { ensureDailyMissions, ensureWeeklyMissions, ensureMonthlyMissions, claimMission } from './progression/missions';
+import { styleRank } from './progression/style';
 import { announce, setAnnouncerVolume, MENU_LINES, ONBOARDING_LINES } from './announcer';
 import {
-  unlockAudio, playHover, playClick, playConfirm, playBack,
+  unlockAudio, playHover, playConfirm, playBack, playButtonPress,
   setMusicVolume, setSfxVolume, startMenuMusic, stopMenuMusic,
 } from './audio/sfx';
+import { transitionToScreen, staggerChildEntrance } from './ui/transitions';
+import type { TransitionStyle } from './ui/transitions';
 
 type Fighter = { id: string; name: string; archetype?: string; availability: string };
 const pilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
@@ -27,6 +30,7 @@ const upgradesMenu = $('upgrades-menu');
 const customMenu = $('custom-menu');
 const settingsMenu = $('settings-menu');
 const missionsMenu = $('missions-menu');
+const profileMenu = $('profile-menu');
 const game = $('game-screen');
 const rotate = $('rotate-overlay');
 let selectedMode = '3d';
@@ -53,18 +57,45 @@ function pickRivalDuo(exclude: string[]): [string, string] {
   return [a, b];
 }
 
-type Screen = 'main' | 'modes' | 'fighters' | 'arenas' | 'game' | 'upgrades' | 'custom' | 'settings' | 'missions';
+type Screen = 'main' | 'modes' | 'fighters' | 'arenas' | 'game' | 'upgrades' | 'custom' | 'settings' | 'missions' | 'profile';
+
+// Every screen element, keyed by name, so show() can look up both the
+// target screen and (for the exit animation) whichever screen is currently
+// visible without a long if/else chain.
+const SCREENS: Record<Screen, HTMLElement> = {
+  main, modes, fighters: fighterMenu, arenas: arenaMenu, game, upgrades: upgradesMenu,
+  custom: customMenu, settings: settingsMenu, missions: missionsMenu, profile: profileMenu,
+};
+// Per-screen transition "flavor" (see ui/transitions.ts): fighter/arena
+// select get the showier punch-zoom (you're picking something exciting),
+// entering a fight gets the biggest explode, everything else gets a quick
+// side slam-in.
+const SCREEN_STYLE: Partial<Record<Screen, TransitionStyle>> = {
+  fighters: 'punch-zoom', arenas: 'punch-zoom', game: 'explode',
+};
+let currentScreen: Screen = 'main';
+
+// --- Simple navigation stack, so every "Back" button returns to wherever
+// the player actually came from (Fighters opened straight from Home goes
+// back to Home; opened via Play → Mode Select → Fighters goes back to Mode
+// Select) instead of each back-button hardcoding one fixed target screen.
+const navStack: Screen[] = ['main'];
+/** Forward navigation (opening a screen deeper in the flow) — pushes onto the stack. */
+function navigateTo(screen: Screen) {
+  navStack.push(screen);
+  show(screen);
+}
+/** Back navigation — pops the stack and returns to whatever is now on top (never below 'main'). */
+function goBack() {
+  if (navStack.length > 1) navStack.pop();
+  show(navStack[navStack.length - 1]);
+}
 
 function show(screen: Screen) {
-  main.classList.toggle('hidden', screen !== 'main');
-  modes.classList.toggle('hidden', screen !== 'modes');
-  fighterMenu.classList.toggle('hidden', screen !== 'fighters');
-  arenaMenu.classList.toggle('hidden', screen !== 'arenas');
-  upgradesMenu.classList.toggle('hidden', screen !== 'upgrades');
-  customMenu.classList.toggle('hidden', screen !== 'custom');
-  settingsMenu.classList.toggle('hidden', screen !== 'settings');
-  missionsMenu.classList.toggle('hidden', screen !== 'missions');
-  game.classList.toggle('hidden', screen !== 'game');
+  const fromEl = SCREENS[currentScreen];
+  const toEl = SCREENS[screen];
+  transitionToScreen(fromEl, toEl, SCREEN_STYLE[screen] ?? 'slam');
+  currentScreen = screen;
   if (screen === 'main') { refreshCurrencyPill(); refreshMenuStats(); startMenuMusic(); } else { stopMenuMusic(); }
   if (screen === 'upgrades') renderUpgrades();
   if (screen === 'custom') refreshCustomScreen();
@@ -72,7 +103,8 @@ function show(screen: Screen) {
   if (screen === 'fighters') renderFighters();
   if (screen === 'arenas') renderArenas();
   if (screen === 'settings') renderSettings();
-  if (screen === 'missions') renderMissions();
+  if (screen === 'missions') renderMissions('daily');
+  if (screen === 'profile') renderProfile();
   if (screen === 'game') {
     updateOrientation();
     if (selectedMode === '2d') {
@@ -176,20 +208,71 @@ function refreshMenuStats() {
   if (ko) ko.textContent = profile.leaderboard.fastestKoMs ? `${(profile.leaderboard.fastestKoMs / 1000).toFixed(1)}s` : '—';
 }
 
-function renderMissions() {
+type MissionTab = 'daily' | 'weekly' | 'monthly';
+let activeMissionTab: MissionTab = 'daily';
+
+function missionBoardFor(profile: ReturnType<typeof loadProfile>, tab: MissionTab) {
+  if (tab === 'weekly') return ensureWeeklyMissions(profile);
+  if (tab === 'monthly') return ensureMonthlyMissions(profile);
+  return ensureDailyMissions(profile);
+}
+
+function renderMissions(tab: MissionTab = activeMissionTab) {
+  activeMissionTab = tab;
+  document.querySelectorAll<HTMLButtonElement>('#missions-menu .tab-button').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.tab === tab);
+  });
   const profile = loadProfile();
-  const state = ensureDailyMissions(profile);
+  // Ensure all three boards exist/re-roll together so switching tabs never
+  // shows a stale board from a previous day/week/month.
+  ensureDailyMissions(profile);
+  ensureWeeklyMissions(profile);
+  ensureMonthlyMissions(profile);
   saveProfile(profile);
+
+  const state = missionBoardFor(profile, tab);
   const list = $('missions-list');
+  // Tab switch: quick fade+slide (transform/opacity only, per spec).
+  list.classList.remove('tab-fade-in');
+  void list.offsetWidth;
+  list.classList.add('tab-fade-in');
   list.innerHTML = '';
   state.missions.forEach(mission => {
     const row = document.createElement('div');
-    row.className = 'upgrade-row';
-    row.innerHTML = `<div class="upgrade-row-head"><span>${mission.flavor}</span><small>${mission.done ? '✅ Done' : `${mission.progress}/${mission.target}`}</small></div>`;
-    const reward = document.createElement('div');
-    reward.className = 'upgrade-stat';
-    reward.innerHTML = `<span>Reward</span><span>${mission.reward} coins</span>`;
-    row.append(reward);
+    row.className = 'upgrade-row mission-row';
+    const pct = Math.min(100, Math.round((mission.progress / mission.target) * 100));
+    row.innerHTML = `
+      <div class="upgrade-row-head"><span>${mission.flavor}</span><small>${mission.progress}/${mission.target}</small></div>
+      <div class="mission-progress-track"><div class="mission-progress-fill" style="width:${pct}%"></div></div>`;
+    const footer = document.createElement('div');
+    footer.className = 'upgrade-stat';
+    footer.innerHTML = `<span>Reward</span><span>${mission.reward} coins</span>`;
+    const claimButton = document.createElement('button');
+    claimButton.className = 'upgrade-buy claim-button';
+    claimButton.type = 'button';
+    if (mission.claimed) {
+      claimButton.textContent = '✅ Claimed';
+      claimButton.disabled = true;
+    } else if (mission.done) {
+      claimButton.textContent = `Claim ${mission.reward} coins`;
+      claimButton.addEventListener('click', () => {
+        const current = loadProfile();
+        const board = missionBoardFor(current, tab);
+        const granted = claimMission(board, mission.id);
+        if (granted > 0) {
+          current.currency += granted;
+          saveProfile(current);
+          playConfirm();
+          refreshCurrencyPill();
+          renderMissions(tab);
+        }
+      });
+    } else {
+      claimButton.textContent = 'In progress…';
+      claimButton.disabled = true;
+    }
+    footer.append(claimButton);
+    row.append(footer);
     list.append(row);
   });
 }
@@ -234,6 +317,62 @@ function wireSettingsControls() {
   });
 }
 
+// --- Profile / Login (local-only; see progression/store.ts) ----------------
+// No backend exists for this app yet, so "login" is just picking a display
+// name that's saved to this browser (profile.playerName + profile.loggedIn).
+// Mirrors the spec's two states: a simple create-profile screen before a
+// name is chosen, and a stats/rank view afterward.
+function renderProfile() {
+  const profile = loadProfile();
+  const loginView = $('profile-login-view');
+  const loggedInView = $('profile-logged-in-view');
+  if (!profile.loggedIn) {
+    loginView.classList.remove('hidden');
+    loggedInView.classList.add('hidden');
+    (document.getElementById('profile-username-input') as HTMLInputElement).value = '';
+    return;
+  }
+  loginView.classList.add('hidden');
+  loggedInView.classList.remove('hidden');
+  $('profile-avatar').textContent = profile.avatarEmoji;
+  $('profile-username-display').textContent = profile.playerName;
+  $('profile-rank-display').textContent = styleRank(profile.leaderboard.bestStyleScore);
+  $('profile-stat-streak').textContent = String(profile.winStreak);
+  $('profile-stat-style').textContent = String(profile.leaderboard.bestStyleScore);
+  const totalMatches = Object.values(profile.mastery).reduce((sum, m) => sum + m.matches, 0);
+  $('profile-stat-matches').textContent = String(totalMatches);
+}
+
+function wireProfileScreen() {
+  $('profile-back').addEventListener('click', () => goBack());
+  $('profile-create-button').addEventListener('click', () => {
+    const input = document.getElementById('profile-username-input') as HTMLInputElement;
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    const profile = loadProfile();
+    profile.playerName = name;
+    profile.loggedIn = true;
+    saveProfile(profile);
+    playConfirm();
+    renderProfile();
+  });
+  $('profile-edit-button').addEventListener('click', () => {
+    const profile = loadProfile();
+    profile.loggedIn = false;
+    saveProfile(profile);
+    renderProfile();
+    window.setTimeout(() => (document.getElementById('profile-username-input') as HTMLInputElement)?.focus(), 50);
+  });
+  $('profile-missions-button').addEventListener('click', () => navigateTo('missions'));
+}
+
+// --- Missions Board tabs (Daily / Weekly / Monthly) -------------------------
+function wireMissionTabs() {
+  document.querySelectorAll<HTMLButtonElement>('#missions-menu .tab-button').forEach(btn => {
+    btn.addEventListener('click', () => renderMissions(btn.dataset.tab as MissionTab));
+  });
+}
+
 // --- Onboarding (first-time tutorial) ---------------------------------------
 function runOnboardingIfNeeded() {
   const profile = loadProfile();
@@ -270,22 +409,43 @@ function runOnboardingIfNeeded() {
   showStep();
 }
 
-// --- Global menu juice: hover + click sounds on every interactive button ---
+// --- Global menu juice: press animation + punchy sound on every big button -
 // Delegated on `document` (rather than queried once) so it covers buttons
 // that are created later by renderFighters()/renderArenas()/renderUpgrades()
-// /renderMissions(), not just the ones present at page load.
-const JUICE_SELECTOR = '.primary-button, .secondary-button, .mode-card, .back-button, .fighter-card, .upgrade-buy';
+// /renderMissions(), not just the ones present at page load. Mobile-only per
+// spec: no hover states (hover sound only fires on a real mouse, guarded by
+// `(hover: hover)` so it's a no-op on touch), scale-down-then-bounce press
+// feedback on every tap, and a distinct punchier playButtonPress sound
+// (rather than the softer playClick used by in-match HUD controls).
+const JUICE_SELECTOR = '.primary-button, .secondary-button, .mode-card, .back-button, .fighter-card, .upgrade-buy, .tab-button';
+const HAS_HOVER = window.matchMedia('(hover: hover)').matches;
 function wireMenuJuice() {
   const unlockOnce = () => { unlockAudio(); window.removeEventListener('pointerdown', unlockOnce); };
   window.addEventListener('pointerdown', unlockOnce);
-  let lastHovered: Element | null = null;
-  document.addEventListener('mouseover', (e) => {
-    const button = (e.target as HTMLElement).closest(JUICE_SELECTOR);
-    if (button && button !== lastHovered) playHover();
-    lastHovered = button;
+
+  if (HAS_HOVER) {
+    let lastHovered: Element | null = null;
+    document.addEventListener('mouseover', (e) => {
+      const button = (e.target as HTMLElement).closest(JUICE_SELECTOR);
+      if (button && button !== lastHovered) playHover();
+      lastHovered = button;
+    });
+  }
+
+  // Press animation: scale to 0.92 on press, bounce back to 1.0 on release —
+  // driven by a class toggle (keeps the actual keyframe timing in CSS) so it
+  // works uniformly across every current and future button matching the
+  // selector without each one needing its own listener.
+  document.addEventListener('pointerdown', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>(JUICE_SELECTOR);
+    if (!button) return;
+    button.classList.remove('button-press-anim');
+    void button.offsetWidth;
+    button.classList.add('button-press-anim');
+    playButtonPress();
   });
   document.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest(JUICE_SELECTOR)) playClick();
+    if ((e.target as HTMLElement).closest(JUICE_SELECTOR)) playConfirm();
   });
 }
 
@@ -348,16 +508,16 @@ function renderUpgrades() {
 }
 
 renderFighters();
-$('upgrades-button').addEventListener('click', () => { announce(MENU_LINES.upgrades); show('upgrades'); });
-$('upgrades-back').addEventListener('click', () => show('main'));
-$('settings-button').addEventListener('click', () => { announce(MENU_LINES.settings); show('settings'); });
-$('settings-back').addEventListener('click', () => show('main'));
-$('missions-button').addEventListener('click', () => { announce(MENU_LINES.missions); show('missions'); });
-$('missions-back').addEventListener('click', () => show('main'));
+$('upgrades-button').addEventListener('click', () => { announce(MENU_LINES.upgrades); navigateTo('upgrades'); });
+$('upgrades-back').addEventListener('click', () => goBack());
+$('settings-button').addEventListener('click', () => { announce(MENU_LINES.settings); navigateTo('settings'); });
+$('settings-back').addEventListener('click', () => goBack());
+$('missions-button').addEventListener('click', () => { announce(MENU_LINES.missions); navigateTo('missions'); });
+$('missions-back').addEventListener('click', () => goBack());
 refreshCurrencyPill();
-$('play-button').addEventListener('click', () => { announce(MENU_LINES.play); show('modes'); });
-$('back-button').addEventListener('click', () => show('main'));
-$('launch-button').addEventListener('click', () => {
+$('play-button').addEventListener('click', () => { announce(MENU_LINES.play); navigateTo('modes'); });
+$('back-button').addEventListener('click', () => goBack());
+function openFighterSelect() {
   selectedTeam = [];
   document.querySelectorAll('#fighters-grid .fighter-card').forEach(item => item.classList.remove('selected'));
   if (selectedMode === '3d') {
@@ -369,14 +529,31 @@ $('launch-button').addEventListener('click', () => {
     ? 'Pick two fighters for your team (up to 2).'
     : '15 pilot fighters available. For now they share a training model with different ID colors.';
   announce(MENU_LINES.fighters);
-  show('fighters');
-});
-$('fighter-back').addEventListener('click', () => show('modes'));
-$('fighter-confirm').addEventListener('click', () => { announce(MENU_LINES.arena); show('arenas'); });
-$('arena-back').addEventListener('click', () => show('fighters'));
-$('arena-confirm').addEventListener('click', () => { announce(MENU_LINES.play); show('game'); });
-$('exit-game').addEventListener('click', () => show('fighters'));
-$('result-exit').addEventListener('click', () => show('fighters'));
+  navigateTo('fighters');
+}
+$('launch-button').addEventListener('click', openFighterSelect);
+$('fighter-back').addEventListener('click', () => goBack());
+// Home-screen shortcuts straight into Fighter Select / Arena Select, for
+// browsing the roster/arenas without starting a training fight (spec's
+// standalone "Fighter Select" / "Arena Select" screens, reachable directly
+// from Home — not only after Play → Mode Select).
+$('home-fighters-button')?.addEventListener('click', () => { selectedMode = selectedMode || '3d'; openFighterSelect(); });
+$('home-arenas-button')?.addEventListener('click', () => { announce(MENU_LINES.arena); navigateTo('arenas'); });
+$('profile-button')?.addEventListener('click', () => navigateTo('profile'));
+$('fighter-confirm').addEventListener('click', () => { announce(MENU_LINES.arena); navigateTo('arenas'); });
+$('arena-back').addEventListener('click', () => goBack());
+$('arena-confirm').addEventListener('click', () => { announce(MENU_LINES.play); navigateTo('game'); });
+// Exiting a match always lands back on fighter select (to pick a rematch),
+// not strictly "one step back" — so this truncates the nav stack down to
+// 'fighters' rather than calling goBack(), keeping Back consistent with
+// Home/Mode-Select/Fighters/Arenas/Game as the normal flow's stack shape.
+function exitToFighterSelect() {
+  const idx = navStack.lastIndexOf('fighters');
+  navStack.length = idx >= 0 ? idx + 1 : 1;
+  show(navStack[navStack.length - 1] ?? 'fighters');
+}
+$('exit-game').addEventListener('click', exitToFighterSelect);
+$('result-exit').addEventListener('click', exitToFighterSelect);
 document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.mode-card').forEach(item => item.classList.remove('selected'));
@@ -422,8 +599,8 @@ function refreshCustomScreen() {
     : 'No Crazy Fighter saved yet.';
 }
 
-$('custom-button').addEventListener('click', () => { announce(MENU_LINES.custom); show('custom'); });
-$('custom-back').addEventListener('click', () => show('main'));
+$('custom-button').addEventListener('click', () => { announce(MENU_LINES.custom); navigateTo('custom'); });
+$('custom-back').addEventListener('click', () => goBack());
 
 $('camera-start').addEventListener('click', async () => {
   try {
@@ -487,8 +664,15 @@ $('custom-delete').addEventListener('click', () => {
   setSfxVolume(profile.settings.sfxVolume);
   setAnnouncerVolume(profile.settings.announcerVolume);
   wireSettingsControls();
+  wireProfileScreen();
+  wireMissionTabs();
   wireMenuJuice();
   refreshMenuStats();
+  // The Home screen is visible by default (no transitionToScreen() call
+  // happens for it on page load), so its staggered button entrance has to
+  // be kicked off here explicitly, or the buttons would stay at opacity:0
+  // forever (see .stagger-children CSS).
+  staggerChildEntrance(main);
   // "FACE KOMBAT!" hype line on first load, then the first-time tutorial if
   // the player hasn't been through it yet.
   announce(MENU_LINES.title[Math.floor(Math.random() * MENU_LINES.title.length)]);

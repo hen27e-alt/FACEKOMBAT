@@ -1,5 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap');
-:root{font-family:Heebo,system-ui,sans-serif;color:#f6f3f2;background:#09090d}*{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}body{background:radial-gradient(ellipse at 75% 40%,#321116 0%,#121016 42%,#08080c 78%)}button{font:inherit;color:inherit;cursor:pointer;border:0}.hidden{display:none!important}#app{min-height:100dvh;padding:env(safe-area-inset-top) max(env(safe-area-inset-right),18px) env(safe-area-inset-bottom) max(env(safe-area-inset-left),18px)}.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:1.5px}.brand b{color:#ff3948}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border:2px solid #ed2638;transform:skew(-8deg);font-size:23px;font-weight:900;color:#ff3446}.pilot-tag,.eyebrow{font-size:10px;letter-spacing:2px;color:#ff6873;font-weight:800}.menu-screen{height:calc(100dvh - 67px);display:flex;flex-direction:column;justify-content:flex-start;padding-top:max(6vh,24px);padding-bottom:100px;max-width:600px;margin:auto;position:relative}.hero-copy h1{font-size:clamp(52px,13vw,88px);line-height:.98;margin:14px 0;font-weight:900;letter-spacing:-3px}.hero-copy h1 span{color:#ff3948;text-shadow:0 8px 40px #e51c3c55}.intro{color:#bcb6bb;max-width:330px;font-size:15px;line-height:1.7;margin:20px 0 30px}.primary-button{background:linear-gradient(110deg,#ff3948,#a70f28);padding:16px 22px;border-radius:12px;font-weight:900;box-shadow:0 12px 34px #ed1c3438;min-width:190px;display:flex;justify-content:space-between;gap:22px}.primary-button:disabled{opacity:.4;cursor:not-allowed}.menu-bottom{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:space-between;border-top:1px solid #ffffff20;padding-top:16px}.menu-bottom div{display:flex;flex-direction:column}.menu-bottom strong{font-size:23px;color:#ff5966}.menu-bottom span{font-size:10px;color:#a9a1a7}.mode-screen{max-width:600px;margin:auto;padding:20px 0}.back-button{background:transparent;padding:10px 0}.mode-screen h2{font-size:32px}.mode-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:22px 0}.mode-card{text-align:left;min-height:112px;border:1px solid #ffffff24;background:linear-gradient(130deg,#211b22,#111116);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:7px}.mode-card.selected{border-color:#ff4655;box-shadow:inset -3px 0 #ff4655}.mode-number{font-size:10px;color:#ff6975}.mode-card strong{font-size:17px}.mode-card small{color:#aaa2aa}.mode-screen>.primary-button{width:100%}.game-screen{position:fixed;inset:0;background:#07070a;z-index:5}.game-screen canvas{width:100%;height:100%;display:block;touch-action:none}.game-hud{position:absolute;inset:env(safe-area-inset-top) 18px auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.hud-exit{pointer-events:auto;background:#160e13d9;border:1px solid #ffffff35;border-radius:9px;padding:9px 14px}.hud-title{font-weight:900;text-align:center}.hud-title small{display:block;color:#ff6975;font-size:9px}.hud-hint{font-size:10px;color:#ddd;background:#08080a99;padding:7px 10px;border-radius:8px}.joystick{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));width:112px;height:112px;border-radius:50%;border:2px solid #ffffff45;background:#15151c99;touch-action:none;display:grid;place-items:center}.joystick:before{content:"";width:74px;height:74px;border-radius:50%;border:1px solid #ffffff25;position:absolute}#stick-knob{width:42px;height:42px;border-radius:50%;background:#e62c42dd;border:2px solid #ff8b94;z-index:1}.action-buttons{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));display:flex;gap:12px}.action-buttons button{width:68px;height:68px;border-radius:50%;background:#a7192bdd;border:2px solid #ff6873;font-weight:800;touch-action:manipulation}.action-buttons button:first-child{background:#25252ddd;border-color:#aaa}.rotate-overlay{position:fixed;inset:0;z-index:10;background:#07070af2;display:grid;place-items:center;text-align:center}.rotate-card{padding:30px}.rotate-icon{font-size:54px;color:#ff4655}@media(orientation:landscape){.mode-screen,.menu-screen{max-width:760px}.mode-grid{grid-template-columns:1fr 1fr}}
+:root{
+  font-family:'Arial Black',Heebo,system-ui,sans-serif;color:#f6f3f2;background:#0a0a0a;
+  /* --- NBA-Jam arcade palette (mobile UI overlay) ---------------------------
+     Primary = bright yellow-orange, Secondary = a stronger orange, Ink = the
+     thick black outline color used on every important button/title. The
+     in-match HUD (health bars, joystick, etc.) keeps its own red accent —
+     this palette is specifically for the menu/overlay screens. */
+  --arcade-bg:#0a0a0a;
+  --arcade-yellow:#FFB703;
+  --arcade-orange:#FB8500;
+  --arcade-ink:#120b00;
+}
+*{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}body{background:radial-gradient(ellipse at 75% 40%,#321116 0%,#121016 42%,#08080c 78%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}.hidden{display:none!important}#app{min-height:100dvh;padding:env(safe-area-inset-top) max(env(safe-area-inset-right),18px) env(safe-area-inset-bottom) max(env(safe-area-inset-left),18px)}.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:1.5px}.brand b{color:#ff3948}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border:2px solid #ed2638;transform:skew(-8deg);font-size:23px;font-weight:900;color:#ff3446}.pilot-tag,.eyebrow{font-size:10px;letter-spacing:2px;color:#ff6873;font-weight:800}.menu-screen{height:calc(100dvh - 67px);display:flex;flex-direction:column;justify-content:flex-start;padding-top:max(6vh,24px);padding-bottom:100px;max-width:600px;margin:auto;position:relative}.hero-copy h1{font-size:clamp(52px,13vw,88px);line-height:.98;margin:14px 0;font-weight:900;letter-spacing:-3px}.hero-copy h1 span{color:#ff3948;text-shadow:0 8px 40px #e51c3c55}.intro{color:#bcb6bb;max-width:330px;font-size:15px;line-height:1.7;margin:20px 0 30px}.primary-button{background:linear-gradient(110deg,#ff3948,#a70f28);padding:16px 22px;border-radius:12px;font-weight:900;box-shadow:0 12px 34px #ed1c3438;min-width:190px;display:flex;justify-content:space-between;gap:22px}.primary-button:disabled{opacity:.4;cursor:not-allowed}.menu-bottom{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:space-between;border-top:1px solid #ffffff20;padding-top:16px}.menu-bottom div{display:flex;flex-direction:column}.menu-bottom strong{font-size:23px;color:#ff5966}.menu-bottom span{font-size:10px;color:#a9a1a7}.mode-screen{max-width:600px;margin:auto;padding:20px 0}.back-button{background:transparent;padding:10px 0}.mode-screen h2{font-size:32px}.mode-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:22px 0}.mode-card{text-align:left;min-height:112px;border:1px solid #ffffff24;background:linear-gradient(130deg,#211b22,#111116);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:7px}.mode-card.selected{border-color:#ff4655;box-shadow:inset -3px 0 #ff4655}.mode-number{font-size:10px;color:#ff6975}.mode-card strong{font-size:17px}.mode-card small{color:#aaa2aa}.mode-screen>.primary-button{width:100%}.game-screen{position:fixed;inset:0;background:#07070a;z-index:5}.game-screen canvas{width:100%;height:100%;display:block;touch-action:none}.game-hud{position:absolute;inset:env(safe-area-inset-top) 18px auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.hud-exit{pointer-events:auto;background:#160e13d9;border:1px solid #ffffff35;border-radius:9px;padding:9px 14px}.hud-title{font-weight:900;text-align:center}.hud-title small{display:block;color:#ff6975;font-size:9px}.hud-hint{font-size:10px;color:#ddd;background:#08080a99;padding:7px 10px;border-radius:8px}.joystick{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));width:112px;height:112px;border-radius:50%;border:2px solid #ffffff45;background:#15151c99;touch-action:none;display:grid;place-items:center}.joystick:before{content:"";width:74px;height:74px;border-radius:50%;border:1px solid #ffffff25;position:absolute}#stick-knob{width:42px;height:42px;border-radius:50%;background:#e62c42dd;border:2px solid #ff8b94;z-index:1}.action-buttons{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));display:flex;gap:12px}.action-buttons button{width:68px;height:68px;border-radius:50%;background:#a7192bdd;border:2px solid #ff6873;font-weight:800;touch-action:manipulation}.action-buttons button:first-child{background:#25252ddd;border-color:#aaa}.rotate-overlay{position:fixed;inset:0;z-index:10;background:#07070af2;display:grid;place-items:center;text-align:center}.rotate-card{padding:30px}.rotate-icon{font-size:54px;color:#ff4655}@media(orientation:landscape){.mode-screen,.menu-screen{max-width:760px}.mode-grid{grid-template-columns:1fr 1fr}}
 .hud-center{display:flex;flex-direction:column;align-items:center;gap:8px}.dummy-health{width:min(210px,34vw);display:flex;flex-direction:column;gap:4px;text-align:center;font-size:10px;color:#f3dfe2}.health-track{height:7px;background:#ffffff25;border-radius:99px;overflow:hidden}.health-track>div{height:100%;width:100%;background:linear-gradient(90deg,#ff3948,#ff9b42);transition:width .12s linear}.dummy-health #combat-status{color:#ff8992;font-weight:800}.action-buttons button:disabled{opacity:.45;filter:grayscale(1)}.game-screen{touch-action:none}.bench-row{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:#d9c9cd}
 
 .fighter-screen{position:fixed;inset:0;z-index:6;overflow:auto;background:radial-gradient(ellipse at 70% 10%,#35121b,#0a090e 65%);padding:24px max(20px,env(safe-area-inset-right)) 36px max(20px,env(safe-area-inset-left));}
@@ -95,3 +108,116 @@
   90%{transform:translate(calc(var(--shake-amt,4px) * -.4),0)}
   100%{transform:translate(0,0)}
 }
+
+/* =========================================================================
+   MOBILE ARCADE MENU SYSTEM — "IN YOUR FACE!" home/fighter/arena/missions/
+   profile screens. Bold, cartoonish, NBA-Jam energy: bright yellow-orange on
+   near-black, thick black outlines on every important text/button, large
+   chunky rounded touch targets (min 56px tall). Pure CSS transforms +
+   opacity for every animation (see ui/transitions.ts for the JS side).
+   ========================================================================= */
+.arcade-home{align-items:center;text-align:center;padding-bottom:40px}
+/* The original .menu-bottom is position:absolute (fine for the old short
+   hero layout); the new vertical button list is taller and would overlap
+   it — and worse, sit UNDER it and eat clicks. Put it back in normal flow
+   here instead. */
+.arcade-home .menu-bottom{position:static;margin-top:22px}
+.arcade-home .hero-logo{margin:0 auto 6px}
+.arcade-title{
+  font-size:clamp(40px,12vw,72px);line-height:.95;font-weight:900;letter-spacing:-1px;
+  color:var(--arcade-yellow);margin:6px 0 2px;
+  /* Thick black outline via stacked text-shadow (works everywhere, no SVG/filter needed) */
+  text-shadow:
+    -3px -3px 0 var(--arcade-ink), 3px -3px 0 var(--arcade-ink),
+    -3px 3px 0 var(--arcade-ink), 3px 3px 0 var(--arcade-ink),
+    0 6px 0 var(--arcade-ink), 0 10px 24px #000a;
+}
+.arcade-title span{color:var(--arcade-orange)}
+.arcade-home .intro{text-align:center;margin:8px auto 18px}
+
+.home-button-list{display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;margin:10px auto 4px}
+.home-button{
+  width:100%;min-height:56px;justify-content:center;gap:10px;
+  background:linear-gradient(180deg,var(--arcade-yellow),var(--arcade-orange));
+  border:3px solid var(--arcade-ink);border-radius:16px;
+  color:var(--arcade-ink);font-weight:900;font-size:19px;letter-spacing:1.5px;
+  box-shadow:0 6px 0 var(--arcade-ink),0 10px 20px #0008;
+}
+.home-button-alt{background:linear-gradient(180deg,#2a2a2a,#141414);color:var(--arcade-yellow);border-color:var(--arcade-ink);box-shadow:0 6px 0 #000,0 10px 20px #0008}
+.home-button-pill{font-size:11px;background:var(--arcade-ink);color:var(--arcade-yellow);padding:3px 9px;border-radius:999px;border:2px solid var(--arcade-yellow)}
+.home-secondary-row{justify-content:center}
+
+/* --- Big chunky button press animation: 0.92 scale down, bounce to 1.0 --- */
+@keyframes button-press{0%{transform:scale(1)}35%{transform:scale(.92)}100%{transform:scale(1)}}
+.button-press-anim{animation:button-press .24s cubic-bezier(.3,1.6,.4,1)}
+/* "Pressed" look follows the scale (no hover state per spec — mobile only) */
+.home-button:active,.primary-button:active,.secondary-button:active{filter:brightness(.92)}
+
+/* --- Screen transitions (slam / punch-zoom / explode) -------------------
+   Applied by ui/transitions.ts via transitionToScreen(); CSS transforms +
+   opacity only, 300-500ms, so they stay smooth even on lower-end phones. */
+@keyframes screen-slam-in{0%{opacity:0;transform:translateX(70px) scale(.94)}60%{opacity:1;transform:translateX(-10px) scale(1.01)}100%{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes screen-slam-out{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-60px)}}
+.screen-enter-slam{animation:screen-slam-in .35s cubic-bezier(.2,1.5,.3,1)}
+.screen-exit-slam{animation:screen-slam-out .25s ease-in}
+
+@keyframes screen-punch-zoom-in{0%{opacity:0;transform:scale(1.5) rotate(-3deg)}55%{opacity:1;transform:scale(.96) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes screen-punch-zoom-out{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+.screen-enter-punch-zoom{animation:screen-punch-zoom-in .42s cubic-bezier(.2,1.4,.3,1)}
+.screen-exit-punch-zoom{animation:screen-punch-zoom-out .2s ease-in}
+
+@keyframes screen-explode-in{0%{opacity:0;transform:scale(.3) rotate(10deg)}50%{opacity:1;transform:scale(1.12) rotate(-2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes screen-explode-out{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+.screen-enter-explode{animation:screen-explode-in .4s cubic-bezier(.2,1.6,.3,1)}
+.screen-exit-explode{animation:screen-explode-out .22s ease-in}
+
+/* --- Staggered button entrance (home-button-list on Home screen) --------- */
+@keyframes stagger-pop-in{0%{opacity:0;transform:translateY(16px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.stagger-children>*{opacity:0}
+.stagger-children>.stagger-pop{animation:stagger-pop-in .32s cubic-bezier(.2,1.5,.3,1) forwards}
+
+/* --- Tab switch fade (Missions Board Daily/Weekly/Monthly) --------------- */
+@keyframes tab-fade-in{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+.tab-fade-in{animation:tab-fade-in .22s ease-out}
+.mission-tabs{display:flex;gap:8px;margin:14px 0}
+.tab-button{flex:1;min-height:44px;background:#1c161a;border:2px solid var(--arcade-ink);border-radius:12px;font-weight:900;letter-spacing:1px;color:#aaa2aa;font-size:12px}
+.tab-button.selected{background:linear-gradient(180deg,var(--arcade-yellow),var(--arcade-orange));color:var(--arcade-ink);box-shadow:0 4px 0 var(--arcade-ink)}
+
+/* --- Fighter/Arena Select: selected card = bright yellow border + scale -- */
+.fighter-card.selected{border:3px solid var(--arcade-yellow)!important;box-shadow:0 0 0 2px var(--arcade-ink),0 0 22px #ffb70355!important;transform:scale(1.04)}
+
+/* --- Mission rows: progress bar + claim button --------------------------- */
+.mission-row{display:flex;flex-direction:column;gap:8px}
+.mission-progress-track{height:10px;border-radius:99px;background:#ffffff18;border:2px solid var(--arcade-ink);overflow:hidden}
+.mission-progress-fill{height:100%;background:linear-gradient(90deg,var(--arcade-yellow),var(--arcade-orange));transition:width .25s ease-out}
+.claim-button{background:linear-gradient(180deg,var(--arcade-yellow),var(--arcade-orange));color:var(--arcade-ink);border:2px solid var(--arcade-ink)}
+.claim-button:disabled{background:#2a2a2a;color:#777;border-color:#333}
+
+/* --- Profile / Login screen ----------------------------------------------- */
+.profile-username-input{width:100%;max-width:340px;min-height:56px;border-radius:14px;border:3px solid var(--arcade-ink);background:#161016;color:#fff;font-size:17px;font-weight:700;padding:0 16px;margin:16px 0;display:block}
+.profile-card{display:flex;align-items:center;gap:16px;margin:18px 0;padding:16px;border:3px solid var(--arcade-ink);border-radius:18px;background:linear-gradient(145deg,#211b22,#111116)}
+.profile-avatar{width:64px;height:64px;min-width:64px;display:grid;place-items:center;font-size:32px;border-radius:50%;background:linear-gradient(180deg,var(--arcade-yellow),var(--arcade-orange));border:3px solid var(--arcade-ink)}
+.profile-card-text{display:flex;flex-direction:column;gap:4px;text-align:left}
+.profile-card-text strong{font-size:20px}
+.profile-card-text small{color:var(--arcade-yellow);font-weight:800;font-size:12px}
+.profile-stats-row{justify-content:space-around;margin-bottom:18px}
+
+/* --- Global arcade re-skin for every menu screen (not just Home) --------
+   Overrides the original crimson/red menu accent with the spec's warm
+   yellow-orange + thick black outline everywhere outside the in-match HUD
+   (which keeps its own red accent on purpose — that's "the game", not menu
+   chrome, and restyling it wasn't asked for and risks the "don't break the
+   existing game" constraint). */
+.pilot-tag,.eyebrow{color:var(--arcade-yellow)}
+.primary-button{
+  background:linear-gradient(180deg,var(--arcade-yellow),var(--arcade-orange));
+  color:var(--arcade-ink);border:3px solid var(--arcade-ink);border-radius:14px;
+  min-height:56px;box-shadow:0 6px 0 var(--arcade-ink),0 10px 20px #0008;
+}
+.back-button{
+  min-height:48px;padding:10px 18px;color:var(--arcade-yellow);font-weight:900;letter-spacing:.5px;
+  background:#1c161a;border:2px solid var(--arcade-ink);border-radius:12px;
+}
+.fighter-screen h2,.mode-screen h2{color:var(--arcade-yellow);text-shadow:2px 2px 0 var(--arcade-ink),-2px -2px 0 var(--arcade-ink),2px -2px 0 var(--arcade-ink),-2px 2px 0 var(--arcade-ink)}
+.mode-card.selected{border-color:var(--arcade-yellow);box-shadow:inset -3px 0 var(--arcade-yellow)}
+.secondary-button{border-radius:14px;min-height:48px}

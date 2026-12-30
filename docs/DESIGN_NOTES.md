@@ -343,3 +343,55 @@ frame-by-frame hit resolution:
   green, after every change in this phase.
 - 2D Classic mode and the earlier `combat2/` reference module are
   untouched.
+
+## PHASE 13: Mobile arcade menu system (Home/Fighter Select/Arena Select/Missions Board/Profile)
+
+A full re-skin + restructure of the menu UI to the spec's "NBA-Jam energy,
+loud, chunky, arcade" mobile look and a proper modular screen system:
+
+- Palette: near-black background, bright yellow-orange (#FFB703) primary /
+  stronger orange (#FB8500) secondary, thick black ("ink") outlines on every
+  important title/button via stacked text-shadow or a solid border + offset
+  box-shadow (no SVG/filter trickery needed, works everywhere). Applied as
+  CSS custom properties (`--arcade-yellow`/`--arcade-orange`/`--arcade-ink`)
+  so it's one place to retheme. Every button that matters is >=48-56px tall,
+  12-16px rounded corners.
+- Home screen rebuilt as a vertical stack of large buttons (PLAY, FIGHTERS,
+  ARENAS, MISSIONS, PROFILE, SETTINGS) with a staggered pop-in entrance;
+  the existing "My upgrades"/"Crazy Fighter" buttons stay as a secondary row
+  underneath rather than being dropped.
+- `ui/transitions.ts` (new): a small, generic `transitionToScreen(from, to,
+  style)` used by every `show()` call in main.ts — three "flavors" (slam /
+  punch-zoom / explode), CSS transforms + opacity only, 300-420ms, plus a
+  short impact sound. Fighter/Arena select get punch-zoom, entering a match
+  gets explode, everything else gets a slam-in-from-the-side. A
+  `.stagger-children` container (used on the Home button list) staggers its
+  children's entrance 60ms apart.
+- A real navigation stack (`navStack`/`navigateTo`/`goBack()` in main.ts)
+  replaces the old hardcoded "Back always goes to X" buttons, so Fighter
+  Select opened straight from Home's new FIGHTERS shortcut returns to Home,
+  while the same screen opened via Play -> Mode Select -> Fighters returns
+  to Mode Select. Exit-match is a special case (always lands on Fighter
+  Select for a rematch) and truncates the stack rather than just popping one.
+- Missions Board gained Weekly/Monthly tabs alongside the existing Daily
+  board (`progression/missions.ts`'s `ensureWeeklyMissions`/
+  `ensureMonthlyMissions`, re-rolling on an ISO week / calendar month key,
+  same mission pool with bigger targets/rewards) and an explicit progress
+  bar + "Claim" button per mission — reward coins are now granted only when
+  claimed (`claimMission()`), not silently the instant a target is hit, so
+  there's something to actually tap.
+- New Profile/Login screen: no backend exists for this app, so "login" is a
+  local display name (`profile.playerName` + new `profile.loggedIn`) saved
+  to this browser, same pattern as everything else in progression/store.ts.
+  Shows an avatar emoji, a silly rank title (reusing `styleRank()` off the
+  player's best Style score), current win streak, and lifetime match count.
+- Verified with a full `npm test` (content validation + typecheck +
+  production build) and a headless Playwright pass through every new
+  screen (Home -> Fighters -> Arenas -> Missions (all 3 tabs) -> Profile
+  create -> Profile logged-in), zero console errors, screenshotted to
+  confirm button-press/transition/selected-state styling actually renders
+  as intended rather than trusting the CSS by eye alone.
+- In-match HUD (health bars, joystick, action buttons) intentionally keeps
+  its existing red accent — restyling "the game" itself wasn't in scope and
+  risks the "don't break the existing game" constraint; only the menu/
+  overlay screens got the yellow-orange treatment.

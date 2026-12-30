@@ -20,12 +20,16 @@ function defaultProfile(): PlayerProfile {
     fighters: {},
     mastery: {},
     dailyMissions: null,
+    weeklyMissions: null,
+    monthlyMissions: null,
     leaderboard: { ...DEFAULT_LEADERBOARD },
     winStreak: 0,
     settings: { ...DEFAULT_SETTINGS },
     firstStylePoints: null,
     firstTitle: null,
     onboardingDone: false,
+    loggedIn: false,
+    avatarEmoji: '🥊',
   };
 }
 

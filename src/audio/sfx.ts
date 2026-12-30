@@ -125,6 +125,15 @@ export function playDash() { noiseBurst(0.1, 0.12); }
 export function playWhiff() { tone(600, 0.05, { type: 'sine', gain: 0.07, glideTo: 300 }); }
 export function playLand() { tone(90, 0.06, { type: 'square', gain: 0.18 }); }
 
+// --- Mobile menu juice: screen transitions + button presses -----------------
+/** A single punchy "impact" for big screen transitions (slam-in / punch-zoom). */
+export function playTransitionImpact() {
+  tone(140, 0.12, { type: 'square', gain: 0.3, glideTo: 55 });
+  noiseBurst(0.1, 0.3);
+}
+/** Short, chunky press sound for every big touch button (distinct from the softer playClick used elsewhere). */
+export function playButtonPress() { tone(180, 0.07, { type: 'square', gain: 0.26, glideTo: 240 }); }
+
 // --- Looping menu music bed -------------------------------------------------
 // A tiny four-note arpeggio loop, not a composed track — a genuine audio
 // cue that fills the silence while the menu is on screen, nothing more.
