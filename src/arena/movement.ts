@@ -2,6 +2,7 @@ import type { ArcRotateCamera, TransformNode } from '@babylonjs/core';
 import { Vector3 } from '@babylonjs/core';
 import { ARENA_LIMIT, GRAVITY, GROUND_Y, JUMP_SPEED, KNOCKBACK_DECAY, PLAYER_SPEED } from './constants';
 import type { MoveInput } from './controls';
+import { getChaosState } from './chaos';
 
 /**
  * Ground movement (camera-relative joystick translation + arena bounds) and
@@ -34,21 +35,26 @@ export function createMovementController(
   }
 
   function update(dt: number, canMove: boolean) {
+    // Chaos / Party Mode modifiers (src/arena/chaos.ts) — all default to 1
+    // (no effect) outside Chaos Mode; see rollChaos()'s callers in world.ts.
+    const chaos = getChaosState();
     const forward = new Vector3(Math.sin(camera.alpha), 0, Math.cos(camera.alpha));
     const right = new Vector3(forward.z, 0, -forward.x);
     const movement = right.scale(input.x).add(forward.scale(-input.z));
     const isWalking = movement.lengthSquared() > 0.001 && canMove;
     setMoving(isWalking);
     if (isWalking) {
-      movement.normalize().scaleInPlace(PLAYER_SPEED * dt);
+      movement.normalize().scaleInPlace(PLAYER_SPEED * chaos.speedMul * dt);
       fighter.position.addInPlace(movement);
     }
 
     // Knockback applies even while stunned/attacking/blocking (canMove
     // false) — getting hit should still push you, unlike voluntary movement.
+    // Slippery Floor (lower frictionMul) makes knockback decay slower, so a
+    // hit sends you sliding much further before you stop.
     if (knockback.lengthSquared() > 0.0025) {
       fighter.position.addInPlace(knockback.scale(dt));
-      knockback.scaleInPlace(Math.max(0, 1 - KNOCKBACK_DECAY * dt));
+      knockback.scaleInPlace(Math.max(0, 1 - KNOCKBACK_DECAY * chaos.frictionMul * dt));
     } else {
       knockback.setAll(0);
     }
@@ -60,7 +66,7 @@ export function createMovementController(
     if (isWalking) fighter.rotation.y = Math.atan2(movement.x, movement.z);
 
     if (!grounded) {
-      verticalVelocity -= GRAVITY * dt;
+      verticalVelocity -= GRAVITY * chaos.gravityMul * dt;
       fighter.position.y += verticalVelocity * dt;
       if (fighter.position.y <= GROUND_Y) {
         fighter.position.y = GROUND_Y;

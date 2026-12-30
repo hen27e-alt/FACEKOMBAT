@@ -1,6 +1,7 @@
 import type { TransformNode, Scene, ArcRotateCamera } from '@babylonjs/core';
 import { Color3, Vector3 } from '@babylonjs/core';
 import { GROUND_Y } from './constants';
+import { getChaosState } from './chaos';
 import type { AttackData } from './attack-data';
 import { ATTACKS } from './attack-data';
 import {
@@ -17,6 +18,19 @@ import type { CombatVFX } from './combat-vfx';
 import type { EmissiveTarget } from './fighters';
 import type { HudElements } from './hud';
 import { setCombatStatus, updateHealth } from './hud';
+import type { MatchStyleStats } from '../progression/style';
+import { freshStyleStats } from '../progression/style';
+import {
+  comboTier, comboTierDamageMultiplier, comboTierJuiceMultiplier, comboThresholdLine,
+  scaledComboDamage, COMBO_BREAK_LINES, attackWeightClass, baseHitstop,
+  juggleGravityMultiplier, MAX_JUGGLE_HITS, JUGGLE_NO_HIT_TIMEOUT, JUGGLE_LANDING_RECOVERY,
+} from './combo';
+import { announce } from '../announcer';
+import { setComboCounter, setStaminaBar } from './hud';
+import { playComboHit, playComboBreak, playOnFireStart, playPerfectParrySting } from '../audio/sfx';
+import {
+  freshStamina, updateStamina, trySpendStamina, isHeavyLocked, refundStamina, STAMINA_COST, STAMINA_MAX,
+} from './stamina';
 
 type RivalState = 'approach' | 'telegraph' | 'attack' | 'recover';
 
@@ -66,7 +80,7 @@ export function createCombatController(
   playerStats: PlayerStatMultipliers = DEFAULT_PLAYER_STATS,
   playerPhysics: FighterPhysics = DEFAULT_PHYSICS,
   rivalPhysics: FighterPhysics = DEFAULT_PHYSICS,
-  onRoundEnd?: (won: boolean) => string | void,
+  onRoundEnd?: (result: { won: boolean; stats: MatchStyleStats; elapsedMs: number }) => string | void,
 ) {
   const {
     fighter, fighterMaterial, rival, rivalMaterial, hud, sounds, vfx,
@@ -92,6 +106,51 @@ export function createCombatController(
 
   const rivalKnockback = new Vector3(0, 0, 0);
   const PARRY_WINDOW = 0.18;
+
+  // --- Style Points tracking (see progression/style.ts) --------------------
+  // Pure bookkeeping, no gameplay effect — fed to onRoundEnd at finishRound.
+  let styleStats: MatchStyleStats = freshStyleStats();
+  let comboStreak = 0;
+  // Combo breaks if no hit lands within COMBO_WINDOW of the last one — which
+  // naturally also covers "opponent blocks" (no hit = timer keeps ticking)
+  // and "opponent leaves hitstun" (hitstun durations are well under 0.9s, so
+  // failing to follow up before it expires times out the same way).
+  const COMBO_WINDOW = 0.9;
+  let comboWindowTimer = 0;
+  const matchStartedAt = performance.now();
+  let stamina = freshStamina();
+
+  // --- Juggle system (see arena/combo.ts) -----------------------------------
+  // Only heavy_kick/launcher (canJuggle:true) can start or continue a juggle
+  // on an airborne rival; gravity pulls the rival down faster the longer the
+  // juggle runs, and it's capped at MAX_JUGGLE_HITS.
+  let juggleHitCount = 0;
+  let juggleNoHitTimer = 0;
+
+  // Perfect-Parry counter window: the next player hit within this many
+  // seconds of a successful Perfect Parry deals 1.4x damage.
+  const PARRY_COUNTER_WINDOW = 0.8;
+  const PARRY_COUNTER_DAMAGE_MULT = 1.4;
+  let parryCounterTimer = 0;
+
+  // "ON FIRE" (15+ hit combo) visual: a warm screen glow that holds for 4s
+  // from the last on-fire-tier hit, matching the damage buff's duration.
+  const ON_FIRE_GLOW_DURATION = 4;
+  let onFireGlowTimer = 0;
+
+  function breakCombo() {
+    if (comboStreak >= 3) {
+      const breakLine = pick(COMBO_BREAK_LINES);
+      announce(breakLine);
+      setCombatStatus(hud, breakLine);
+      playComboBreak();
+    }
+    comboStreak = 0;
+    comboWindowTimer = 0;
+    onFireGlowTimer = 0;
+    document.getElementById('game-screen')?.classList.remove('on-fire-glow');
+    setComboCounter(hud, 0, 'none');
+  }
 
   const WIN_LINES = [
     'Sent straight to the ER!',
@@ -121,14 +180,15 @@ export function createCombatController(
     if (won) refs.playVictory?.(); else refs.playHit?.();
     playSafe(sounds?.ko);
     const base = pick(won ? WIN_LINES : LOSE_LINES);
-    const extra = onRoundEnd?.(won);
+    styleStats.won = won;
+    const extra = onRoundEnd?.({ won, stats: styleStats, elapsedMs: performance.now() - matchStartedAt });
     if (resultText) resultText.textContent = extra ? `${base} ${extra}` : base;
     hitstopRequest = Math.max(hitstopRequest, 0.15);
     setCombatStatus(hud, 'Round over');
   };
 
   const startBlock = () => {
-    if (!roundOver && !currentAttack && playerStun <= 0) {
+    if (!roundOver && !currentAttack && playerStun <= 0 && stamina.value > 0) {
       if (!blocking) parryWindow = PARRY_WINDOW;
       blocking = true;
       blockButton.classList.add('active');
@@ -139,8 +199,38 @@ export function createCombatController(
     blockButton.classList.remove('active');
   };
 
+  // Cancel system: a light attack that has already landed can be canceled
+  // into the next, heavier attack in the chain while it's still recovering
+  // (classic arcade "hit-confirm" cancel) — light_punch -> heavy_kick ->
+  // launcher. Canceling only works after the current attack has actually
+  // hit; whiffing doesn't let you skip recovery.
+  const CANCEL_CHAIN: Record<string, string> = { light_punch: 'heavy_kick', heavy_kick: 'launcher' };
+
+  // Stamina cost for heavy_kick/launcher: STAMINA_COST.heavyAttack covers
+  // heavy_kick (dmg 18, mapped to the "heavy" weight class); launcher gets
+  // its own, slightly higher cost per the spec.
+  const ATTACK_STAMINA_COST: Record<string, number> = {
+    heavy_kick: STAMINA_COST.heavyAttack,
+    launcher: STAMINA_COST.launcher,
+  };
+
   attackButton.addEventListener('click', () => {
-    if (currentAttack || playerStun > 0 || roundOver) return;
+    if (playerStun > 0 || roundOver) return;
+    if (currentAttack) {
+      const nextId = attackHasHit ? CANCEL_CHAIN[currentAttack.id] : undefined;
+      if (!nextId) return;
+      const cost = ATTACK_STAMINA_COST[nextId];
+      if (cost && (isHeavyLocked(stamina) || !trySpendStamina(stamina, cost))) {
+        setCombatStatus(hud, 'Too tired for that — keep punching!');
+        return;
+      }
+      currentAttack = ATTACKS[nextId];
+      attackElapsed = 0;
+      attackHasHit = false;
+      refs.playAttack?.();
+      setCombatStatus(hud, `Cancel into ${currentAttack.name}!`);
+      return;
+    }
     currentAttack = ATTACKS.light_punch;
     attackElapsed = 0;
     attackHasHit = false;
@@ -159,6 +249,7 @@ export function createCombatController(
     roundOver = false;
     blocking = false;
     parryWindow = 0;
+    parryCounterTimer = 0;
     currentAttack = null;
     attackElapsed = 0;
     attackHasHit = false;
@@ -170,6 +261,14 @@ export function createCombatController(
     rivalState = 'approach';
     rivalStateTimer = 0;
     rivalKnockback.setAll(0);
+    styleStats = freshStyleStats();
+    comboStreak = 0;
+    comboWindowTimer = 0;
+    juggleHitCount = 0;
+    juggleNoHitTimer = 0;
+    setComboCounter(hud, 0, 'none');
+    stamina = freshStamina();
+    setStaminaBar(hud, stamina.value, STAMINA_MAX);
     resetMovement();
     // NOTE: the supplied source reset these to literal y=0; this project's
     // ground plane is y=GROUND_Y (1.1, see constants.ts), not 0 - using the
@@ -198,8 +297,25 @@ export function createCombatController(
     rivalStun = Math.max(0, rivalStun - dt);
     playerHitFlash = Math.max(0, playerHitFlash - dt);
     hitFlash = Math.max(0, hitFlash - dt);
-    parryWindow = Math.max(0, parryWindow - dt);
     rivalStateTimer = Math.max(0, rivalStateTimer - dt);
+    parryCounterTimer = Math.max(0, parryCounterTimer - dt);
+    if (onFireGlowTimer > 0) {
+      onFireGlowTimer = Math.max(0, onFireGlowTimer - dt);
+      if (onFireGlowTimer === 0) document.getElementById('game-screen')?.classList.remove('on-fire-glow');
+    }
+
+    // Failed parry: the Perfect Parry window closes with nothing to punish
+    // (held block too early, no rival attack arrived) — costs stamina.
+    if (parryWindow > 0) {
+      parryWindow = Math.max(0, parryWindow - dt);
+      if (parryWindow === 0 && blocking) trySpendStamina(stamina, STAMINA_COST.failedParryCost);
+    }
+
+    // Stamina: continuous blocking drains it; it only regenerates after a
+    // short delay with no spend. Hitting empty auto-breaks an active block.
+    updateStamina(stamina, dt, blocking ? STAMINA_COST.blockPerSecond * dt : 0);
+    setStaminaBar(hud, stamina.value, STAMINA_MAX);
+    if (blocking && stamina.value <= 0) endBlock();
 
     if (currentAttack) {
       attackElapsed += dt;
@@ -211,14 +327,39 @@ export function createCombatController(
       }
     }
 
+    // Combo window: breaks the combo (with dramatic feedback) if no hit
+    // lands within COMBO_WINDOW of the last one — covers all three spec
+    // cases (opponent blocks, no hit within 0.9s, opponent leaves hitstun)
+    // without needing to special-case each one separately.
+    if (comboStreak > 0) {
+      comboWindowTimer -= dt;
+      if (comboWindowTimer <= 0) breakCombo();
+    }
+
     const canMove = playerStun <= 0 && !currentAttack && !blocking;
     movementUpdate(dt, canMove);
 
     if (rivalKnockback.lengthSquared() > 0.0025) {
       rival.position.addInPlace(rivalKnockback.scale(dt));
-      rivalKnockback.scaleInPlace(Math.max(0, 1 - 7 * dt));
+      // Vertical decay is sped up by juggleGravityMultiplier while a juggle
+      // is active, so a long juggle string pulls the rival back to earth
+      // faster instead of hanging in the air indefinitely.
+      const gravityMul = juggleHitCount > 0 ? juggleGravityMultiplier(juggleHitCount) : 1;
+      rivalKnockback.x = rivalKnockback.x * Math.max(0, 1 - 7 * dt);
+      rivalKnockback.z = rivalKnockback.z * Math.max(0, 1 - 7 * dt);
+      rivalKnockback.y = rivalKnockback.y * Math.max(0, 1 - 7 * gravityMul * dt);
     } else {
       rivalKnockback.setAll(0);
+    }
+
+    // Juggle end conditions: opponent lands, or too long since the last
+    // juggle hit -> forced landing recovery (can't block/attack briefly).
+    if (juggleHitCount > 0) {
+      juggleNoHitTimer -= dt;
+      if (juggleNoHitTimer <= 0 || rival.position.y <= GROUND_Y + 0.05) {
+        rivalStun = Math.max(rivalStun, JUGGLE_LANDING_RECOVERY);
+        juggleHitCount = 0;
+      }
     }
 
     // Player attack
@@ -229,26 +370,64 @@ export function createCombatController(
         boxesOverlap(fighter.position, fighter.rotation.y, currentAttack.hitbox, rival.position, rivalPhysics.hurtbox)
       ) {
         const isCombo = rivalStun > 0;
-        const dmg = Math.round(currentAttack.damage * playerStats.damageMultiplier);
+        const previousCombo = comboStreak;
+        comboStreak = isCombo ? comboStreak + 1 : 1;
+        comboWindowTimer = COMBO_WINDOW;
+        const tier = comboTier(comboStreak);
+        // Arcade-style damage scaling: each hit in a combo string does less
+        // than the last (floored), with an "ON FIRE" (15+ hit) bonus on top.
+        const scaledBase = scaledComboDamage(currentAttack.damage * playerStats.damageMultiplier, comboStreak);
+        // Perfect-Parry counter window: the first hit after a Perfect Parry
+        // deals bonus damage, then the window is consumed.
+        const counterMult = parryCounterTimer > 0 ? PARRY_COUNTER_DAMAGE_MULT : 1;
+        if (parryCounterTimer > 0) parryCounterTimer = 0;
+        const dmg = Math.round(scaledBase * comboTierDamageMultiplier(tier) * counterMult);
         rivalHealth = Math.max(0, rivalHealth - dmg);
 
-        const isAirborne = rival.position.y > GROUND_Y + 0.3;
+        styleStats.hits++;
+        styleStats.attacksUsed.add(currentAttack.id);
+        styleStats.maxComboHits = Math.max(styleStats.maxComboHits, comboStreak);
+        styleStats.finisherDamage = dmg;
+        setComboCounter(hud, comboStreak, tier);
+        playComboHit(comboStreak);
+        const thresholdLine = comboThresholdLine(previousCombo, comboStreak);
+        if (thresholdLine) announce(thresholdLine);
+        if (tier === 'on_fire') {
+          if (onFireGlowTimer <= 0) { playOnFireStart(); document.getElementById('game-screen')?.classList.add('on-fire-glow'); }
+          onFireGlowTimer = ON_FIRE_GLOW_DURATION;
+        }
+
+        const rawIsAirborne = rival.position.y > GROUND_Y + 0.3;
+        // Only canJuggle attacks continue a juggle; past MAX_JUGGLE_HITS the
+        // hit still lands (and still damages) but no longer extends the
+        // launch — the rival is treated as grounded for knockback purposes.
+        const isAirborne = rawIsAirborne && currentAttack.canJuggle && juggleHitCount < MAX_JUGGLE_HITS;
+        if (rawIsAirborne && currentAttack.canJuggle) {
+          juggleHitCount++;
+          juggleNoHitTimer = JUGGLE_NO_HIT_TIMEOUT;
+        } else if (!rawIsAirborne && currentAttack.canJuggle) {
+          juggleHitCount = 1; // starting a fresh juggle from the ground
+          juggleNoHitTimer = JUGGLE_NO_HIT_TIMEOUT;
+        }
         const kb = computeKnockback(currentAttack, rivalPhysics.weight, isAirborne);
+        const chaosKb = getChaosState().knockbackMul; // Explosive Hits chaos modifier
         const dir = facing.clone().normalize();
-        rivalKnockback.addInPlace(new Vector3(dir.x * kb.x, kb.y, dir.z * kb.x));
+        rivalKnockback.addInPlace(new Vector3(dir.x * kb.x * chaosKb, kb.y * chaosKb, dir.z * kb.x * chaosKb));
 
         rivalStun = currentAttack.hitstun * (isCombo ? 1.25 : 1);
         hitFlash = 0.16;
         attackHasHit = true;
-        hitstopRequest = Math.max(hitstopRequest, isCombo ? 0.09 : 0.06);
+        // Escalating hitstop/shake with combo length (5+/10+/15+ tiers).
+        const juice = comboTierJuiceMultiplier(tier);
+        hitstopRequest = Math.max(hitstopRequest, baseHitstop(attackWeightClass(currentAttack)) * juice);
 
         // VFX + Sound
         vfx?.playHitSparks(rival.position, dmg >= 15 ? 1.5 : 1);
-        vfx?.shakeCamera(dmg >= 15 ? 0.6 : 0.32);
+        vfx?.shakeCamera((dmg >= 15 ? 0.6 : 0.32) * juice);
         vfx?.spawnDamageNumber(rival.position, dmg, isCombo);
         playSafe(dmg >= 15 ? sounds?.heavyHit : sounds?.hit);
 
-        setCombatStatus(hud, isCombo ? `Combo! ${dmg} dmg` : `Hit! ${dmg} dmg`);
+        setCombatStatus(hud, isCombo ? `Combo x${comboStreak}! ${dmg} dmg` : `Hit! ${dmg} dmg`);
         if (rivalHealth === 0) finishRound(true);
       }
     }
@@ -280,26 +459,35 @@ export function createCombatController(
           const guardFacing = towardRival.lengthSquared() > 0 && Vector3.Dot(playerFacing, towardRival.normalize()) > 0.15;
 
           if (blocking && guardFacing && parryWindow > 0) {
-            setCombatStatus(hud, 'Perfect parry! Rival stunned');
-            rivalStun = 0.7;
+            setCombatStatus(hud, 'Perfect!');
+            announce('Perfect!');
+            styleStats.perfectParries++;
+            rivalStun = 0.65;
             rivalKnockback.addInPlace(toPlayer.normalize().scale(4));
-            hitstopRequest = Math.max(hitstopRequest, 0.12);
+            hitstopRequest = Math.max(hitstopRequest, 0.13);
+            refundStamina(stamina, STAMINA_COST.perfectParryRefund);
+            parryCounterTimer = PARRY_COUNTER_WINDOW;
+            parryWindow = 0; // resolved — don't also charge a "failed parry" cost this frame
             vfx?.playParryBurst(fighter.position);
             vfx?.shakeCamera(0.75, 0.28);
             playSafe(sounds?.parry);
+            playPerfectParrySting();
           } else if (blocking && guardFacing) {
             setCombatStatus(hud, 'Blocked!');
             rivalStun = 0.35;
+            parryWindow = 0;
             vfx?.playBlockFlash(fighter.position);
             playSafe(sounds?.block);
           } else {
             const isCombo = playerStun > 0;
             const dmg = Math.round(10 * playerStats.incomingDamageMultiplier);
             playerHealth = Math.max(0, playerHealth - dmg);
+            // Getting hit breaks the player's own combo on the rival, too.
+            if (comboStreak > 0) breakCombo();
             playerStun = isCombo ? 0.5 : 0.35;
             playerHitFlash = 0.2;
             refs.playHit?.();
-            applyPlayerKnockback(toPlayer.normalize().scale(isCombo ? 5 : 3));
+            applyPlayerKnockback(toPlayer.normalize().scale((isCombo ? 5 : 3) * getChaosState().knockbackMul));
             hitstopRequest = Math.max(hitstopRequest, 0.08);
             vfx?.playHitSparks(fighter.position, 1.1);
             vfx?.shakeCamera(0.45);
@@ -324,6 +512,10 @@ export function createCombatController(
   function applyExternalHitOnRival(impulse: Vector3, stunBonus: number, damage: number) {
     if (roundOver || rivalHealth <= 0) return;
     rivalHealth = Math.max(0, rivalHealth - damage);
+    styleStats.hits++;
+    styleStats.finisherDamage = damage;
+    comboStreak = 1;
+    comboWindowTimer = COMBO_WINDOW;
     rivalStun = Math.max(rivalStun, stunBonus);
     rivalKnockback.addInPlace(impulse);
     hitFlash = 0.2;
@@ -336,11 +528,28 @@ export function createCombatController(
     if (rivalHealth === 0) finishRound(true);
   }
 
+  /** Damages the player fighter from an external source (currently: Moon-arena meteors — see arena/meteors.ts). Mirrors applyExternalHitOnRival. */
+  function applyExternalHitOnPlayer(impulse: Vector3, damage: number) {
+    if (roundOver || playerHealth <= 0) return;
+    playerHealth = Math.max(0, playerHealth - damage);
+    if (comboStreak > 0) breakCombo();
+    playerStun = Math.max(playerStun, 0.3);
+    applyPlayerKnockback(impulse);
+    playerHitFlash = 0.2;
+    hitstopRequest = Math.max(hitstopRequest, 0.1);
+    vfx?.playHitSparks(fighter.position, 1.2);
+    vfx?.shakeCamera(0.5);
+    playSafe(sounds?.hit);
+    setCombatStatus(hud, 'Hit by a meteor!');
+    updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
+    if (playerHealth === 0) finishRound(false);
+  }
+
   function takeHitstop(): number {
     const value = hitstopRequest;
     hitstopRequest = 0;
     return value;
   }
 
-  return { update, applyExternalHitOnRival, takeHitstop };
+  return { update, applyExternalHitOnRival, applyExternalHitOnPlayer, takeHitstop };
 }

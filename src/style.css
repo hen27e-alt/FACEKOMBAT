@@ -8,6 +8,7 @@
 .fighter-card{min-height:112px;padding:12px;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(145deg,#211b22,#111116);display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
 .fighter-card.selected{border-color:#ff4655;box-shadow:inset -3px 0 #ff4655,0 0 22px #ed1c3420}
 .fighter-card strong{font-size:14px}.fighter-card small{font-size:10px;color:#aaa2aa}
+.mastery-badge{color:#ffd24d!important;font-weight:800}
 .fighter-swatch{width:100%;height:30px;border-radius:7px;background:linear-gradient(100deg,#7d1729,#e83c50)}
 .fighter-swatch[data-tone="1"]{background:linear-gradient(100deg,#60300b,#e4a12d)}.fighter-swatch[data-tone="2"]{background:linear-gradient(100deg,#29105c,#8b4ce4)}.fighter-swatch[data-tone="3"]{background:linear-gradient(100deg,#06444b,#21b6c3)}.fighter-swatch[data-tone="4"]{background:linear-gradient(100deg,#1b4b2c,#73b85b)}
 .fighter-screen>.primary-button{width:min(100%,850px)}
@@ -40,3 +41,57 @@
 @media(max-height:680px){.hero-copy h1{font-size:clamp(40px,10vw,64px);margin:8px 0}.intro{margin:10px 0 16px}}
 .menu-screen{overflow-y:auto}
 .hero-logo{max-width:min(78vw,360px);height:auto;display:block;margin:0 0 10px;filter:drop-shadow(0 10px 30px #ed1c3440)}
+
+/* --- Announcer caption banner (menu + in-match) -------------------------- */
+.announcer-caption{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;max-width:min(90vw,480px);background:linear-gradient(120deg,#a7192bf0,#2a0d14f0);border:1px solid #ff6873aa;border-radius:12px;padding:10px 20px;font-weight:900;font-size:14px;letter-spacing:.5px;text-align:center;box-shadow:0 10px 40px #0008;pointer-events:none}
+@keyframes announcer-pop{0%{transform:translateX(-50%) scale(.7);opacity:0}30%{transform:translateX(-50%) scale(1.08);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.announcer-pop{animation:announcer-pop .32s cubic-bezier(.2,1.6,.4,1)}
+
+/* --- Combo counter -------------------------------------------------------- */
+.combo-counter{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);z-index:7;font-weight:900;font-size:clamp(20px,6vw,34px);letter-spacing:1px;color:#ffd24d;text-shadow:0 4px 18px #000a,0 0 24px #ff9a1f66;pointer-events:none}
+.combo-counter.combo-building{color:#ffb84d}
+.combo-counter.combo-hype{color:#ff7a3d;font-size:clamp(24px,7vw,40px)}
+.combo-counter.combo-on-fire{color:#ff3b3b;font-size:clamp(28px,8vw,46px);text-shadow:0 4px 18px #000a,0 0 32px #ff3b3baa}
+@keyframes combo-pop{0%{transform:translate(-50%,-50%) scale(.6)}40%{transform:translate(-50%,-50%) scale(1.22)}100%{transform:translate(-50%,-50%) scale(1)}}
+.combo-pop{animation:combo-pop .22s cubic-bezier(.2,1.7,.3,1)}
+
+/* --- Stamina bar ----------------------------------------------------------- */
+.stamina-row{display:flex;align-items:center;gap:6px;font-size:9px;color:#d9c9cd}
+.stamina-track{flex:1;height:6px;background:#ffffff22;border-radius:99px;overflow:hidden}
+#stamina-fill{height:100%;width:100%;background:linear-gradient(90deg,#3dd6c0,#46a0ff);transition:width .1s linear}
+#stamina-fill.stamina-low{background:linear-gradient(90deg,#ff5d3d,#ff9b42)}
+
+/* --- Damage numbers --------------------------------------------------------- */
+.damage-number-layer{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.damage-number{position:absolute;top:38%;font-weight:900;font-size:22px;color:#fff;text-shadow:0 3px 10px #000c;animation:damage-float .9s ease-out forwards}
+.damage-number.combo{color:#ffd24d;font-size:27px}
+@keyframes damage-float{0%{opacity:0;transform:translateY(0) scale(.7)}15%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+
+/* --- Main menu juice ------------------------------------------------------- */
+@keyframes menu-title-in{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.menu-title-anim{animation:menu-title-in .6s cubic-bezier(.2,1.4,.3,1)}
+.menu-stats-row{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
+.menu-stats-row div{display:flex;flex-direction:column}
+.menu-stats-row strong{font-size:18px;color:#ff5966}
+.menu-stats-row span{font-size:9px;color:#a9a1a7}
+.settings-list{display:flex;flex-direction:column;gap:16px;margin:20px 0;max-width:500px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;font-weight:700}
+.settings-row input[type="range"]{width:150px}
+.settings-toggle-row input[type="checkbox"]{width:22px;height:22px}
+.settings-row small{color:#aaa2aa;font-weight:400}
+
+/* --- "ON FIRE" glow (15+ hit combo, 4s per spec) --------------------------- */
+.on-fire-glow{box-shadow:inset 0 0 140px 30px #ff4b0066}
+.on-fire-glow::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,#ff6a0033,transparent 65%);animation:on-fire-pulse 1.1s ease-in-out infinite}
+@keyframes on-fire-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* --- Screen shake (DOM-level; independent of the Babylon camera shake) ---- */
+.juice-shake{animation:juice-shake .22s linear}
+@keyframes juice-shake{
+  10%{transform:translate(calc(var(--shake-amt,4px) * -1),calc(var(--shake-amt,4px) * .6))}
+  30%{transform:translate(var(--shake-amt,4px),calc(var(--shake-amt,4px) * -1))}
+  50%{transform:translate(calc(var(--shake-amt,4px) * -.6),var(--shake-amt,4px))}
+  70%{transform:translate(var(--shake-amt,4px),var(--shake-amt,4px))}
+  90%{transform:translate(calc(var(--shake-amt,4px) * -.4),0)}
+  100%{transform:translate(0,0)}
+}

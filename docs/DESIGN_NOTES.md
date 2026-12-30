@@ -267,3 +267,79 @@ juggle). This was replaced, in place, with:
   validation + typecheck + production build), all green.
 - 2D Classic mode's `arena2d/combat2d.ts` is untouched - this only
   replaces the 3D mode's hit resolution.
+
+## PHASE 12: Combo/stamina/parry/juggle overhaul + Moon meteor chaos + NBA-Jam presentation
+
+Driven by a detailed spec requesting a full arcade combo foundation plus
+menu/end-of-match "NBA Jam" presentation. Implemented in new, clearly
+separated modules so core frame data, combo rules, stamina, and the
+Moon-only meteor system don't tangle with each other or with combat.ts's
+frame-by-frame hit resolution:
+
+- `arena/combo.ts` - damage scaling by hit index (1-3:100%, 4-7:85%,
+  8-12:70%, 13+:55%), escalating combo tiers (5+/10+/15+ "ON FIRE"),
+  per-attack hitstop by weight class (light 0.045s/medium 0.07s/heavy or
+  launcher 0.11s - Perfect Parry gets its own 0.13s in combat.ts), and the
+  juggle-gravity-multiplier table (1.25x/1.5x/1.8x at 3/5/7 juggle hits).
+- `arena/stamina.ts` - 100 max, costs for blocking (10/s), heavy attack (22),
+  launcher (25), a Perfect Parry refund (15), a failed-parry cost (12);
+  regen is +14/s but only starts 1s after the last spend; hitting 0 locks
+  heavy/launcher for 2s and auto-breaks an active block. HONEST GAP: the
+  spec also costs a "dash" (18) and a "special attack" (32) - neither
+  exists as a move in this project yet (no dash control, no special move
+  beyond light_punch/heavy_kick/launcher), so those two costs are defined
+  in STAMINA_COST for forward-compatibility but have no caller.
+- Combo system (in combat.ts): a 0.9s rolling "no hit lands -> combo
+  breaks" window (naturally covers blocked attacks and the opponent
+  leaving hitstun too, without separately detecting each case), a cancel
+  chain (light_punch -> heavy_kick -> launcher, gated on the cancel
+  actually landing and on stamina), a big on-screen combo counter
+  (#combo-counter), and dramatic combo-break feedback (announcer line +
+  sting) once a string of 3+ hits ends.
+- Juggle system (in combat.ts, rules in combo.ts): only canJuggle attacks
+  (heavy_kick, launcher - the roster has no separate juggleStart/
+  juggleContinue split yet) extend an existing juggle; capped at 8 hits;
+  ends when the rival's Y returns near GROUND_Y or 0.7s passes without a
+  follow-up hit, at which point a short forced landing-recovery stun is
+  applied. Vertical knockback decay is sped up by the juggle-gravity
+  multiplier as the juggle goes on, so long juggles come back to earth
+  faster instead of floating.
+- Perfect Parry refinements: 0.65s rival stun, 0.13s hitstop, a 15-stamina
+  refund, and a 0.8s "counter window" granting the next landed hit 1.4x
+  damage. A whiffed parry attempt (block held, window closes with nothing
+  to punish) costs 12 stamina.
+- `arena/meteors.ts` - Moon-arena-only (`arenaId === 'MOON'`, never
+  constructed otherwise): listens for `devicemotion`, and on a strong
+  shake (or combined rotation-rate spike) spawns ~8-9 meteors over 8s
+  (12 damage + knockback each, hits both fighter and rival), then a 22s
+  cooldown. Requests iOS's `DeviceMotionEvent.requestPermission()` right
+  in the "start the fight" gesture. `combat.ts` gained a mirror
+  `applyExternalHitOnPlayer` (alongside the existing prop-throw
+  `applyExternalHitOnRival`) so meteors can damage either side.
+- `arena/chaos.ts` - Chaos/Party Mode modifiers (low gravity, big heads,
+  explosive hits, slippery floor, speed demon), toggled from Settings;
+  read as plain multipliers by movement.ts/combat.ts/world.ts so they
+  default to a no-op (1x) everywhere outside Chaos Mode.
+- `announcer.ts` + `audio/sfx.ts` - no recorded VO/SFX assets exist, so
+  the announcer speaks via the browser's SpeechSynthesis (plus an
+  on-screen caption banner for when TTS is unsupported/muted) and every
+  sound (hover/click/confirm, hit/parry/combo/KO stings, a tiny looping
+  menu-music bed) is synthesized from Web Audio oscillators/noise -
+  real, audible, no files required. Volumes (music/SFX/announcer) and
+  screen-shake/reduce-flashing/Chaos-Mode are in the new Settings screen
+  and persist in the profile.
+- Style Points (`progression/style.ts`) + local leaderboard/win-streak/
+  fighter mastery/daily missions (`progression/store.ts`,
+  `progression/missions.ts`) are computed from the live MatchStyleStats
+  the combat controller now tracks, and surfaced on the main menu and the
+  end-of-match result text.
+- `arena/combat-vfx-live.ts` replaces the earlier no-op `CombatVFX` stub
+  with a real implementation: procedural impact sounds, floating damage
+  numbers, and a DOM-level screen shake kept deliberately separate from
+  the existing Babylon camera-target shake (driven by `takeHitstop()`) so
+  the two don't double up.
+- Verified via `combat-verify-demo.ts` (16/16, unchanged) plus a full
+  `npm test` (content validation + typecheck + production build), all
+  green, after every change in this phase.
+- 2D Classic mode and the earlier `combat2/` reference module are
+  untouched.

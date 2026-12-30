@@ -18,6 +18,8 @@ export interface HudElements {
   healthFill: HTMLElement | null;
   healthLabel: HTMLElement | null;
   combatStatus: HTMLElement | null;
+  comboCounter: HTMLElement | null;
+  staminaFill: HTMLElement | null;
 }
 
 /** Returns null if any control required for gameplay is missing. */
@@ -48,7 +50,36 @@ export function getHudElements(): HudElements | null {
     healthFill: document.getElementById('dummy-health-fill'),
     healthLabel: document.getElementById('dummy-health-label'),
     combatStatus: document.getElementById('combat-status'),
+    comboCounter: document.getElementById('combo-counter'),
+    staminaFill: document.getElementById('stamina-fill'),
   };
+}
+
+/** Big, juicy on-screen combo counter — hidden entirely at 0. `tier` drives escalating visual intensity (see arena/combo.ts). */
+export function setComboCounter(hud: HudElements, streak: number, tier: 'none' | 'building' | 'hype' | 'on_fire') {
+  const el = hud.comboCounter;
+  if (!el) return;
+  if (streak <= 1) {
+    el.classList.add('hidden');
+    el.classList.remove('combo-building', 'combo-hype', 'combo-on-fire');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.textContent = tier === 'on_fire' ? `${streak} HIT COMBO — ON FIRE!` : `${streak} HIT COMBO`;
+  el.classList.toggle('combo-building', tier === 'building');
+  el.classList.toggle('combo-hype', tier === 'hype');
+  el.classList.toggle('combo-on-fire', tier === 'on_fire');
+  // restart the pop animation on every new hit
+  el.classList.remove('combo-pop');
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add('combo-pop');
+}
+
+export function setStaminaBar(hud: HudElements, value: number, max: number) {
+  if (!hud.staminaFill) return;
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  hud.staminaFill.style.width = `${pct}%`;
+  hud.staminaFill.classList.toggle('stamina-low', pct <= 20);
 }
 
 export function updateHealth(

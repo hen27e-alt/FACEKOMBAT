@@ -2,10 +2,19 @@ import './style.css';
 import { startArena, stopArena } from './world';
 import { startArena2D, stopArena2D } from './world2d';
 import fighters from '../content/fighters.json';
-import { loadProfile, getFighterProgress, setFighterProgress, saveProfile } from './progression/store';
+import {
+  loadProfile, getFighterProgress, setFighterProgress, saveProfile, getFighterMastery, updateSettings,
+} from './progression/store';
+import { masteryLevel, masteryTitle } from './progression/types';
 import { UPGRADE_STATS, UPGRADE_LABELS, MAX_UPGRADE_LEVEL, upgradeCost } from './progression/economy';
 import type { UpgradeStat } from './progression/economy';
 import { SELECTABLE_ARENAS, DEFAULT_ARENA_ID } from './arena/arenaThemes';
+import { ensureDailyMissions } from './progression/missions';
+import { announce, setAnnouncerVolume, MENU_LINES, ONBOARDING_LINES } from './announcer';
+import {
+  unlockAudio, playHover, playClick, playConfirm, playBack,
+  setMusicVolume, setSfxVolume, startMenuMusic, stopMenuMusic,
+} from './audio/sfx';
 
 type Fighter = { id: string; name: string; archetype?: string; availability: string };
 const pilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
@@ -16,6 +25,8 @@ const fighterMenu = $('fighter-menu');
 const arenaMenu = $('arena-menu');
 const upgradesMenu = $('upgrades-menu');
 const customMenu = $('custom-menu');
+const settingsMenu = $('settings-menu');
+const missionsMenu = $('missions-menu');
 const game = $('game-screen');
 const rotate = $('rotate-overlay');
 let selectedMode = '3d';
@@ -42,20 +53,26 @@ function pickRivalDuo(exclude: string[]): [string, string] {
   return [a, b];
 }
 
-function show(screen: 'main' | 'modes' | 'fighters' | 'arenas' | 'game' | 'upgrades' | 'custom') {
+type Screen = 'main' | 'modes' | 'fighters' | 'arenas' | 'game' | 'upgrades' | 'custom' | 'settings' | 'missions';
+
+function show(screen: Screen) {
   main.classList.toggle('hidden', screen !== 'main');
   modes.classList.toggle('hidden', screen !== 'modes');
   fighterMenu.classList.toggle('hidden', screen !== 'fighters');
   arenaMenu.classList.toggle('hidden', screen !== 'arenas');
   upgradesMenu.classList.toggle('hidden', screen !== 'upgrades');
   customMenu.classList.toggle('hidden', screen !== 'custom');
+  settingsMenu.classList.toggle('hidden', screen !== 'settings');
+  missionsMenu.classList.toggle('hidden', screen !== 'missions');
   game.classList.toggle('hidden', screen !== 'game');
-  if (screen === 'main') refreshCurrencyPill();
+  if (screen === 'main') { refreshCurrencyPill(); refreshMenuStats(); startMenuMusic(); } else { stopMenuMusic(); }
   if (screen === 'upgrades') renderUpgrades();
   if (screen === 'custom') refreshCustomScreen();
   if (screen !== 'custom') stopCamera();
   if (screen === 'fighters') renderFighters();
   if (screen === 'arenas') renderArenas();
+  if (screen === 'settings') renderSettings();
+  if (screen === 'missions') renderMissions();
   if (screen === 'game') {
     updateOrientation();
     if (selectedMode === '2d') {
@@ -108,6 +125,18 @@ function renderFighters() {
     const sub = document.createElement('small');
     sub.textContent = fighter.archetype ?? '';
     card.append(swatch, name, sub);
+
+    // Fighter Mastery (progression/types.ts): lifetime level + title, shown
+    // right on the select card so progress is visible without digging into
+    // a separate screen.
+    const mastery = getFighterMastery(loadProfile(), fighter.id);
+    const level = masteryLevel(mastery);
+    if (mastery.matches > 0) {
+      const badge = document.createElement('small');
+      badge.className = 'mastery-badge';
+      badge.textContent = `Lv.${level} · ${masteryTitle(level)}`;
+      card.append(badge);
+    }
     card.addEventListener('click', () => {
       if (selectedMode === '2d') {
         if (selectedTeam.includes(fighter.id)) {
@@ -129,6 +158,135 @@ function renderFighters() {
 function refreshCurrencyPill() {
   const pill = document.getElementById('main-currency-pill');
   if (pill) pill.textContent = `${loadProfile().currency} coins`;
+}
+
+/** Local leaderboard + win streak + missions-remaining pill, shown right on the main menu. */
+function refreshMenuStats() {
+  const profile = loadProfile();
+  const missions = ensureDailyMissions(profile);
+  saveProfile(profile); // persists a fresh mission roll on a new day
+  const doneCount = missions.missions.filter(m => m.done).length;
+  const missionsPill = document.getElementById('missions-pill');
+  if (missionsPill) missionsPill.textContent = `${doneCount}/${missions.missions.length}`;
+  const style = document.getElementById('stat-best-style');
+  if (style) style.textContent = String(profile.leaderboard.bestStyleScore);
+  const streak = document.getElementById('stat-win-streak');
+  if (streak) streak.textContent = String(profile.leaderboard.bestWinStreak);
+  const ko = document.getElementById('stat-fastest-ko');
+  if (ko) ko.textContent = profile.leaderboard.fastestKoMs ? `${(profile.leaderboard.fastestKoMs / 1000).toFixed(1)}s` : '—';
+}
+
+function renderMissions() {
+  const profile = loadProfile();
+  const state = ensureDailyMissions(profile);
+  saveProfile(profile);
+  const list = $('missions-list');
+  list.innerHTML = '';
+  state.missions.forEach(mission => {
+    const row = document.createElement('div');
+    row.className = 'upgrade-row';
+    row.innerHTML = `<div class="upgrade-row-head"><span>${mission.flavor}</span><small>${mission.done ? '✅ Done' : `${mission.progress}/${mission.target}`}</small></div>`;
+    const reward = document.createElement('div');
+    reward.className = 'upgrade-stat';
+    reward.innerHTML = `<span>Reward</span><span>${mission.reward} coins</span>`;
+    row.append(reward);
+    list.append(row);
+  });
+}
+
+function renderSettings() {
+  const { settings } = loadProfile();
+  (document.getElementById('setting-music') as HTMLInputElement).value = String(Math.round(settings.musicVolume * 100));
+  (document.getElementById('setting-sfx') as HTMLInputElement).value = String(Math.round(settings.sfxVolume * 100));
+  (document.getElementById('setting-announcer') as HTMLInputElement).value = String(Math.round(settings.announcerVolume * 100));
+  (document.getElementById('setting-shake') as HTMLInputElement).checked = settings.screenShake;
+  (document.getElementById('setting-flash') as HTMLInputElement).checked = settings.reduceFlashing;
+  (document.getElementById('setting-chaos') as HTMLInputElement).checked = settings.chaosMode;
+}
+
+function wireSettingsControls() {
+  const persist = (patch: Parameters<typeof updateSettings>[1]) => {
+    const profile = loadProfile();
+    updateSettings(profile, patch);
+    saveProfile(profile);
+  };
+  $('setting-music').addEventListener('input', (e) => {
+    const v = Number((e.target as HTMLInputElement).value) / 100;
+    setMusicVolume(v);
+    persist({ musicVolume: v });
+  });
+  $('setting-sfx').addEventListener('input', (e) => {
+    const v = Number((e.target as HTMLInputElement).value) / 100;
+    setSfxVolume(v);
+    persist({ sfxVolume: v });
+  });
+  $('setting-announcer').addEventListener('input', (e) => {
+    const v = Number((e.target as HTMLInputElement).value) / 100;
+    setAnnouncerVolume(v);
+    persist({ announcerVolume: v });
+  });
+  $('setting-shake').addEventListener('change', (e) => persist({ screenShake: (e.target as HTMLInputElement).checked }));
+  $('setting-flash').addEventListener('change', (e) => persist({ reduceFlashing: (e.target as HTMLInputElement).checked }));
+  $('setting-chaos').addEventListener('change', (e) => {
+    const on = (e.target as HTMLInputElement).checked;
+    persist({ chaosMode: on });
+    if (on) announce(MENU_LINES.chaos);
+  });
+}
+
+// --- Onboarding (first-time tutorial) ---------------------------------------
+function runOnboardingIfNeeded() {
+  const profile = loadProfile();
+  if (profile.onboardingDone) return;
+  const overlay = $('onboarding-overlay');
+  const titleEl = $('onboarding-title');
+  const textEl = $('onboarding-text');
+  const nextButton = $('onboarding-next') as HTMLButtonElement;
+  let step = 0;
+  const showStep = () => {
+    titleEl.textContent = `Step ${step + 1} of ${ONBOARDING_LINES.length}`;
+    textEl.textContent = ONBOARDING_LINES[step];
+    announce(ONBOARDING_LINES[step]);
+    nextButton.textContent = step === ONBOARDING_LINES.length - 1 ? 'Let\'s go! →' : 'Next →';
+  };
+  const finish = () => {
+    const current = loadProfile();
+    current.onboardingDone = true;
+    current.currency += 50;
+    current.firstStylePoints = 0;
+    current.firstTitle = 'Fresh Face';
+    saveProfile(current);
+    overlay.classList.add('hidden');
+    refreshCurrencyPill();
+  };
+  nextButton.onclick = () => {
+    playConfirm();
+    step++;
+    if (step >= ONBOARDING_LINES.length) finish();
+    else showStep();
+  };
+  $('onboarding-skip').addEventListener('click', () => { playBack(); finish(); }, { once: true });
+  overlay.classList.remove('hidden');
+  showStep();
+}
+
+// --- Global menu juice: hover + click sounds on every interactive button ---
+// Delegated on `document` (rather than queried once) so it covers buttons
+// that are created later by renderFighters()/renderArenas()/renderUpgrades()
+// /renderMissions(), not just the ones present at page load.
+const JUICE_SELECTOR = '.primary-button, .secondary-button, .mode-card, .back-button, .fighter-card, .upgrade-buy';
+function wireMenuJuice() {
+  const unlockOnce = () => { unlockAudio(); window.removeEventListener('pointerdown', unlockOnce); };
+  window.addEventListener('pointerdown', unlockOnce);
+  let lastHovered: Element | null = null;
+  document.addEventListener('mouseover', (e) => {
+    const button = (e.target as HTMLElement).closest(JUICE_SELECTOR);
+    if (button && button !== lastHovered) playHover();
+    lastHovered = button;
+  });
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest(JUICE_SELECTOR)) playClick();
+  });
 }
 
 function renderUpgrades() {
@@ -190,10 +348,14 @@ function renderUpgrades() {
 }
 
 renderFighters();
-$('upgrades-button').addEventListener('click', () => show('upgrades'));
+$('upgrades-button').addEventListener('click', () => { announce(MENU_LINES.upgrades); show('upgrades'); });
 $('upgrades-back').addEventListener('click', () => show('main'));
+$('settings-button').addEventListener('click', () => { announce(MENU_LINES.settings); show('settings'); });
+$('settings-back').addEventListener('click', () => show('main'));
+$('missions-button').addEventListener('click', () => { announce(MENU_LINES.missions); show('missions'); });
+$('missions-back').addEventListener('click', () => show('main'));
 refreshCurrencyPill();
-$('play-button').addEventListener('click', () => show('modes'));
+$('play-button').addEventListener('click', () => { announce(MENU_LINES.play); show('modes'); });
 $('back-button').addEventListener('click', () => show('main'));
 $('launch-button').addEventListener('click', () => {
   selectedTeam = [];
@@ -206,12 +368,13 @@ $('launch-button').addEventListener('click', () => {
   $('fighter-note').textContent = selectedMode === '2d'
     ? 'Pick two fighters for your team (up to 2).'
     : '15 pilot fighters available. For now they share a training model with different ID colors.';
+  announce(MENU_LINES.fighters);
   show('fighters');
 });
 $('fighter-back').addEventListener('click', () => show('modes'));
-$('fighter-confirm').addEventListener('click', () => show('arenas'));
+$('fighter-confirm').addEventListener('click', () => { announce(MENU_LINES.arena); show('arenas'); });
 $('arena-back').addEventListener('click', () => show('fighters'));
-$('arena-confirm').addEventListener('click', () => show('game'));
+$('arena-confirm').addEventListener('click', () => { announce(MENU_LINES.play); show('game'); });
 $('exit-game').addEventListener('click', () => show('fighters'));
 $('result-exit').addEventListener('click', () => show('fighters'));
 document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button => {
@@ -259,7 +422,7 @@ function refreshCustomScreen() {
     : 'No Crazy Fighter saved yet.';
 }
 
-$('custom-button').addEventListener('click', () => show('custom'));
+$('custom-button').addEventListener('click', () => { announce(MENU_LINES.custom); show('custom'); });
 $('custom-back').addEventListener('click', () => show('main'));
 
 $('camera-start').addEventListener('click', async () => {
@@ -316,3 +479,18 @@ $('custom-delete').addEventListener('click', () => {
   saveProfile(profile);
   refreshCustomScreen();
 });
+
+// --- Startup: apply saved audio settings, wire menu juice, run onboarding --
+(() => {
+  const profile = loadProfile();
+  setMusicVolume(profile.settings.musicVolume);
+  setSfxVolume(profile.settings.sfxVolume);
+  setAnnouncerVolume(profile.settings.announcerVolume);
+  wireSettingsControls();
+  wireMenuJuice();
+  refreshMenuStats();
+  // "FACE KOMBAT!" hype line on first load, then the first-time tutorial if
+  // the player hasn't been through it yet.
+  announce(MENU_LINES.title[Math.floor(Math.random() * MENU_LINES.title.length)]);
+  runOnboardingIfNeeded();
+})();

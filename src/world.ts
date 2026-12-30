@@ -6,20 +6,27 @@ import { bindCameraLook, createJoystick } from './arena/controls';
 import { createMovementController } from './arena/movement';
 import { createCombatController } from './arena/combat';
 import { createCombatSounds } from './arena/combat-sounds';
-import { createNoopCombatVFX } from './arena/combat-vfx';
+import { createLiveCombatVFX } from './arena/combat-vfx-live';
 import { DEFAULT_PHYSICS } from './arena/combat-physics';
 import { PROP_CARRY_RADIUS, PROP_HIT_RIVAL_DAMAGE, PROP_HIT_RIVAL_STUN, PROP_PICKUP_RADIUS } from './arena/constants';
+import { getChaosState, resetChaos, rollChaos } from './arena/chaos';
+import { createMeteorSystem, type MeteorSystem } from './arena/meteors';
 import type { ThrowableProp } from './arena/props';
 import {
   createArenaProps, findNearbyIdleProp, pickUpProp, resetArenaProps, throwProp, updatePropsAndNpcs,
 } from './arena/props';
 import { DEFAULT_ARENA_ID } from './arena/arenaThemes';
-import { loadProfile, getFighterProgress, saveProfile } from './progression/store';
+import { loadProfile, getFighterProgress, saveProfile, addMatchToMastery, recordMatchOutcome } from './progression/store';
 import { computeStatMultipliers, matchCurrencyReward } from './progression/economy';
+import { computeStyleScore, styleRank, styleAnnouncerLine } from './progression/style';
+import { recordMatchForMissions } from './progression/missions';
+import { announce, announceChaosModifiers, STREAK_LINE } from './announcer';
+import { playKoSting } from './audio/sfx';
 
 let engine: Engine | null = null;
 let scene: Scene | null = null;
 let arenaEvents: AbortController | null = null;
+let activeMeteors: MeteorSystem | null = null;
 
 export function stopArena() {
   arenaEvents?.abort();
@@ -29,6 +36,9 @@ export function stopArena() {
   engine?.dispose();
   scene = null;
   engine = null;
+  activeMeteors?.dispose();
+  activeMeteors = null;
+  resetChaos();
 }
 
 export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaId: string = DEFAULT_ARENA_ID) {
@@ -48,9 +58,21 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
   const { scene: activeScene, camera } = createArenaScene(activeEngine, arenaId);
   scene = activeScene;
 
+  // Moon Arena only — Meteor Chaos (src/arena/meteors.ts): shake the phone
+  // hard enough and meteors rain down for a few seconds. Completely absent
+  // (not even constructed) in every other arena.
+  activeMeteors = arenaId === 'MOON' ? createMeteorSystem(activeScene) : null;
+  activeMeteors?.requestMotionPermissionIfNeeded();
+
   const profile = loadProfile();
   const progress = getFighterProgress(profile, fighterId);
   const stats = computeStatMultipliers(progress);
+
+  // Chaos / Party Mode (src/arena/chaos.ts): only rolls modifiers when the
+  // player has turned Chaos Mode on in Settings. Announced right away so the
+  // player knows what they're walking into.
+  const chaosRolled = rollChaos(profile.settings.chaosMode);
+  if (chaosRolled.length > 0) announceChaosModifiers(chaosRolled.map(m => m.announce));
 
   // Fighters appear instantly (placeholder capsule); FK01 hot-swaps to a
   // real glTF model in the background once it finishes loading (see
@@ -63,6 +85,15 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
     activeScene, fighterId, fighterId === 'CUSTOM' ? profile.customFighter?.photoDataUrl : undefined,
   );
   const { root: rival, material: rivalMaterial } = createRival(activeScene);
+
+  // Big Heads chaos modifier: no head-bone rig exists yet to scale just the
+  // head (placeholder capsules / hot-swapped glTF models), so this scales
+  // the whole fighter — an honest approximation, not a 1:1 "big head".
+  const chaosScale = getChaosState().scaleMul;
+  if (chaosScale !== 1) {
+    fighter.scaling.scaleInPlace(chaosScale);
+    rival.scaling.scaleInPlace(chaosScale);
+  }
 
   const hud = getHudElements();
   if (!hud) {
@@ -89,11 +120,13 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
       // Real .mp3 files aren't in the project yet (see combat-sounds.ts) -
       // these stay silently unready and playSafe() no-ops, by design.
       sounds: createCombatSounds(activeScene),
-      // No real particle/shake implementation exists yet (see
-      // combat-vfx.ts) - a no-op stub keeps every vfx?.___() call safe.
-      // world.ts's own existing hitstop-driven camera shake (below, via
-      // combat.takeHitstop()) is unaffected either way.
-      vfx: createNoopCombatVFX(),
+      // Real procedural sound (src/audio/sfx.ts) + DOM-level juice (damage
+      // numbers, a screen-shake independent of the Babylon camera shake
+      // below) — see combat-vfx-live.ts. Respects the Settings menu.
+      vfx: createLiveCombatVFX({
+        screenShake: profile.settings.screenShake,
+        reduceFlashing: profile.settings.reduceFlashing,
+      }),
       playAttack,
       playHit,
       playVictory,
@@ -105,11 +138,35 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
     stats,
     DEFAULT_PHYSICS,
     DEFAULT_PHYSICS,
-    (won) => {
+    ({ won, stats: matchStats, elapsedMs }) => {
       const reward = matchCurrencyReward(won);
       profile.currency += reward;
+
+      const styleScore = computeStyleScore(matchStats);
+      const mastery = addMatchToMastery(profile, fighterId, won, matchStats.finisherDamage, styleScore);
+      const outcome = recordMatchOutcome(profile, won, styleScore, won ? elapsedMs : null);
+      const { completed: completedMissions, coinsEarned: missionCoins } = recordMatchForMissions(
+        profile, matchStats, styleScore, matchStats.maxComboHits,
+      );
       saveProfile(profile);
-      return `(+${reward} coins)`;
+
+      playKoSting();
+      if (outcome.newBestStreak && outcome.streak >= 3) announce(STREAK_LINE);
+      announce(styleAnnouncerLine(styleScore));
+      if (completedMissions.length > 0) {
+        announce(`Mission complete! ${completedMissions.length > 1 ? 'Daily missions' : completedMissions[0].flavor}`);
+      }
+
+      const rank = styleRank(styleScore);
+      const bits = [
+        `(+${reward} coins)`,
+        `Style: ${styleScore} — "${rank}"`,
+        `Fighter level ${Math.min(10, 1 + Math.floor(mastery.xp / 150))}`,
+      ];
+      if (missionCoins > 0) bits.push(`+${missionCoins} mission coins`);
+      if (outcome.newBestStyle) bits.push('New best Style score!');
+      if (outcome.newBestStreak) bits.push(`${outcome.streak}-win streak!`);
+      return bits.join(' · ');
     },
   );
 
@@ -188,11 +245,16 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
         onHit: (impulse) => combat.applyExternalHitOnRival(impulse, PROP_HIT_RIVAL_STUN, PROP_HIT_RIVAL_DAMAGE),
       });
 
+      activeMeteors?.update(realDt, [
+        { position: fighter.position, radius: 0.7, onHit: (impulse, dmg) => combat.applyExternalHitOnPlayer(impulse, dmg) },
+        { position: rival.position, radius: 0.7, onHit: (impulse, dmg) => combat.applyExternalHitOnRival(impulse, 0.4, dmg) },
+      ]);
+
       const hitstop = Math.max(combat.takeHitstop(), propHitstop);
       if (hitstop > 0) {
         hitstopTimer = hitstop;
         shakeTimer = SHAKE_DURATION;
-        shakeStrength = Math.min(0.35, 0.15 + hitstop);
+        shakeStrength = profile.settings.screenShake ? Math.min(0.35, 0.15 + hitstop) : 0;
       }
     }
 
