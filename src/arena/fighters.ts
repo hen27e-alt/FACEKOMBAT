@@ -1,8 +1,17 @@
 import {
   Color3, MeshBuilder, Scene, SceneLoader, StandardMaterial, Texture, TransformNode,
 } from '@babylonjs/core';
-import '@babylonjs/loaders/glTF';
 import { GROUND_Y } from './constants';
+
+// Loaded lazily (not as a static top-level import) so @babylonjs/loaders -
+// only needed once an actual fighter model streams in, never at initial
+// page/menu load - becomes its own Vite chunk instead of bloating the main
+// bundle every player downloads up front. See docs/DESIGN_NOTES.md.
+let gltfLoaderReady: Promise<unknown> | null = null;
+function ensureGltfLoader() {
+  if (!gltfLoaderReady) gltfLoaderReady = import('@babylonjs/loaders/glTF');
+  return gltfLoaderReady;
+}
 
 /**
  * Placeholder blockout palette: fighters other than FK01 still share the
@@ -80,25 +89,31 @@ function createCapsuleFighter(scene: Scene, name: string, color: Color3): Fighte
 }
 
 /**
- * Background-loads a real skinned + animated glTF model as a technical
- * proof that the import -> skeleton -> AnimationGroup pipeline works end to
- * end (roadmap step 3). See public/models/fighters/CREDITS.md: this is a
- * licensed placeholder asset, NOT final FACE KOMBAT character art.
+ * Every FK01-FK15 pilot fighter has a real skinned Mixamo character model
+ * (converted FBX -> glb via Blender, see docs/DESIGN_NOTES.md "Phase 11 QA
+ * pass: real character models") at /models/fighters/<id-lowercase>.glb, each
+ * carrying 4 named AnimationGroups: Idle, Attack, Hit, Victory. Only Idle is
+ * driven today (as a pseudo-walk-cycle, see setMoving below); Attack/Hit/
+ * Victory are retargeted and verified loadable but not yet triggered from
+ * combat.ts/combat2d.ts - wiring those up is a follow-up, not attempted here
+ * to avoid touching the just-fixed combat logic.
  *
- * Not visually verified in a real browser in this session (no headless
- * Chromium available here) — only typecheck/build were run. Check the
- * model's facing direction and scale on a real device and adjust the
- * offsets below if it looks wrong.
+ * Verified with a headless Babylon.js NullEngine load (no browser available
+ * in this session) for all 15 files: mesh+skeleton+animation groups all
+ * parse and attach correctly. Not visually eyeballed in a real browser -
+ * check scale/facing on a real device and adjust the offsets below if
+ * something looks off for a particular character.
  */
 async function loadGltfVisual(scene: Scene, fileName: string) {
+  await ensureGltfLoader();
   const result = await SceneLoader.ImportMeshAsync('', '/models/fighters/', fileName, scene);
   const visualRoot = result.meshes[0];
-  // The sample model's origin sits at its feet, while the fighter's `root`
-  // is the gameplay position (its center, matching the old capsule's
-  // convention of position.y = GROUND_Y). Offset the visual mesh down so
-  // the feet still meet the floor once parented under that root.
+  // Every converted model's origin sits at its feet (like the old FK01
+  // sample model), while the fighter's `root` is the gameplay position
+  // (createFighter() sets `root.position.y = GROUND_Y`, matching the old
+  // capsule's center-origin convention). Offset the visual mesh down so the
+  // feet still meet the floor once parented under that root.
   visualRoot.position.set(0, -GROUND_Y, 0);
-  visualRoot.scaling.setAll(1.2);
   visualRoot.rotation.y = Math.PI;
 
   const materials: EmissiveTarget[] = [];
@@ -108,7 +123,7 @@ async function loadGltfVisual(scene: Scene, fileName: string) {
     }
   });
 
-  const walkCycle = result.animationGroups[0] ?? null;
+  const walkCycle = result.animationGroups.find((group) => group.name === 'Idle') ?? null;
   let moving = false;
   if (walkCycle) {
     walkCycle.start(true);
@@ -129,22 +144,22 @@ async function loadGltfVisual(scene: Scene, fileName: string) {
 }
 
 /**
- * FK01 appears instantly as the placeholder capsule (so controls are live
- * from frame one, exactly like every other fighter), then hot-swaps to the
- * real glTF model in the background once it finishes streaming in. If the
- * arena is torn down before that load resolves, the loaded asset is
- * disposed instead of being attached to an already-disposed root.
+ * Every pilot fighter appears instantly as its placeholder capsule (so
+ * controls are live from frame one), then hot-swaps to its real glb model
+ * in the background once it finishes streaming in. If the arena is torn
+ * down before that load resolves, the loaded asset is disposed instead of
+ * being attached to an already-disposed root.
  */
-function createFk01Fighter(scene: Scene): FighterHandle {
-  const root = new TransformNode('fk01-root', scene);
+function createRealModelFighter(scene: Scene, fighterId: string, fileName: string): FighterHandle {
+  const root = new TransformNode(`${fighterId}-root`, scene);
 
-  const placeholder = createCapsuleVisual(scene, 'fk01-temp', FIGHTER_PALETTE.FK01);
+  const placeholder = createCapsuleVisual(scene, `${fighterId}-temp`, FIGHTER_PALETTE[fighterId] ?? FIGHTER_PALETTE.FK01);
   placeholder.parent = root;
 
   const emissiveGroup = new EmissiveGroup([placeholder.material as unknown as EmissiveTarget]);
   let activeSetMoving: (moving: boolean) => void = () => {};
 
-  void loadGltfVisual(scene, 'fk01-placeholder.glb').then((loaded) => {
+  void loadGltfVisual(scene, fileName).then((loaded) => {
     if (root.isDisposed()) {
       loaded.dispose();
       return;
@@ -154,7 +169,7 @@ function createFk01Fighter(scene: Scene): FighterHandle {
     emissiveGroup.setTargets(loaded.materials);
     activeSetMoving = loaded.setMoving;
   }).catch((error) => {
-    console.error('FK01 glTF model failed to load; keeping the placeholder capsule.', error);
+    console.error(`${fighterId} glb model failed to load; keeping the placeholder capsule.`, error);
   });
 
   return {
@@ -164,9 +179,15 @@ function createFk01Fighter(scene: Scene): FighterHandle {
   };
 }
 
+/** Pilot fighters FK01-FK15 each have a converted real model at this path. */
+const PILOT_MODEL_IDS = new Set([
+  'FK01', 'FK02', 'FK03', 'FK04', 'FK05', 'FK06', 'FK07', 'FK08',
+  'FK09', 'FK10', 'FK11', 'FK12', 'FK13', 'FK14', 'FK15',
+]);
+
 export function createFighter(scene: Scene, fighterId: string, customPhotoDataUrl?: string): FighterHandle {
-  if (fighterId === 'FK01') {
-    const handle = createFk01Fighter(scene);
+  if (PILOT_MODEL_IDS.has(fighterId)) {
+    const handle = createRealModelFighter(scene, fighterId, `${fighterId.toLowerCase()}.glb`);
     handle.root.position.y = GROUND_Y;
     return handle;
   }

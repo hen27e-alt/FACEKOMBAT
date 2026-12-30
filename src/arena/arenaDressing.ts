@@ -382,6 +382,50 @@ export function createFloorTexture(scene: Scene, theme: ArenaTheme) {
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (theme.id === 'ATLANTIS') {
+    // Sunken flagstones: large irregular polygon seams, like cracked ruin tile.
+    ctx.strokeStyle = toCss(theme.floor.scale(0.72));
+    ctx.lineWidth = 3;
+    const cols = 4;
+    for (let i = 0; i <= cols; i++) {
+      const x = (i / cols) * size + (Math.random() - 0.5) * 24;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      for (let s = 1; s <= 6; s++) ctx.lineTo(x + (Math.random() - 0.5) * 30, (s / 6) * size);
+      ctx.stroke();
+    }
+  } else if (theme.id === 'FAST_FOOD') {
+    // Checkerboard diner tile.
+    const cells = 8;
+    const step = size / cells;
+    ctx.fillStyle = toCss(theme.floor.scale(0.8));
+    for (let row = 0; row < cells; row++) {
+      for (let col = 0; col < cells; col++) {
+        if ((row + col) % 2 === 0) ctx.fillRect(col * step, row * step, step, step);
+      }
+    }
+  } else if (theme.id === 'STADIUM') {
+    // Pitch mowing stripes: alternating light/dark bands.
+    const bands = 10;
+    const bandHeight = size / bands;
+    ctx.fillStyle = toCss(theme.floor.scale(0.88));
+    for (let i = 0; i < bands; i += 2) {
+      ctx.fillRect(0, i * bandHeight, size, bandHeight);
+    }
+  } else if (theme.id === 'CINEMA') {
+    // Patterned carpet: small diamond speckle grid.
+    ctx.fillStyle = toCss(theme.ring.scale(0.6));
+    const step = size / 10;
+    for (let row = 0; row < 10; row++) {
+      for (let col = 0; col < 10; col++) {
+        const cx = col * step + step / 2 + (row % 2 === 0 ? 0 : step / 2);
+        const cy = row * step + step / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 5); ctx.lineTo(cx + 5, cy); ctx.lineTo(cx, cy + 5); ctx.lineTo(cx - 5, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
   }
 
   texture.update();

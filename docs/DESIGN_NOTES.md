@@ -160,3 +160,61 @@ only an SVG favicon is declared, which iOS Safari does not reliably use for
 loaders, all eagerly bundled) - Vite's own build output flags this. Not addressed in
 this pass (code-splitting is a nontrivial refactor, out of "stabilize don't rebuild"
 scope) - documented as a known limitation for a future pass.
+
+## PHASE 11 QA PASS 2 2026-12-30: real character models + remaining gaps closed
+
+**Real Mixamo character models wired in for all 15 pilot fighters (FK01-FK15):**
+replaced the capsule-placeholder rendering entirely. Built a Blender 4.0
+headless batch-conversion pipeline (installed via apt, not present before):
+imports each character's Mixamo `.fbx`, downsizes its 2K-4K textures to
+512px/JPEG (was producing 58MB single-character files at full Mixamo
+texture res - now ~0.6-2.7MB each, 21MB total for all 15), retargets three
+extra Mixamo animation-only downloads (Punching -> `Attack`, "Shoved
+Reaction With Spin" -> `Hit`, Taunt -> `Victory`) onto each character's own
+skeleton by bone-name-suffix matching (Mixamo's auto-rigger gives every
+file's skeleton a `mixamorigN:` prefix that differs per file even though
+the bone names after that prefix match), and exports one `.glb` per fighter
+with 4 named AnimationGroups (`Idle`/`Attack`/`Hit`/`Victory`). Verified
+every one of the 15 output files actually loads in Babylon.js itself (a
+headless NullEngine load of each .glb, not just a glTF-schema check) with
+the correct mesh/skeleton/animation-group names before wiring anything into
+game code. `src/arena/fighters.ts`'s `createFk01Fighter` (previously the
+only fighter with any real-model code, see the prior pass's CesiumMan
+placeholder) generalized to `createRealModelFighter`, used for all 15 IDs;
+same safe capsule-first/hot-swap/dispose-on-teardown pattern as before, just
+parameterized by fighter id. Retired and deleted the old CesiumMan sample
+placeholder + its CREDITS.md entry, replaced with the real Mixamo sourcing/
+license note. `Attack`/`Hit`/`Victory` groups are retargeted and verified
+loadable but **not yet triggered from gameplay** (combat.ts/combat2d.ts
+still use the existing scale-squish/flash-tint feedback, untouched, to avoid
+risking the 2D soft-lock fix from the prior pass) - wiring those in is a
+clearly-scoped follow-up, not attempted here.
+
+Honest limitation carried over from the character-asset audit: Mixamo's
+free library has no animal/creature meshes, so the three animal-archetype
+fighters (Gorilla King, Sharkbait, Kangaroo Jack) got human-form stand-ins
+like the rest of the cast - same as the capsule placeholders before them,
+just a real model instead of a tinted capsule now. 2D Classic mode's
+fighters (`src/arena2d/scene2d.ts`) are still generic capsules, not mapped
+to a specific FK01-FK15 model - out of scope for this pass (the 2D mode's
+whole fighter rig/animation system is separate and untouched).
+
+**Arena floor textures:** added the 4 missing per-arena floor patterns
+(Atlantis: cracked flagstone seams; Fast Food: checkerboard diner tile;
+Stadium: mowed-pitch stripes; Cinema: diamond-speckle carpet) - all 12
+arenas now have a distinct floor pattern, not just a flat base color.
+
+**PWA icon gap:** added `public/icons/apple-touch-icon.png` (180x180,
+generated from the existing SVG via sharp) and linked it in `index.html` -
+iOS Safari's "Add to Home Screen" now gets a real icon instead of falling
+back to a page screenshot.
+
+**Bundle size:** `@babylonjs/loaders` was a static top-level import in
+`fighters.ts`, pulling the whole glTF loader into the single eager main
+chunk even before any match starts. Changed to a lazy `import()` cached
+behind a promise, awaited once before the first real model load. Vite now
+splits it into its own ~258KB chunk fetched only when a 3D match actually
+begins, shrinking the critical main-bundle path by about that much. The
+main chunk is still large (Babylon.js core itself, ~5.2MB) - a full
+code-split of the engine itself is a bigger refactor, intentionally not
+attempted here per "don't rewrite working systems unnecessarily".
