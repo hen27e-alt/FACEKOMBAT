@@ -93,13 +93,13 @@ export function createCombat2D(
     hud.blockButton.disabled = true;
     if (hud.assistButton) hud.assistButton.disabled = true;
     hud.resultOverlay?.classList.remove('hidden');
-    if (hud.resultTitle) hud.resultTitle.textContent = playerWon ? 'ניצחון!' : 'הפסד!';
+    if (hud.resultTitle) hud.resultTitle.textContent = playerWon ? 'Victory!' : 'Defeat!';
     const base = playerWon
-      ? 'הצוות שלך ניקה את שני היריבים!'
-      : 'שני הלוחמים שלך נפלו — הצוות היריב ניצח.';
+      ? 'Your team cleared out both rivals!'
+      : 'Both of your fighters went down — the rival team wins.';
     const extra = onRoundEnd?.(playerWon);
     if (hud.resultText) hud.resultText.textContent = extra ? `${base} ${extra}` : base;
-    setCombatStatus(hud, 'הקרב הוכרע');
+    setCombatStatus(hud, 'Round over');
   };
 
   const swapTag = (team: Team2D) => {
@@ -133,7 +133,7 @@ export function createCombat2D(
     if (roundOver || playerAssist || playerTeam.assistCooldown > 0 || playerTeam.bench.health <= 0) return;
     playerTeam.assistCooldown = ASSIST_COOLDOWN_2D;
     playerAssist = { timer: ASSIST_WINDUP_2D };
-    setCombatStatus(hud, 'הצוות שלך מכין מהלך סיוע!');
+    setCombatStatus(hud, 'Your team is winding up an assist!');
   }, { signal });
 
   hud.jumpButton.addEventListener('click', () => {
@@ -197,7 +197,7 @@ export function createCombat2D(
         player.attackHasHit = true;
         applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D);
         rival.hitFlash = 0.16;
-        setCombatStatus(hud, `פגיעה! נזק ${dmg}`);
+        setCombatStatus(hud, `Hit! ${dmg} dmg`);
         if (rival.health === 0) {
           if (rivalTeam.bench.health <= 0) finish(true);
           else swapTag(rivalTeam);
@@ -216,15 +216,15 @@ export function createCombat2D(
         const inRange = rival.health > 0
           && distance <= HITBOX_RADIUS_2D + HURTBOX_RADIUS_2D + ASSIST_RANGE_BONUS_2D;
         if (!inRange) {
-          setCombatStatus(hud, 'מהלך הסיוע החטיא — היריב היה רחוק מדי');
+          setCombatStatus(hud, 'Assist missed — rival was too far');
         } else if (Math.random() < ASSIST_BLOCK_CHANCE) {
-          setCombatStatus(hud, 'היריב חסם את מהלך הסיוע!');
+          setCombatStatus(hud, 'Rival blocked the assist!');
         } else {
           const dmg = Math.round(ASSIST_DAMAGE_2D * playerStats.damageMultiplier);
           rival.health = Math.max(0, rival.health - dmg);
           applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D * 1.3);
           rival.hitFlash = 0.22;
-          setCombatStatus(hud, `מהלך סיוע פגע! נזק ${dmg}`);
+          setCombatStatus(hud, `Assist landed! ${dmg} dmg`);
           if (rival.health === 0) {
             if (rivalTeam.bench.health <= 0) finish(true);
             else swapTag(rivalTeam);
@@ -243,20 +243,20 @@ export function createCombat2D(
         } else {
           rivalState = 'telegraph';
           rivalStateTimer = 0.55;
-          setCombatStatus(hud, 'היריב מתכונן למכה — חסום!');
+          setCombatStatus(hud, 'Rival winding up — block!');
         }
       } else if (rivalState === 'telegraph' && rivalStateTimer <= 0) {
         rivalState = 'attack';
         rivalStateTimer = 0.18;
         if (hitLands(rival, player)) {
           if (playerBlocking) {
-            setCombatStatus(hud, 'חסימה מוצלחת!');
+            setCombatStatus(hud, 'Blocked!');
           } else {
             const dmg = Math.round(10 * playerStats.incomingDamageMultiplier);
             player.health = Math.max(0, player.health - dmg);
             applyKnockbackAndStun(player, rival.mesh.position.x, STUN_ON_BLOCKED_HIT_2D);
             player.hitFlash = 0.2;
-            setCombatStatus(hud, `חטפת ${dmg} נזק`);
+            setCombatStatus(hud, `Took ${dmg} dmg`);
             if (player.health === 0) {
               if (playerTeam.bench.health <= 0) finish(false);
               else swapTag(playerTeam);
@@ -319,7 +319,7 @@ export function createCombat2D(
     hud.blockButton.disabled = false;
     if (hud.assistButton) hud.assistButton.disabled = false;
     refreshHud();
-    setCombatStatus(hud, 'מוכן לקרב');
+    setCombatStatus(hud, 'Ready to fight');
   }
 
   hud.restartButton?.addEventListener('click', reset, { signal });

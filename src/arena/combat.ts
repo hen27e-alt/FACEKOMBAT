@@ -77,10 +77,10 @@ export function createCombatController(
   const rivalKnockback = new Vector3(0, 0, 0);
 
   const WIN_LINES = [
-    'נשלח למיון!', 'הועף לקבלה!', 'נשאר בלי רטבים!', 'חטף טיפול VIP מהבריזר!', 'התעורר כבר בחניה!',
+    'Sent straight to the ER!', 'Knocked clear into reception!', 'Left without the condiments!', 'VIP treatment from the fridge!', 'Woke up already in the parking lot!',
   ];
   const LOSE_LINES = [
-    'הפעם אתה זה שנשלח למיון...', 'הפעם אתה נשאר בלי רטבים.', 'הפעם אתה הועפת לקבלה.', 'קיבלת טיפול VIP מהיריב.',
+    'This time it\'s you headed to the ER...', 'This time you\'re the one without condiments.', 'This time you got knocked into reception.', 'You got the rival\'s VIP treatment.',
   ];
   const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)];
 
@@ -93,12 +93,12 @@ export function createCombatController(
     jumpButton.disabled = true;
     blockButton.disabled = true;
     resultOverlay?.classList.remove('hidden');
-    if (resultTitle) resultTitle.textContent = won ? 'ניצחון!' : 'הפסד!';
+    if (resultTitle) resultTitle.textContent = won ? 'Victory!' : 'Defeat!';
     const base = pick(won ? WIN_LINES : LOSE_LINES);
     const extra = onRoundEnd?.(won);
     if (resultText) resultText.textContent = extra ? `${base} ${extra}` : base;
     hitstopRequest = Math.max(hitstopRequest, 0.15);
-    setCombatStatus(hud, 'הקרב הוכרע');
+    setCombatStatus(hud, 'Round over');
   };
 
   const startBlock = () => {
@@ -118,7 +118,7 @@ export function createCombatController(
     attackCooldown = ATTACK_COOLDOWN;
     attackAnimation = 0.22;
     attackHasHit = false;
-    setCombatStatus(hud, 'מתקיף!');
+    setCombatStatus(hud, 'Attacking!');
   }, { signal });
 
   blockButton.addEventListener('pointerdown', startBlock, { signal });
@@ -160,7 +160,7 @@ export function createCombatController(
     jumpButton.disabled = false;
     blockButton.disabled = false;
     updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
-    setCombatStatus(hud, 'מוכן לקרב');
+    setCombatStatus(hud, 'Ready to fight');
   }, { signal });
 
   /** Advances one frame. Returns true while the round is still live. */
@@ -206,13 +206,13 @@ export function createCombatController(
           hitFlash = 0.16;
           attackHasHit = true;
           hitstopRequest = Math.max(hitstopRequest, isCombo ? 0.09 : 0.06);
-          setCombatStatus(hud, isCombo ? `קומבו! נזק ${dmg}` : `פגיעה! נזק ${dmg}`);
+          setCombatStatus(hud, isCombo ? `Combo! ${dmg} dmg` : `Hit! ${dmg} dmg`);
           if (rivalHealth === 0) finishRound(true);
         }
       }
     } else {
       fighter.scaling.setAll(1);
-      if (attackCooldown === 0 && defeatedTimer === 0) setCombatStatus(hud, 'מוכן לקרב');
+      if (attackCooldown === 0 && defeatedTimer === 0) setCombatStatus(hud, 'Ready to fight');
     }
 
     fighterMaterial.emissiveColor = playerHitFlash > 0 ? new Color3(0.9, 0.8, 0.8) : Color3.Black();
@@ -229,7 +229,7 @@ export function createCombatController(
         } else {
           rivalState = 'telegraph';
           rivalStateTimer = 0.58;
-          setCombatStatus(hud, 'היריב מתכונן למכה — חסום!');
+          setCombatStatus(hud, 'Rival winding up — block!');
         }
       } else if (rivalState === 'telegraph' && rivalStateTimer <= 0) {
         rivalState = 'attack';
@@ -241,12 +241,12 @@ export function createCombatController(
           const guardFacing = towardRival.lengthSquared() > 0
             && Vector3.Dot(playerFacing, towardRival.normalize()) > 0.15;
           if (blocking && guardFacing && parryWindow > 0) {
-            setCombatStatus(hud, 'פראי מושלם! היריב המום');
+            setCombatStatus(hud, 'Perfect parry! Rival stunned');
             rivalStun = PERFECT_PARRY_STUN;
             rivalKnockback.addInPlace(toPlayer.normalize().scale(KNOCKBACK_COMBO));
             hitstopRequest = Math.max(hitstopRequest, 0.12);
           } else if (blocking && guardFacing) {
-            setCombatStatus(hud, 'חסימה מוצלחת!');
+            setCombatStatus(hud, 'Blocked!');
             rivalStun = BLOCK_STUN;
           } else {
             const isCombo = playerStun > 0;
@@ -256,7 +256,7 @@ export function createCombatController(
             playerHitFlash = 0.2;
             applyPlayerKnockback(toPlayer.normalize().scale(isCombo ? KNOCKBACK_COMBO : KNOCKBACK_LIGHT));
             hitstopRequest = Math.max(hitstopRequest, 0.08);
-            setCombatStatus(hud, blocking ? 'החסימה לא הייתה בכיוון הנכון' : `חטפת ${dmg} נזק`);
+            setCombatStatus(hud, blocking ? 'Blocked the wrong direction' : `Took ${dmg} dmg`);
             if (playerHealth === 0) finishRound(false);
           }
           updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
@@ -285,7 +285,7 @@ export function createCombatController(
     rivalKnockback.addInPlace(impulse);
     hitFlash = 0.2;
     hitstopRequest = Math.max(hitstopRequest, 0.1);
-    setCombatStatus(hud, 'פגיעה ממיטה מעופפת!');
+    setCombatStatus(hud, 'Hit by a flying prop!');
     updateHealth(hud, playerHealth, rivalHealth, 100 + playerStats.healthBonus);
     if (rivalHealth === 0) finishRound(true);
   }

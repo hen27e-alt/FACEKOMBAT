@@ -72,3 +72,21 @@ Per the user's "update what you built, regardless of what was in the code" instr
   the new 12 arenas get color/fog theming but no hand-built background props yet. Full
   destructible-environment tiers and throwable-weapon variety beyond the current generic
   physics (pickup/throw/break/chain-knockback, unchanged) are still task #21.
+
+## IMPLEMENTED 2026-12-30: Game localized to English
+Per user request, the entire playable game (UI, menus, fighter names, arena names, combat
+status lines, HUD) is now in English instead of Hebrew/bilingual:
+- index.html rewritten in English, lang="en", RTL removed (text-align flipped left in
+  .mode-card/.fighter-card CSS).
+- arenaThemes.ts: `nameHe` -> `name` (English arena names), ArenaPropDef/ArenaNpcDef
+  `labelHe` fields removed (English `label` is now the only label).
+- main.ts: fighter cards/upgrade rows now show fighter.name (already English in
+  fighters.json) + archetype, instead of the Hebrew nameHe.
+- combat.ts / combat2d.ts / hud.ts / world.ts / world2d.ts / progression/*.ts: all
+  Hebrew HUD/status strings translated to English equivalents (same meaning/humor
+  preserved, e.g. the hospital win/lose one-liners).
+- content/fighters.json: nameHe field removed (45 fighters).
+- content/arenas.json (the 70-arena design catalog) NOT touched — it isn't loaded by
+  the live game, kept as Hebrew reference/design material for now.
+- Verified: tsc --noEmit clean, `npm run build` succeeds, no Hebrew characters remain
+  anywhere under src/, index.html, or content/fighters.json.

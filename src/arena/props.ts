@@ -72,7 +72,7 @@ export function createArenaProps(
     mesh.material = material;
     return {
       root: mesh, mesh, material, radius: PROP_RADIUS, state: 'idle' as const, velocity: Vector3.Zero(),
-      label: def?.labelHe ?? 'אביזר',
+      label: def?.label ?? 'Prop',
     };
   }).filter((_, i) => i < Math.max(theme.propDefs.length, 1));
 
@@ -87,7 +87,7 @@ export function createArenaProps(
     mesh.material = material;
     return {
       root: mesh, mesh, material, radius: NPC_RADIUS * scale, knockback: Vector3.Zero(), hitFlash: 0,
-      label: def?.labelHe ?? 'עובר אורח',
+      label: def?.label ?? 'Bystander',
     };
   }).filter((_, i) => i < Math.max(theme.npcDefs.length, 1));
 

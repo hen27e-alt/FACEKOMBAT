@@ -83,7 +83,7 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
       const reward = matchCurrencyReward(won);
       profile.currency += reward;
       saveProfile(profile);
-      return `(+${reward} מטבעות)`;
+      return `(+${reward} coins)`;
     },
   );
 
@@ -96,10 +96,10 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
   const updateInteractButton = () => {
     if (!hud.interactButton) return;
     if (heldProp) {
-      hud.interactButton.textContent = 'זרוק!';
+      hud.interactButton.textContent = 'Throw!';
       hud.interactButton.classList.remove('hidden');
     } else if (findNearbyIdleProp(hospitalProps, fighter.position, PROP_PICKUP_RADIUS)) {
-      hud.interactButton.textContent = 'הרם';
+      hud.interactButton.textContent = 'Pick up';
       hud.interactButton.classList.remove('hidden');
     } else {
       hud.interactButton.classList.add('hidden');

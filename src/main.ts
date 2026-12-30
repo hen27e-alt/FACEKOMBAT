@@ -7,7 +7,7 @@ import { UPGRADE_STATS, UPGRADE_LABELS, MAX_UPGRADE_LEVEL, upgradeCost } from '.
 import type { UpgradeStat } from './progression/economy';
 import { SELECTABLE_ARENAS, DEFAULT_ARENA_ID } from './arena/arenaThemes';
 
-type Fighter = { id: string; nameHe: string; name: string; availability: string };
+type Fighter = { id: string; name: string; archetype?: string; availability: string };
 const pilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
 const $ = (id: string) => document.getElementById(id)!;
 const main = $('main-menu');
@@ -24,7 +24,7 @@ let selectedTeam: string[] = [];
 let selectedArena = DEFAULT_ARENA_ID;
 
 const CUSTOM_FIGHTER: Fighter = {
-  id: 'CUSTOM', nameHe: 'הדמות המשוגעת שלי', name: 'Crazy Fighter', availability: 'pilot',
+  id: 'CUSTOM', name: 'Crazy Fighter', archetype: 'You', availability: 'pilot',
 };
 
 /** pilotFighters plus the player's own face-capture "crazy fighter", if they've saved one. */
@@ -80,7 +80,7 @@ function renderArenas() {
     card.className = 'fighter-card arena-card';
     card.dataset.arenaId = arena.id;
     card.classList.toggle('selected', arena.id === selectedArena);
-    card.innerHTML = `<strong>${arena.emoji} ${arena.nameHe}</strong>`;
+    card.innerHTML = `<strong>${arena.emoji} ${arena.name}</strong>`;
     card.addEventListener('click', () => {
       selectedArena = arena.id;
       grid.querySelectorAll('.arena-card').forEach(item => item.classList.remove('selected'));
@@ -104,9 +104,9 @@ function renderFighters() {
     swatch.className = 'fighter-swatch';
     swatch.dataset.tone = String(index % 5);
     const name = document.createElement('strong');
-    name.textContent = fighter.nameHe;
+    name.textContent = fighter.name;
     const sub = document.createElement('small');
-    sub.textContent = fighter.name;
+    sub.textContent = fighter.archetype ?? '';
     card.append(swatch, name, sub);
     card.addEventListener('click', () => {
       if (selectedMode === '2d') {
@@ -128,7 +128,7 @@ function renderFighters() {
 }
 function refreshCurrencyPill() {
   const pill = document.getElementById('main-currency-pill');
-  if (pill) pill.textContent = `${loadProfile().currency} מטבעות`;
+  if (pill) pill.textContent = `${loadProfile().currency} coins`;
 }
 
 function renderUpgrades() {
@@ -142,7 +142,7 @@ function renderUpgrades() {
     row.className = 'upgrade-row';
     const head = document.createElement('div');
     head.className = 'upgrade-row-head';
-    head.innerHTML = `<span>${fighter.nameHe}</span><small>${fighter.name}</small>`;
+    head.innerHTML = `<span>${fighter.name}</span><small>${fighter.archetype ?? ''}</small>`;
     row.append(head);
 
     const progress = getFighterProgress(profile, fighter.id);
@@ -167,7 +167,7 @@ function renderUpgrades() {
       buyButton.className = 'upgrade-buy';
       const maxed = level >= MAX_UPGRADE_LEVEL;
       const cost = maxed ? 0 : upgradeCost(level);
-      buyButton.textContent = maxed ? 'מקסימום' : `שדרג (${cost})`;
+      buyButton.textContent = maxed ? 'MAX' : `Upgrade (${cost})`;
       buyButton.disabled = maxed || profile.currency < cost;
       buyButton.addEventListener('click', () => {
         const current = loadProfile();
@@ -204,8 +204,8 @@ $('launch-button').addEventListener('click', () => {
     first?.classList.add('selected');
   }
   $('fighter-note').textContent = selectedMode === '2d'
-    ? 'בחר שני לוחמים לצוות שלך (עד 2).'
-    : '15 לוחמי Pilot זמינים. בשלב הזה הם משתמשים במודל אימון משותף עם צבעי זיהוי שונים.';
+    ? 'Pick two fighters for your team (up to 2).'
+    : '15 pilot fighters available. For now they share a training model with different ID colors.';
   show('fighters');
 });
 $('fighter-back').addEventListener('click', () => show('modes'));
@@ -219,7 +219,7 @@ document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button => {
     document.querySelectorAll('.mode-card').forEach(item => item.classList.remove('selected'));
     button.classList.add('selected');
     selectedMode = button.dataset.mode || '3d';
-    $('launch-button').textContent = selectedMode === '2d' ? 'המשך לבחירת צוות ←' : 'המשך לבחירת לוחם ←';
+    $('launch-button').textContent = selectedMode === '2d' ? 'Continue to team select →' : 'Continue to fighter select →';
   });
 });
 window.addEventListener('resize', updateOrientation);
@@ -255,8 +255,8 @@ function refreshCustomScreen() {
   const hasCustom = !!loadProfile().customFighter;
   $('custom-delete').classList.toggle('hidden', !hasCustom);
   $('camera-status').textContent = hasCustom
-    ? 'יש לך כבר דמות משוגעת שמורה. אפשר לצלם מחדש כדי להחליף אותה.'
-    : 'אין עדיין דמות משוגעת שמורה.';
+    ? 'You already have a saved Crazy Fighter. Retake the photo to replace it.'
+    : 'No Crazy Fighter saved yet.';
 }
 
 $('custom-button').addEventListener('click', () => show('custom'));
@@ -270,9 +270,9 @@ $('camera-start').addEventListener('click', async () => {
     video.classList.remove('hidden');
     $('camera-start').classList.add('hidden');
     $('camera-capture').classList.remove('hidden');
-    $('camera-status').textContent = 'מצלמה פעילה — מקם את הפנים במרכז ולחץ על "צלם".';
+    $('camera-status').textContent = 'Camera active — center your face and press "Capture".';
   } catch {
-    $('camera-status').textContent = 'לא הצלחתי לגשת למצלמה. בדוק הרשאות דפדפן ונסה שוב.';
+    $('camera-status').textContent = 'Couldn\'t access the camera. Check browser permissions and try again.';
   }
 });
 
@@ -295,7 +295,7 @@ $('camera-capture').addEventListener('click', () => {
   $('camera-capture').classList.add('hidden');
   $('camera-retake').classList.remove('hidden');
   $('camera-save').classList.remove('hidden');
-  $('camera-status').textContent = 'ככה זה ייראה. אפשר לצלם שוב או לשמור.';
+  $('camera-status').textContent = 'This is how it\'ll look. Retake or save.';
   stopCamera();
 });
 
@@ -306,7 +306,7 @@ $('camera-save').addEventListener('click', () => {
   const profile = loadProfile();
   profile.customFighter = { photoDataUrl: capturedPhoto };
   saveProfile(profile);
-  $('camera-status').textContent = 'נשמר! חפש את "הדמות המשוגעת שלי" ברשימת הלוחמים.';
+  $('camera-status').textContent = 'Saved! Look for "Crazy Fighter" in the fighter list.';
   $('custom-delete').classList.remove('hidden');
 });
 

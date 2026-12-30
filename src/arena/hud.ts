@@ -60,8 +60,8 @@ export function updateHealth(
 ) {
   if (hud.healthFill) hud.healthFill.style.width = `${Math.min(100, (rivalHealth / rivalMaxHealth) * 100)}%`;
   if (hud.playerFill) hud.playerFill.style.width = `${Math.min(100, (playerHealth / playerMaxHealth) * 100)}%`;
-  if (hud.healthLabel) hud.healthLabel.textContent = `יריב אימון · ${rivalHealth}/${rivalMaxHealth}`;
-  if (hud.playerLabel) hud.playerLabel.textContent = `אתה · ${playerHealth}/${playerMaxHealth}`;
+  if (hud.healthLabel) hud.healthLabel.textContent = `Training rival · ${rivalHealth}/${rivalMaxHealth}`;
+  if (hud.playerLabel) hud.playerLabel.textContent = `You · ${playerHealth}/${playerMaxHealth}`;
 }
 
 export function setCombatStatus(hud: HudElements, text: string) {

@@ -6,13 +6,11 @@ export type PropShape = 'box' | 'sphere' | 'cylinder';
 export interface ArenaPropDef {
   shape: PropShape;
   label: string;
-  labelHe: string;
 }
 
 /** One themed bystander/beatable NPC slot for an arena. `scale` lets e.g. a polar bear read bigger than a penguin. */
 export interface ArenaNpcDef {
   label: string;
-  labelHe: string;
   scale?: number;
 }
 
@@ -26,7 +24,7 @@ export interface ArenaNpcDef {
  */
 export interface ArenaTheme {
   id: string;
-  nameHe: string;
+  name: string;
   emoji: string;
   sky: Color3;
   floor: Color3;
@@ -50,7 +48,7 @@ export interface ArenaTheme {
 export const ARENA_THEMES: Record<string, ArenaTheme> = {
   MOON: {
     id: 'MOON',
-    nameHe: 'הירח',
+    name: 'The Moon',
     emoji: '🌕',
     sky: new Color3(0.02, 0.02, 0.04),
     floor: new Color3(0.55, 0.54, 0.52),
@@ -64,19 +62,19 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.03, 0.03, 0.05),
     fogDensity: 0.01,
     propDefs: [
-      { shape: 'sphere', label: 'Moon rock', labelHe: 'סלע ירחי' },
-      { shape: 'cylinder', label: 'Oxygen tank', labelHe: 'מיכל חמצן' },
-      { shape: 'cylinder', label: 'Buggy wheel', labelHe: 'גלגל רכב ירחי' },
-      { shape: 'sphere', label: 'Alien egg pod', labelHe: 'תרמיל חייזר' },
+      { shape: 'sphere', label: 'Moon rock' },
+      { shape: 'cylinder', label: 'Oxygen tank' },
+      { shape: 'cylinder', label: 'Buggy wheel' },
+      { shape: 'sphere', label: 'Alien egg pod' },
     ],
     npcDefs: [
-      { label: 'Astronaut', labelHe: 'אסטרונאוט' },
-      { label: 'Alien', labelHe: 'חייזר', scale: 0.85 },
+      { label: 'Astronaut' },
+      { label: 'Alien', scale: 0.85 },
     ],
   },
   MARS: {
     id: 'MARS',
-    nameHe: 'מאדים',
+    name: 'Mars',
     emoji: '🔴',
     sky: new Color3(0.2, 0.08, 0.05),
     floor: new Color3(0.6, 0.28, 0.14),
@@ -90,18 +88,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.35, 0.15, 0.08),
     fogDensity: 0.016,
     propDefs: [
-      { shape: 'sphere', label: 'Red rock', labelHe: 'סלע אדום' },
-      { shape: 'box', label: 'Rover part', labelHe: 'חלק מרכב מאדים' },
-      { shape: 'box', label: 'Drone bot', labelHe: 'רובוט רחפן' },
+      { shape: 'sphere', label: 'Red rock' },
+      { shape: 'box', label: 'Rover part' },
+      { shape: 'box', label: 'Drone bot' },
     ],
     npcDefs: [
-      { label: 'Mars robot', labelHe: 'רובוט מאדים' },
-      { label: 'Green alien', labelHe: 'חייזר ירוק', scale: 0.9 },
+      { label: 'Mars robot' },
+      { label: 'Green alien', scale: 0.9 },
     ],
   },
   NORTH_POLE: {
     id: 'NORTH_POLE',
-    nameHe: 'הקוטב הצפוני',
+    name: 'North Pole',
     emoji: '❄️',
     sky: new Color3(0.55, 0.68, 0.85),
     floor: new Color3(0.9, 0.93, 0.97),
@@ -115,18 +113,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.8, 0.88, 0.96),
     fogDensity: 0.015,
     propDefs: [
-      { shape: 'box', label: 'Ice block', labelHe: 'קוביית קרח' },
-      { shape: 'box', label: 'Sled', labelHe: 'מזחלת' },
-      { shape: 'sphere', label: 'Snowball', labelHe: 'כדור שלג' },
+      { shape: 'box', label: 'Ice block' },
+      { shape: 'box', label: 'Sled' },
+      { shape: 'sphere', label: 'Snowball' },
     ],
     npcDefs: [
-      { label: 'Polar bear', labelHe: 'דוב קוטב', scale: 1.3 },
-      { label: 'Penguin', labelHe: 'פינגווין', scale: 0.65 },
+      { label: 'Polar bear', scale: 1.3 },
+      { label: 'Penguin', scale: 0.65 },
     ],
   },
   ATLANTIS: {
     id: 'ATLANTIS',
-    nameHe: 'אטלנטיס',
+    name: 'Atlantis',
     emoji: '🔱',
     sky: new Color3(0.02, 0.1, 0.18),
     floor: new Color3(0.08, 0.3, 0.35),
@@ -140,18 +138,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.03, 0.15, 0.2),
     fogDensity: 0.022,
     propDefs: [
-      { shape: 'cylinder', label: 'Coral chunk', labelHe: 'שבר אלמוג' },
-      { shape: 'box', label: 'Treasure chest', labelHe: 'תיבת אוצר' },
-      { shape: 'sphere', label: 'Giant pearl', labelHe: 'פנינה ענקית' },
+      { shape: 'cylinder', label: 'Coral chunk' },
+      { shape: 'box', label: 'Treasure chest' },
+      { shape: 'sphere', label: 'Giant pearl' },
     ],
     npcDefs: [
-      { label: 'Mermaid guard', labelHe: 'שומרת בת-ים' },
-      { label: 'Sunken sailor', labelHe: 'מלח טבוע' },
+      { label: 'Mermaid guard' },
+      { label: 'Sunken sailor' },
     ],
   },
   FAST_FOOD: {
     id: 'FAST_FOOD',
-    nameHe: 'מזון מהיר',
+    name: 'Fast Food Joint',
     emoji: '🍔',
     sky: new Color3(0.08, 0.05, 0.04),
     floor: new Color3(0.85, 0.82, 0.7),
@@ -165,18 +163,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.2, 0.15, 0.1),
     fogDensity: 0.014,
     propDefs: [
-      { shape: 'box', label: 'Food tray', labelHe: 'מגש אוכל' },
-      { shape: 'cylinder', label: 'Drink cup', labelHe: 'כוס שתייה' },
-      { shape: 'box', label: 'Fry box', labelHe: 'קופסת צ׳יפס' },
+      { shape: 'box', label: 'Food tray' },
+      { shape: 'cylinder', label: 'Drink cup' },
+      { shape: 'box', label: 'Fry box' },
     ],
     npcDefs: [
-      { label: 'Cashier', labelHe: 'קופאי' },
-      { label: 'Cook', labelHe: 'טבח' },
+      { label: 'Cashier' },
+      { label: 'Cook' },
     ],
   },
   HOSPITAL: {
     id: 'HOSPITAL',
-    nameHe: 'בית חולים',
+    name: 'Emergency Room',
     emoji: '🏥',
     sky: new Color3(0.05, 0.06, 0.08),
     floor: new Color3(0.82, 0.85, 0.88),
@@ -190,19 +188,19 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.78, 0.82, 0.86),
     fogDensity: 0.012,
     propDefs: [
-      { shape: 'box', label: 'Gurney', labelHe: 'אלונקה גלגלים' },
-      { shape: 'cylinder', label: 'IV stand', labelHe: 'עמוד עירוי' },
-      { shape: 'box', label: 'Wheelchair', labelHe: 'כיסא גלגלים' },
+      { shape: 'box', label: 'Gurney' },
+      { shape: 'cylinder', label: 'IV stand' },
+      { shape: 'box', label: 'Wheelchair' },
     ],
     npcDefs: [
-      { label: 'Doctor', labelHe: 'רופא' },
-      { label: 'Nurse', labelHe: 'אחות' },
-      { label: 'Patient', labelHe: 'חולה' },
+      { label: 'Doctor' },
+      { label: 'Nurse' },
+      { label: 'Patient' },
     ],
   },
   FURNITURE: {
     id: 'FURNITURE',
-    nameHe: 'חנות רהיטים',
+    name: 'Furniture Store',
     emoji: '🛋️',
     sky: new Color3(0.1, 0.08, 0.06),
     floor: new Color3(0.78, 0.68, 0.5),
@@ -216,18 +214,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.2, 0.17, 0.13),
     fogDensity: 0.01,
     propDefs: [
-      { shape: 'box', label: 'Flatpack box', labelHe: 'קופסת רהיט שטוח' },
-      { shape: 'sphere', label: 'Giant cushion', labelHe: 'כרית ענקית' },
-      { shape: 'cylinder', label: 'Floor lamp', labelHe: 'מנורת רצפה' },
+      { shape: 'box', label: 'Flatpack box' },
+      { shape: 'sphere', label: 'Giant cushion' },
+      { shape: 'cylinder', label: 'Floor lamp' },
     ],
     npcDefs: [
-      { label: 'Lost shopper', labelHe: 'קונה אבוד' },
-      { label: 'Sales clerk', labelHe: 'מוכר' },
+      { label: 'Lost shopper' },
+      { label: 'Sales clerk' },
     ],
   },
   GAS_STATION: {
     id: 'GAS_STATION',
-    nameHe: 'תחנת דלק',
+    name: 'Gas Station',
     emoji: '⛽',
     sky: new Color3(0.35, 0.3, 0.2),
     floor: new Color3(0.4, 0.4, 0.42),
@@ -241,18 +239,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.4, 0.33, 0.2),
     fogDensity: 0.013,
     propDefs: [
-      { shape: 'cylinder', label: 'Tire', labelHe: 'צמיג' },
-      { shape: 'cylinder', label: 'Fuel canister', labelHe: 'מיכל דלק' },
-      { shape: 'box', label: 'Crate', labelHe: 'ארגז' },
+      { shape: 'cylinder', label: 'Tire' },
+      { shape: 'cylinder', label: 'Fuel canister' },
+      { shape: 'box', label: 'Crate' },
     ],
     npcDefs: [
-      { label: 'Cashier', labelHe: 'קופאי' },
-      { label: 'Mechanic', labelHe: 'מכונאי' },
+      { label: 'Cashier' },
+      { label: 'Mechanic' },
     ],
   },
   URBAN_PARK: {
     id: 'URBAN_PARK',
-    nameHe: 'פארק עירוני',
+    name: 'Urban Park',
     emoji: '🌳',
     sky: new Color3(0.4, 0.6, 0.85),
     floor: new Color3(0.25, 0.5, 0.25),
@@ -266,18 +264,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.5, 0.65, 0.8),
     fogDensity: 0.009,
     propDefs: [
-      { shape: 'box', label: 'Bench plank', labelHe: 'משטח ספסל' },
-      { shape: 'cylinder', label: 'Trash can', labelHe: 'פח אשפה' },
-      { shape: 'cylinder', label: 'Bicycle', labelHe: 'אופניים' },
+      { shape: 'box', label: 'Bench plank' },
+      { shape: 'cylinder', label: 'Trash can' },
+      { shape: 'cylinder', label: 'Bicycle' },
     ],
     npcDefs: [
-      { label: 'Jogger', labelHe: 'רץ בוקר' },
-      { label: 'Street vendor', labelHe: 'רוכל' },
+      { label: 'Jogger' },
+      { label: 'Street vendor' },
     ],
   },
   STADIUM: {
     id: 'STADIUM',
-    nameHe: 'אצטדיון',
+    name: 'Stadium',
     emoji: '🏟️',
     sky: new Color3(0.1, 0.3, 0.15),
     floor: new Color3(0.1, 0.45, 0.18),
@@ -291,18 +289,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.2, 0.4, 0.25),
     fogDensity: 0.008,
     propDefs: [
-      { shape: 'sphere', label: 'Ball', labelHe: 'כדור' },
-      { shape: 'cylinder', label: 'Traffic cone', labelHe: 'קונוס' },
-      { shape: 'cylinder', label: 'Water cooler', labelHe: 'מצנן מים' },
+      { shape: 'sphere', label: 'Ball' },
+      { shape: 'cylinder', label: 'Traffic cone' },
+      { shape: 'cylinder', label: 'Water cooler' },
     ],
     npcDefs: [
-      { label: 'Ball boy', labelHe: 'איסוף כדורים', scale: 0.85 },
-      { label: 'Steward', labelHe: 'סדרן' },
+      { label: 'Ball boy', scale: 0.85 },
+      { label: 'Steward' },
     ],
   },
   CINEMA: {
     id: 'CINEMA',
-    nameHe: 'קולנוע',
+    name: 'Cinema',
     emoji: '🎬',
     sky: new Color3(0.03, 0.02, 0.04),
     floor: new Color3(0.18, 0.05, 0.08),
@@ -316,18 +314,18 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.08, 0.03, 0.05),
     fogDensity: 0.016,
     propDefs: [
-      { shape: 'cylinder', label: 'Popcorn bucket', labelHe: 'דלי פופקורן' },
-      { shape: 'cylinder', label: 'Film reel', labelHe: 'גליל סרט' },
-      { shape: 'box', label: 'Seat cushion', labelHe: 'מושב כיסא' },
+      { shape: 'cylinder', label: 'Popcorn bucket' },
+      { shape: 'cylinder', label: 'Film reel' },
+      { shape: 'box', label: 'Seat cushion' },
     ],
     npcDefs: [
-      { label: 'Usher', labelHe: 'סדרן קולנוע' },
-      { label: 'Concession worker', labelHe: 'עובד קנטינה' },
+      { label: 'Usher' },
+      { label: 'Concession worker' },
     ],
   },
   SCHOOL: {
     id: 'SCHOOL',
-    nameHe: 'בית ספר',
+    name: 'School Hall',
     emoji: '🏫',
     sky: new Color3(0.4, 0.55, 0.75),
     floor: new Color3(0.75, 0.7, 0.55),
@@ -341,13 +339,13 @@ export const ARENA_THEMES: Record<string, ArenaTheme> = {
     fogColor: new Color3(0.5, 0.58, 0.7),
     fogDensity: 0.009,
     propDefs: [
-      { shape: 'box', label: 'Desk & chair', labelHe: 'שולחן וכיסא' },
-      { shape: 'box', label: 'Backpack', labelHe: 'תיק גב' },
-      { shape: 'sphere', label: 'Basketball', labelHe: 'כדורסל' },
+      { shape: 'box', label: 'Desk & chair' },
+      { shape: 'box', label: 'Backpack' },
+      { shape: 'sphere', label: 'Basketball' },
     ],
     npcDefs: [
-      { label: 'Teacher', labelHe: 'מורה' },
-      { label: 'Janitor', labelHe: 'שרת' },
+      { label: 'Teacher' },
+      { label: 'Janitor' },
     ],
   },
 };

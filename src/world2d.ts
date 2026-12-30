@@ -72,7 +72,7 @@ export function startArena2D(
     const reward = matchCurrencyReward(won);
     profile.currency += reward;
     saveProfile(profile);
-    return `(+${reward} מטבעות)`;
+    return `(+${reward} coins)`;
   });
 
   // Horizontal movement: reuse the same joystick input as 3D mode, reading

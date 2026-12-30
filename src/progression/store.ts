@@ -10,7 +10,7 @@ import { DEFAULT_FIGHTER_PROGRESS } from './types';
 const STORAGE_KEY = 'fk_player_profile_v1';
 
 function defaultProfile(): PlayerProfile {
-  return { playerName: 'שחקן', currency: 0, fighters: {} };
+  return { playerName: 'Player', currency: 0, fighters: {} };
 }
 
 export function loadProfile(): PlayerProfile {

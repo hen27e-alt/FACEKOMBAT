@@ -6,9 +6,9 @@ export const UPGRADE_STATS = ['power', 'vitality', 'guard'] as const;
 export type UpgradeStat = (typeof UPGRADE_STATS)[number];
 
 export const UPGRADE_LABELS: Record<UpgradeStat, string> = {
-  power: 'כוח (נזק)',
-  vitality: 'חיוניות (חיים)',
-  guard: 'עמידות (הגנה)',
+  power: 'Power (damage)',
+  vitality: 'Vitality (health)',
+  guard: 'Guard (defense)',
 };
 
 // Cost (in local currency) to go from `currentLevel` to `currentLevel + 1`.
