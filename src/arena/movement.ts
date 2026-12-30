@@ -1,8 +1,10 @@
 import type { ArcRotateCamera, TransformNode } from '@babylonjs/core';
 import { Vector3 } from '@babylonjs/core';
-import { ARENA_LIMIT, GRAVITY, GROUND_Y, JUMP_SPEED, KNOCKBACK_DECAY, PLAYER_SPEED } from './constants';
+import { ARENA_LIMIT, GRAVITY, GROUND_Y, KNOCKBACK_DECAY } from './constants';
 import type { MoveInput } from './controls';
 import { getChaosState } from './chaos';
+import type { FighterPhysics } from './combat-physics';
+import { DEFAULT_PHYSICS } from './combat-physics';
 
 /**
  * Ground movement (camera-relative joystick translation + arena bounds) and
@@ -10,6 +12,12 @@ import { getChaosState } from './chaos';
  * gating (can't move while attacking/blocking/stunned) is decided by the
  * combat module and passed in as `canMove` each frame. `setMoving` drives
  * the fighter's walk-cycle animation (no-op for placeholder capsules).
+ *
+ * `physics` carries the selected fighter's moveSpeed/jumpSpeed (brawler/
+ * speedster/tank — see fighter-physics.ts); defaults to DEFAULT_PHYSICS
+ * (combat-physics.ts) when omitted, same as createCombatController's
+ * playerPhysics/rivalPhysics params. world.ts always passes the resolved
+ * per-fighter physics explicitly.
  */
 export function createMovementController(
   fighter: TransformNode,
@@ -18,6 +26,7 @@ export function createMovementController(
   jumpButton: HTMLButtonElement,
   setMoving: (moving: boolean) => void,
   signal: AbortSignal,
+  physics: FighterPhysics = DEFAULT_PHYSICS,
 ) {
   let verticalVelocity = 0;
   let grounded = true;
@@ -26,7 +35,7 @@ export function createMovementController(
   jumpButton.addEventListener('click', () => {
     if (!grounded) return;
     grounded = false;
-    verticalVelocity = JUMP_SPEED;
+    verticalVelocity = physics.jumpSpeed;
   }, { signal });
 
   /** Adds an instantaneous knockback impulse (units/second); it decays on its own. */
@@ -44,7 +53,7 @@ export function createMovementController(
     const isWalking = movement.lengthSquared() > 0.001 && canMove;
     setMoving(isWalking);
     if (isWalking) {
-      movement.normalize().scaleInPlace(PLAYER_SPEED * chaos.speedMul * dt);
+      movement.normalize().scaleInPlace(physics.moveSpeed * chaos.speedMul * dt);
       fighter.position.addInPlace(movement);
     }
 

@@ -82,6 +82,29 @@ export const HEAVY_KICK: AttackData = {
   },
 };
 
+/** Medium attack — the "balanced" weight class between light and heavy: a
+ * bit slower and harder-hitting than the light punch, but faster and
+ * cheaper on stamina than the heavy kick. Fills the light->medium->heavy->
+ * launcher cancel chain (see combat.ts's CANCEL_CHAIN). */
+export const MEDIUM_PUNCH: AttackData = {
+  id: 'medium_punch',
+  name: 'Medium Punch',
+  startup: 0.18,
+  active: 0.09,
+  recovery: 0.26,
+  damage: 12,
+  knockback: 3.6,
+  knockbackY: 1.0,
+  hitstun: 0.36,
+  blockstun: 0.22,
+  canJuggle: false,
+  priority: 2,
+  hitbox: {
+    offset: new Vector3(0, 1.05, 0.6),
+    size: new Vector3(0.48, 0.38, 0.6),
+  },
+};
+
 /** Example special / launcher */
 export const LAUNCHER: AttackData = {
   id: 'launcher',
@@ -102,8 +125,34 @@ export const LAUNCHER: AttackData = {
   },
 };
 
+/** A slow, telegraphed, hard-hitting finisher — the highest single-hit
+ * damage in the roster. Deliberately NOT a launcher (canJuggle: false):
+ * the launcher already owns "starts a juggle", so Special stays a
+ * separate, heavy-class power move rather than overlapping it. High
+ * priority so it beats most things it trades with. */
+export const SPECIAL_ATTACK: AttackData = {
+  id: 'special_attack',
+  name: 'Special Attack',
+  startup: 0.40,
+  active: 0.14,
+  recovery: 0.46,
+  damage: 24,
+  knockback: 6.5,
+  knockbackY: 1.2,
+  hitstun: 0.6,
+  blockstun: 0.34,
+  canJuggle: false,
+  priority: 4,
+  hitbox: {
+    offset: new Vector3(0, 1.0, 0.7),
+    size: new Vector3(0.65, 0.95, 0.65),
+  },
+};
+
 export const ATTACKS: Record<string, AttackData> = {
   light_punch: LIGHT_PUNCH,
+  medium_punch: MEDIUM_PUNCH,
   heavy_kick: HEAVY_KICK,
   launcher: LAUNCHER,
+  special_attack: SPECIAL_ATTACK,
 };

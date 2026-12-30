@@ -8,6 +8,7 @@ import { createCombatController } from './arena/combat';
 import { createCombatSounds } from './arena/combat-sounds';
 import { createLiveCombatVFX } from './arena/combat-vfx-live';
 import { DEFAULT_PHYSICS } from './arena/combat-physics';
+import { physicsForFighter } from './arena/fighter-physics';
 import { PROP_CARRY_RADIUS, PROP_HIT_RIVAL_DAMAGE, PROP_HIT_RIVAL_STUN, PROP_PICKUP_RADIUS } from './arena/constants';
 import { getChaosState, resetChaos, rollChaos } from './arena/chaos';
 import { createMeteorSystem, type MeteorSystem } from './arena/meteors';
@@ -86,6 +87,15 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
   );
   const { root: rival, material: rivalMaterial } = createRival(activeScene);
 
+  // Per-fighter physics (weight/moveSpeed/jumpSpeed) from the brawler/
+  // speedster/tank archetypes already defined in fighters-extended.json —
+  // see fighter-physics.ts for the id->archetype mapping. The training
+  // rival is always a fixed generic dummy with no fighter identity (see
+  // createRival above), so it keeps DEFAULT_PHYSICS rather than resolving
+  // to an archetype.
+  const playerPhysics = physicsForFighter(fighterId);
+  const rivalPhysics = DEFAULT_PHYSICS;
+
   // Big Heads chaos modifier: no head-bone rig exists yet to scale just the
   // head (placeholder capsules / hot-swapped glTF models), so this scales
   // the whole fighter — an honest approximation, not a 1:1 "big head".
@@ -107,7 +117,9 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
   const moveInput = createJoystick(hud, signal);
   bindCameraLook(canvas, camera, signal);
 
-  const movement = createMovementController(fighter, camera, moveInput, hud.jumpButton, setMoving, signal);
+  const movement = createMovementController(
+    fighter, camera, moveInput, hud.jumpButton, setMoving, signal, playerPhysics,
+  );
   const combat = createCombatController(
     {
       fighter,
@@ -136,8 +148,8 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
     movement.reset,
     signal,
     stats,
-    DEFAULT_PHYSICS,
-    DEFAULT_PHYSICS,
+    playerPhysics,
+    rivalPhysics,
     ({ won, stats: matchStats, elapsedMs }) => {
       const reward = matchCurrencyReward(won);
       profile.currency += reward;

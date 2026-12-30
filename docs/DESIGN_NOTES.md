@@ -395,3 +395,57 @@ loud, chunky, arcade" mobile look and a proper modular screen system:
   its existing red accent — restyling "the game" itself wasn't in scope and
   risks the "don't break the existing game" constraint; only the menu/
   overlay screens got the yellow-orange treatment.
+
+PHASE 14: Mobile polish pass, per-fighter physics, Medium/Dash/Special.
+- Mobile usability review of the Phase 13 menus (Home/Fighter/Arena/
+  Missions/Profile), measured via a headless Playwright pass at an
+  844x390 mobile-landscape viewport rather than by eye: Home's primary
+  buttons are 360x61, fighter/arena cards ~261-272x112-116, in-match
+  action buttons 68x68 (Jump/Block/Attack) and 56x56 (Dash/Special,
+  smaller by design to keep the row from crowding the thumb), joystick
+  112x112 — all comfortably above the ~48px touch-target floor. Home's
+  secondary row (My Upgrades / Crazy Fighter) sits right at 48px tall;
+  noted as worth enlarging in a future pass but left alone here since
+  resizing it risked the layout fix from Phase 13 (`.menu-bottom`
+  overlap) and wasn't asked for. Transitions (punch-zoom/explode/slam)
+  completed and left the UI interactive every time in the Playwright
+  run; no stuck states found. One cosmetic note: the top-of-screen
+  announcer caption (`#announcer-caption`, pre-existing, not part of
+  this phase) can briefly sit under the HUD title for its ~2.6s
+  lifetime right as a match starts — harmless (pointer-events: none)
+  but a little visually busy on a small screen.
+- Connected the brawler/speedster/tank archetype physics in
+  `fighters-extended.json` (previously only used as a `combat-verify-
+  demo.ts` validation fixture, never at runtime) to the real 15-pilot
+  roster. New `arena/fighter-physics.ts` maps each FK01-FK15 id to an
+  archetype by name/concept (content/fighters.json's own `archetype`
+  field is a flavor category - Human/Animal/Comedy/etc - not a physics
+  archetype, so this mapping is a judgment call, not derived data) and
+  resolves it to a `FighterPhysics`. `world.ts` now passes the selected
+  fighter's resolved physics into both `createCombatController` (which
+  already accepted `playerPhysics`/`rivalPhysics` params - only the
+  hardcoded `DEFAULT_PHYSICS` call sites needed to change) and the new
+  `physics` param on `createMovementController` (which previously read
+  fixed `PLAYER_SPEED`/`JUMP_SPEED` constants - now scales move speed
+  and jump height per fighter, same multiplier pattern Chaos Mode
+  already used). The training rival has no fighter identity (always a
+  generic capsule dummy — see `createRival`), so it keeps
+  `DEFAULT_PHYSICS` rather than resolving an archetype.
+- Added the missing Medium attack (`medium_punch`, attack-data.ts) into
+  the cancel chain: light_punch -> medium_punch -> heavy_kick ->
+  launcher (was light -> heavy -> launcher). Added Dash (new
+  `dash-button`, reuses the existing knockback-impulse-plus-decay
+  system in movement.ts via `applyPlayerKnockback` rather than a
+  second movement mechanic, so Chaos Mode's "Slippery Floor" friction
+  modifier affects a dash's slide for free) and Special Attack (new
+  `special-button`, a slow/telegraphed/high-damage standalone finisher
+  — deliberately not a launcher, so it doesn't overlap the existing
+  launcher's "starts a juggle" role). Both spend the stamina costs that
+  were already defined in `stamina.ts` (dash:18, specialAttack:32) but
+  previously had no caller; medium_punch's cost (14) is a new judgment
+  call, placed between light (free) and heavy (22) since the spec
+  didn't give an exact number. Verified live (not just by reading the
+  code): a Playwright run through an actual training match confirmed
+  Dash and Special each drain the correct stamina amount immediately
+  on click, and a landed Special Attack dealt exactly its 24 damage to
+  the training rival's health bar.

@@ -27,7 +27,7 @@ import {
 } from './combo';
 import { announce } from '../announcer';
 import { setComboCounter, setStaminaBar } from './hud';
-import { playComboHit, playComboBreak, playOnFireStart, playPerfectParrySting } from '../audio/sfx';
+import { playComboHit, playComboBreak, playOnFireStart, playPerfectParrySting, playDash } from '../audio/sfx';
 import {
   freshStamina, updateStamina, trySpendStamina, isHeavyLocked, refundStamina, STAMINA_COST, STAMINA_MAX,
 } from './stamina';
@@ -201,15 +201,19 @@ export function createCombatController(
 
   // Cancel system: a light attack that has already landed can be canceled
   // into the next, heavier attack in the chain while it's still recovering
-  // (classic arcade "hit-confirm" cancel) — light_punch -> heavy_kick ->
-  // launcher. Canceling only works after the current attack has actually
-  // hit; whiffing doesn't let you skip recovery.
-  const CANCEL_CHAIN: Record<string, string> = { light_punch: 'heavy_kick', heavy_kick: 'launcher' };
+  // (classic arcade "hit-confirm" cancel) — light_punch -> medium_punch ->
+  // heavy_kick -> launcher. Canceling only works after the current attack
+  // has actually hit; whiffing doesn't let you skip recovery. Special
+  // Attack is deliberately NOT part of this chain — it's a standalone
+  // finisher started fresh (see specialButton below), not a cancel target.
+  const CANCEL_CHAIN: Record<string, string> = {
+    light_punch: 'medium_punch', medium_punch: 'heavy_kick', heavy_kick: 'launcher',
+  };
 
-  // Stamina cost for heavy_kick/launcher: STAMINA_COST.heavyAttack covers
-  // heavy_kick (dmg 18, mapped to the "heavy" weight class); launcher gets
-  // its own, slightly higher cost per the spec.
+  // Stamina cost per attack id (light_punch has none — it's the free
+  // starter). Mirrors attack-data.ts's weight classes.
   const ATTACK_STAMINA_COST: Record<string, number> = {
+    medium_punch: STAMINA_COST.mediumAttack,
     heavy_kick: STAMINA_COST.heavyAttack,
     launcher: STAMINA_COST.launcher,
   };
@@ -236,6 +240,43 @@ export function createCombatController(
     attackHasHit = false;
     refs.playAttack?.();
     setCombatStatus(hud, 'Attacking!');
+  }, { signal });
+
+  // Special Attack: a standalone, high-damage finisher (not part of the
+  // cancel chain — see CANCEL_CHAIN's comment above). Only usable when not
+  // already mid-attack, same busy/stun/round gating as the starter punch.
+  hud.specialButton?.addEventListener('click', () => {
+    if (playerStun > 0 || roundOver || currentAttack) return;
+    if (isHeavyLocked(stamina) || !trySpendStamina(stamina, STAMINA_COST.specialAttack)) {
+      setCombatStatus(hud, 'Too tired for that — keep punching!');
+      return;
+    }
+    currentAttack = ATTACKS.special_attack;
+    attackElapsed = 0;
+    attackHasHit = false;
+    refs.playAttack?.();
+    announce('Special Attack!');
+    setCombatStatus(hud, 'Special Attack!');
+  }, { signal });
+
+  // Dash: a quick burst of movement in whatever direction the fighter is
+  // currently facing, reusing the existing knockback-impulse-plus-decay
+  // system in movement.ts (applyPlayerKnockback) rather than a second,
+  // parallel movement mechanic — the same friction/Chaos-Mode "Slippery
+  // Floor" interaction a hit's knockback gets applies to a dash for free.
+  // Blocked while mid-attack/blocking/stunned, same as every other action
+  // that spends stamina.
+  const DASH_IMPULSE = 7.5;
+  hud.dashButton?.addEventListener('click', () => {
+    if (playerStun > 0 || roundOver || currentAttack || blocking) return;
+    if (isHeavyLocked(stamina) || !trySpendStamina(stamina, STAMINA_COST.dash)) {
+      setCombatStatus(hud, 'Too tired to dash!');
+      return;
+    }
+    const facing = new Vector3(Math.sin(fighter.rotation.y), 0, Math.cos(fighter.rotation.y));
+    applyPlayerKnockback(facing.scale(DASH_IMPULSE));
+    playDash();
+    setCombatStatus(hud, 'Dash!');
   }, { signal });
 
   blockButton.addEventListener('pointerdown', startBlock, { signal });

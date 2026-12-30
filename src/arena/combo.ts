@@ -27,11 +27,9 @@ export function scaledComboDamage(baseDamage: number, comboIndex: number): numbe
 }
 
 // Hitstop (both fighters freeze briefly on a meaningful hit), by attack
-// weight class: light / medium / heavy-or-launcher. The project currently
-// ships 3 example attacks (light_punch, heavy_kick, launcher — see
-// attack-data.ts) with no "medium" yet, so heavy_kick and launcher both
-// read as the heavy/launcher tier; the medium tier is here and wired for
-// whenever a medium attack is added.
+// weight class: light / medium / heavy-or-launcher. attack-data.ts's
+// medium_punch (damage 12) correctly reads as 'medium' here; heavy_kick,
+// launcher and special_attack (damage >=16 or canJuggle) read as 'heavy'.
 export type AttackWeightClass = 'light' | 'medium' | 'heavy';
 
 export function attackWeightClass(attack: AttackData): AttackWeightClass {

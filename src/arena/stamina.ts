@@ -1,15 +1,15 @@
-// Player stamina meter. Costs/regen per the spec; the project currently has
-// no dash and no "special attack" move (only light_punch/heavy_kick/launcher
-// exist — see attack-data.ts), so those two costs are defined here for
-// forward-compatibility but have no caller yet — documented rather than
-// silently dropped. Rival AI doesn't spend stamina; this is a player-only
-// system for now (the rival is a simple state machine, not a resource-
-// managed fighter).
+// Player stamina meter. Costs/regen per the spec. Dash and Special Attack
+// (combat.ts's dashButton/specialButton handlers) spend dash/specialAttack
+// below; medium_punch's cost wasn't given an exact number in the spec, so
+// mediumAttack is a judgment call placed between light (free) and heavy
+// (22). Rival AI doesn't spend stamina; this is a player-only system for
+// now (the rival is a simple state machine, not a resource-managed fighter).
 export const STAMINA_MAX = 100;
 
 export const STAMINA_COST = {
   dash: 18,
   blockPerSecond: 10,
+  mediumAttack: 14,
   heavyAttack: 22,
   specialAttack: 32,
   launcher: 25,

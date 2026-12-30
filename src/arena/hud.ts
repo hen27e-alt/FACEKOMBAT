@@ -6,6 +6,8 @@ export interface HudElements {
   jumpButton: HTMLButtonElement;
   attackButton: HTMLButtonElement;
   blockButton: HTMLButtonElement;
+  dashButton: HTMLButtonElement | null;
+  specialButton: HTMLButtonElement | null;
   interactButton: HTMLButtonElement | null;
   tagButton: HTMLButtonElement | null;
   assistButton: HTMLButtonElement | null;
@@ -38,6 +40,8 @@ export function getHudElements(): HudElements | null {
     jumpButton,
     attackButton,
     blockButton,
+    dashButton: document.getElementById('dash-button') as HTMLButtonElement | null,
+    specialButton: document.getElementById('special-button') as HTMLButtonElement | null,
     interactButton: document.getElementById('interact-button') as HTMLButtonElement | null,
     tagButton: document.getElementById('tag-button') as HTMLButtonElement | null,
     assistButton: document.getElementById('assist-button') as HTMLButtonElement | null,
