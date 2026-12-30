@@ -39,3 +39,4 @@
 .menu-actions .secondary-button{margin-top:0}
 @media(max-height:680px){.hero-copy h1{font-size:clamp(40px,10vw,64px);margin:8px 0}.intro{margin:10px 0 16px}}
 .menu-screen{overflow-y:auto}
+.hero-logo{max-width:min(78vw,360px);height:auto;display:block;margin:0 0 10px;filter:drop-shadow(0 10px 30px #ed1c3440)}
