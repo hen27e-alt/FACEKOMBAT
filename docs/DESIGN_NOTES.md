@@ -51,3 +51,24 @@ User wants every arena populated with themed NPC characters that are fully rigge
 - School: teachers + students
 - (apply same idea to every other arena: gas station attendant, furniture store clerk, cinema usher, stadium staff/fans, park-goers, Atlantis/Moon/Mars inhabitants if thematically appropriate)
 Rule: these NPCs are rigged (Mixamo skeleton) so they react/ragdoll realistically when hit, reinforcing the "use everything in the arena" destructible-environment philosophy - people count as part of what you can throw/hit, same as props.
+
+## IMPLEMENTED 2026-12-30: All 12 built arenas wired with themed props + NPCs
+Per the user's "update what you built, regardless of what was in the code" instruction:
+- arenaThemes.ts now defines all 12 built arenas (Moon, Mars, North Pole, Atlantis, Fast Food,
+  Hospital, Furniture Store, Gas Station, Urban Park, Stadium, Cinema, School) as real,
+  playable ArenaTheme entries with distinct colors + fog — previously only 3 placeholder
+  arenas (unrelated IDs AR15/AR12/AR06) were actually wired into the menu/game code.
+- Each arena theme now carries `propDefs` (3-4 themed throwable props, shape + Hebrew/English
+  label) and `npcDefs` (2-3 themed bystander NPCs, with a `scale` so e.g. polar bears read
+  bigger than penguins) matching the per-arena list drafted earlier and the user's North
+  Pole (bears/penguins) + "workers everywhere" (cashiers, doctors, teachers, mechanics, etc.)
+  request.
+- props.ts generalized: prop meshes are now built per-arena as box/sphere/cylinder based on
+  propDefs[i].shape instead of always a box; NPC capsules scale per npcDefs[i].scale; both
+  carry a `label` field (Hebrew) for future HUD/UI use.
+- TypeScript + production build verified clean (`tsc -b && vite build`).
+- NOT yet done (future steps, same scope as before): decorative background set-dressing
+  (arenaDressing.ts) and procedural floor textures still only exist for the old 3 arena IDs —
+  the new 12 arenas get color/fog theming but no hand-built background props yet. Full
+  destructible-environment tiers and throwable-weapon variety beyond the current generic
+  physics (pickup/throw/break/chain-knockback, unchanged) are still task #21.

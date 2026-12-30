@@ -5,15 +5,15 @@ import {
   PROP_HIT_KNOCKBACK, PROP_HIT_RIVAL_DAMAGE, PROP_HIT_RIVAL_STUN, PROP_RADIUS,
   PROP_THROW_SPEED, PROP_THROW_UP_SPEED,
 } from './constants';
-import { DEFAULT_ARENA_ID, getArenaTheme } from './arenaThemes';
+import { ArenaPropDef, DEFAULT_ARENA_ID, getArenaTheme } from './arenaThemes';
 
 export type PropState = 'idle' | 'held' | 'thrown' | 'broken';
 
-// Same layout for every arena (3 throwable set-pieces + 2 bystander NPCs) -
-// only the theme's colors change per arena (see arenaThemes.ts). Keeps the
-// chain-reaction physics below fully generic.
-const PROP_SPOTS: [number, number][] = [[-5.5, -2], [5.5, -2], [0, -5.5]];
-const NPC_SPOTS: [number, number][] = [[-5.5, -3.6], [5.5, -3.6]];
+// A shared pool of layout spots, one per arena theme's propDefs/npcDefs
+// (see arenaThemes.ts) — the shape, label and NPC scale change per arena,
+// but position layout and the chain-reaction physics below stay generic.
+const PROP_SPOTS: [number, number][] = [[-5.5, -2], [5.5, -2], [0, -5.5], [0, 5.5]];
+const NPC_SPOTS: [number, number][] = [[-5.5, -3.6], [5.5, -3.6], [0, 7]];
 
 export interface ThrowableProp {
   root: TransformNode;
@@ -22,6 +22,8 @@ export interface ThrowableProp {
   radius: number;
   state: PropState;
   velocity: Vector3;
+  /** What this prop represents (e.g. "Ice block") — purely descriptive, for future UI/HUD use. */
+  label: string;
 }
 
 export interface PatientNpc {
@@ -31,13 +33,28 @@ export interface PatientNpc {
   radius: number;
   knockback: Vector3;
   hitFlash: number;
+  label: string;
+}
+
+function buildPropMesh(scene: Scene, id: string, def: ArenaPropDef): Mesh {
+  switch (def.shape) {
+    case 'sphere':
+      return MeshBuilder.CreateSphere(id, { diameter: 1.1 }, scene);
+    case 'cylinder':
+      return MeshBuilder.CreateCylinder(id, { height: 1.0, diameter: 0.7 }, scene);
+    case 'box':
+    default:
+      return MeshBuilder.CreateBox(id, { width: 1.6, height: 0.7, depth: 0.9 }, scene);
+  }
 }
 
 /**
  * Per-arena interactive set-dressing: throwable props + bystander NPCs
- * standing by them. Same physical layout in every arena — only the colors
- * change (see arenaThemes.ts) — so the chain-reaction mechanics below never
- * need to know which arena is active.
+ * standing by them, themed per arena (shapes/labels from arenaThemes.ts'
+ * propDefs/npcDefs — e.g. ice blocks + polar bears at the North Pole,
+ * gurneys + doctors at the hospital). Falls back to a plain box/capsule for
+ * any layout spot beyond that arena's defined roster, and the
+ * chain-reaction physics below never need to know which arena is active.
  */
 export function createArenaProps(
   scene: Scene, arenaId: string = DEFAULT_ARENA_ID,
@@ -45,24 +62,34 @@ export function createArenaProps(
   const theme = getArenaTheme(arenaId);
 
   const props: ThrowableProp[] = PROP_SPOTS.map(([x, z], i) => {
-    const mesh = MeshBuilder.CreateBox(`arena-prop-${i}`, { width: 1.6, height: 0.7, depth: 0.9 }, scene);
+    const def = theme.propDefs[i];
+    const mesh = def ? buildPropMesh(scene, `arena-prop-${i}`, def)
+      : MeshBuilder.CreateBox(`arena-prop-${i}`, { width: 1.6, height: 0.7, depth: 0.9 }, scene);
     mesh.position.set(x, 0.35, z);
     const material = new StandardMaterial(`arena-prop-mat-${i}`, scene);
-    material.diffuseColor = theme.propPrimary;
+    material.diffuseColor = i % 2 === 0 ? theme.propPrimary : theme.propAccent;
     material.emissiveColor = Color3.Black();
     mesh.material = material;
-    return { root: mesh, mesh, material, radius: PROP_RADIUS, state: 'idle', velocity: Vector3.Zero() };
-  });
+    return {
+      root: mesh, mesh, material, radius: PROP_RADIUS, state: 'idle' as const, velocity: Vector3.Zero(),
+      label: def?.labelHe ?? 'אביזר',
+    };
+  }).filter((_, i) => i < Math.max(theme.propDefs.length, 1));
 
   const npcs: PatientNpc[] = NPC_SPOTS.map(([x, z], i) => {
-    const mesh = MeshBuilder.CreateCapsule(`arena-npc-${i}`, { height: 1.7, radius: 0.38 }, scene);
+    const def = theme.npcDefs[i];
+    const scale = def?.scale ?? 1;
+    const mesh = MeshBuilder.CreateCapsule(`arena-npc-${i}`, { height: 1.7 * scale, radius: 0.38 * scale }, scene);
     mesh.position.set(x, GROUND_Y, z);
     const material = new StandardMaterial(`arena-npc-mat-${i}`, scene);
     material.diffuseColor = theme.npc;
     material.emissiveColor = Color3.Black();
     mesh.material = material;
-    return { root: mesh, mesh, material, radius: NPC_RADIUS, knockback: Vector3.Zero(), hitFlash: 0 };
-  });
+    return {
+      root: mesh, mesh, material, radius: NPC_RADIUS * scale, knockback: Vector3.Zero(), hitFlash: 0,
+      label: def?.labelHe ?? 'עובר אורח',
+    };
+  }).filter((_, i) => i < Math.max(theme.npcDefs.length, 1));
 
   return { props, npcs };
 }
@@ -186,7 +213,7 @@ export function resetArenaProps(
     prop.root.position.set(x, 0.35, z);
     prop.mesh.rotation.set(0, 0, 0);
     prop.mesh.scaling.set(1, 1, 1);
-    prop.material.diffuseColor = theme.propPrimary;
+    prop.material.diffuseColor = i % 2 === 0 ? theme.propPrimary : theme.propAccent;
     prop.velocity.setAll(0);
     prop.state = 'idle';
   });
