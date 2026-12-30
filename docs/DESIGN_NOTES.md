@@ -90,3 +90,24 @@ status lines, HUD) is now in English instead of Hebrew/bilingual:
   the live game, kept as Hebrew reference/design material for now.
 - Verified: tsc --noEmit clean, `npm run build` succeeds, no Hebrew characters remain
   anywhere under src/, index.html, or content/fighters.json.
+
+## IMPLEMENTED 2026-12-30: Background set-dressing + floor textures for all 12 arenas
+Every built arena now has at least one recognizable decorative landmark (non-interactive,
+purely visual) plus a themed procedural floor texture, instead of just a flat color:
+- Moon: lunar lander + planted flag, cratered dust floor.
+- Mars: rover with dish antenna, cratered dust floor (shared pattern with Moon).
+- North Pole: igloo + icicle clusters, cracked-ice floor.
+- Atlantis: two broken pillars + coral cluster.
+- Fast Food: service counter + neon menu sign.
+- Hospital: unchanged (reception desk, IV stands, ceiling panels, tile floor) — just
+  re-keyed from the old 'AR15' id to 'HOSPITAL'.
+- Furniture Store: two shelf units with cushions.
+- Gas Station: two fuel pumps, painted lane-stripe floor.
+- Urban Park: two park trees + a bench, grass-speckle floor.
+- Stadium: a goal frame.
+- Cinema: a movie screen + a marquee sign.
+- School: a blackboard + a row of desks, plank-grid floor.
+- Removed the now-dead casino/tropical-island-only helpers (slot machine, roulette
+  table, chandelier, palm tree/tiki torch/umbrella/driftwood) since those two arena
+  IDs no longer exist in arenaThemes.ts.
+Verified: tsc --noEmit clean, npm run build succeeds, no Hebrew introduced.
