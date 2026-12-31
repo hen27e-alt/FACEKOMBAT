@@ -34,6 +34,37 @@ export const FIGHTER_PALETTE: Record<string, Color3> = {
   FK13: new Color3(0.52, 0.12, 0.18),
   FK14: new Color3(0.12, 0.48, 0.42),
   FK15: new Color3(0.68, 0.42, 0.22),
+  // FK46-FK51 (31.12): new named "reskin" characters - no new 3D models
+  // were sourced for these (see RESKIN_BASE_MODEL below for why), so the
+  // placeholder capsule color here is each character's own theme tint,
+  // independent of whichever pilot's glb it borrows.
+  FK46: new Color3(0.85, 0.42, 0.06), // Tiger Warrior - orange/black
+  FK47: new Color3(0.82, 0.66, 0.1), // Golden Lion - gold
+  FK48: new Color3(0.62, 0.08, 0.1), // Dragon Knight - dragon red
+  FK49: new Color3(0.42, 0.22, 0.52), // Drunken Monster - woozy purple
+  FK50: new Color3(0.14, 0.52, 0.18), // Green Troll - troll green
+  FK51: new Color3(0.08, 0.08, 0.12), // Black Panther Assassin - near-black
+};
+
+/**
+ * New named characters (31.12 "fix prompt" step - 6 brand-new concepts:
+ * Tiger Warrior / Golden Lion / Dragon Knight / Drunken Monster / Green
+ * Troll / Black Panther Assassin) reuse an existing pilot's real rigged
+ * Mixamo model instead of a new download: a live check of Mixamo's actual
+ * character library (31.12) found no anthropomorphic tiger/lion/dragon/
+ * panther characters at all - only human/monster-styled ones - and Mixamo
+ * only offers rigging/animation, not modeling, so there is no model to
+ * source for these concepts without an external 3D asset (per the user's
+ * own decision: reuse close human/beast models + a custom tint instead).
+ * Each entry names which existing PILOT_MODEL_IDS glb file to load.
+ */
+export const RESKIN_BASE_MODEL: Record<string, string> = {
+  FK46: 'FK13', // Tiger Warrior <- Lucha Loco (acrobatic masked fighter)
+  FK47: 'FK06', // Golden Lion <- Gorilla King (beast archetype)
+  FK48: 'FK14', // Dragon Knight <- Robo-Brawler (armored chassis)
+  FK49: 'FK12', // Drunken Monster <- Big Rig Bruno (lumbering bulk)
+  FK50: 'FK15', // Green Troll <- Muck Monster (creature archetype)
+  FK51: 'FK04', // Black Panther Assassin <- Neon Ninja (stealthy human)
 };
 
 /** Anything combat.ts can tint for the hit-flash effect. */
@@ -124,7 +155,26 @@ function createCapsuleFighter(scene: Scene, name: string, color: Color3): Fighte
  * flash-tint feedback there - neither replaces nor times-gate the other, so
  * this can't change hit timing, damage, or any other combat number.
  */
-async function loadGltfVisual(scene: Scene, fileName: string) {
+/**
+ * Applies a one-time, persistent color tint to a loaded character's base
+ * materials, for the FK46-FK51 "reskin" characters (see RESKIN_BASE_MODEL
+ * above). Deliberately separate from combat.ts/combat2d.ts's emissiveColor
+ * hit-flash channel (which every frame resets resting emissiveColor to
+ * Color3.Black() - see takeHitstop/update in both files) so this can't
+ * fight that per-frame reset or alter hit-flash timing/behavior at all.
+ * glTF imports are typically PBRMaterial (albedoColor), while the older
+ * StandardMaterial placeholder/sample uses diffuseColor - handles both.
+ * A gentle lerp-toward-tint (not a flat overwrite) keeps the source
+ * texture's shading/detail visible instead of flattening it to one color.
+ */
+function applyPersistentTint(mesh: { material: unknown }, tint: Color3) {
+  const mat = mesh.material as { albedoColor?: Color3; diffuseColor?: Color3 } | null;
+  if (!mat) return;
+  if (mat.albedoColor) mat.albedoColor = Color3.Lerp(mat.albedoColor, tint, 0.55);
+  else if (mat.diffuseColor) mat.diffuseColor = Color3.Lerp(mat.diffuseColor, tint, 0.55);
+}
+
+async function loadGltfVisual(scene: Scene, fileName: string, tint?: Color3) {
   await ensureGltfLoader();
   // Fixed (31.12, real-device test): this used to hardcode the absolute
   // path '/models/fighters/', which only resolves correctly when the app is
@@ -148,6 +198,7 @@ async function loadGltfVisual(scene: Scene, fileName: string) {
 
   const materials: EmissiveTarget[] = [];
   result.meshes.forEach((mesh) => {
+    if (tint) applyPersistentTint(mesh, tint);
     if (mesh.material && 'emissiveColor' in mesh.material) {
       materials.push(mesh.material as unknown as EmissiveTarget);
     }
@@ -199,7 +250,7 @@ async function loadGltfVisual(scene: Scene, fileName: string) {
  * down before that load resolves, the loaded asset is disposed instead of
  * being attached to an already-disposed root.
  */
-function createRealModelFighter(scene: Scene, fighterId: string, fileName: string): FighterHandle {
+function createRealModelFighter(scene: Scene, fighterId: string, fileName: string, tint?: Color3): FighterHandle {
   const root = new TransformNode(`${fighterId}-root`, scene);
 
   const placeholder = createCapsuleVisual(scene, `${fighterId}-temp`, FIGHTER_PALETTE[fighterId] ?? FIGHTER_PALETTE.FK01);
@@ -211,7 +262,7 @@ function createRealModelFighter(scene: Scene, fighterId: string, fileName: strin
   let activePlayHit: () => void = noop;
   let activePlayVictory: () => void = noop;
 
-  void loadGltfVisual(scene, fileName).then((loaded) => {
+  void loadGltfVisual(scene, fileName, tint).then((loaded) => {
     if (root.isDisposed()) {
       loaded.dispose();
       return;
@@ -244,6 +295,12 @@ const PILOT_MODEL_IDS = new Set([
 ]);
 
 export function createFighter(scene: Scene, fighterId: string, customPhotoDataUrl?: string): FighterHandle {
+  const reskinBase = RESKIN_BASE_MODEL[fighterId];
+  if (reskinBase) {
+    const handle = createRealModelFighter(scene, fighterId, `${reskinBase.toLowerCase()}.glb`, FIGHTER_PALETTE[fighterId]);
+    handle.root.position.y = GROUND_Y;
+    return handle;
+  }
   if (PILOT_MODEL_IDS.has(fighterId)) {
     const handle = createRealModelFighter(scene, fighterId, `${fighterId.toLowerCase()}.glb`);
     handle.root.position.y = GROUND_Y;

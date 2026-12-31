@@ -403,5 +403,59 @@
     "originalConcept": true,
     "licensedIP": false,
     "assetStatus": "not-created"
+  },
+  {
+    "id": "FK46",
+    "name": "Tiger Warrior",
+    "archetype": "Beast",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "reskin-of-FK13"
+  },
+  {
+    "id": "FK47",
+    "name": "Golden Lion",
+    "archetype": "Beast",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "reskin-of-FK06"
+  },
+  {
+    "id": "FK48",
+    "name": "Dragon Knight",
+    "archetype": "Fantasy",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "reskin-of-FK14"
+  },
+  {
+    "id": "FK49",
+    "name": "Drunken Monster",
+    "archetype": "Creature",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "reskin-of-FK12"
+  },
+  {
+    "id": "FK50",
+    "name": "Green Troll",
+    "archetype": "Creature",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "reskin-of-FK15"
+  },
+  {
+    "id": "FK51",
+    "name": "Black Panther Assassin",
+    "archetype": "Beast",
+    "availability": "pilot",
+    "originalConcept": true,
+    "licensedIP": false,
+    "assetStatus": "reskin-of-FK04"
   }
 ]

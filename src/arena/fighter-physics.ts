@@ -35,6 +35,16 @@ export const FIGHTER_PHYSICS_ARCHETYPE: Record<string, PhysicsArchetype> = {
   FK13: 'speedster', // Lucha Loco - acrobatic luchador
   FK14: 'tank', // Robo-Brawler - heavy chassis
   FK15: 'tank', // Muck Monster - slow, heavy creature
+  // FK46-FK51 (31.12): new named reskin characters each inherit their base
+  // pilot's physics archetype directly (see fighters.ts's RESKIN_BASE_MODEL) -
+  // they share that base's model/animations, so sharing its gameplay feel
+  // too keeps movement/attack timing consistent with how the character looks.
+  FK46: 'speedster', // Tiger Warrior <- Lucha Loco
+  FK47: 'tank', // Golden Lion <- Gorilla King
+  FK48: 'tank', // Dragon Knight <- Robo-Brawler
+  FK49: 'tank', // Drunken Monster <- Big Rig Bruno
+  FK50: 'tank', // Green Troll <- Muck Monster
+  FK51: 'speedster', // Black Panther Assassin <- Neon Ninja
 };
 
 interface ArchetypeFixture {

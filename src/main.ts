@@ -40,6 +40,16 @@ const TEST_TEAM_FIGHTER_IDS = [
   'FK06', // Gorilla King — tank
   'FK14', // Robo-Brawler — tank
   'FK15', // Muck Monster — tank
+  // New named characters (31.12 "fix prompt" step) — reskins of existing
+  // pilot models (see arena/fighters.ts's RESKIN_BASE_MODEL), appended here
+  // so they're selectable for testing without growing test-team scope back
+  // up to the full 21-fighter roster.
+  'FK46', // Tiger Warrior — speedster
+  'FK47', // Golden Lion — tank
+  'FK48', // Dragon Knight — tank
+  'FK49', // Drunken Monster — tank
+  'FK50', // Green Troll — tank
+  'FK51', // Black Panther Assassin — speedster
 ];
 const TEST_TEAM_ARENA_IDS = ['MOON', 'FAST_FOOD', 'STADIUM', 'SCHOOL', 'ATLANTIS'];
 
