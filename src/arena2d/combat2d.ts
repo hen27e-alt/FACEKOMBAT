@@ -119,6 +119,8 @@ export function createCombat2D(
     team.tagCooldown = TAG_COOLDOWN_2D;
     team.active.mesh.scaling.setAll(1);
     team.bench.mesh.scaling.setAll(0.82);
+    team.active.material.alpha = 1;
+    team.bench.material.alpha = 0.5;
   };
 
   hud.attackButton.addEventListener('click', () => {

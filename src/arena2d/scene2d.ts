@@ -89,6 +89,16 @@ export function createArena2DScene(
   const rivalBench = createFighter2D(scene, teamB[1], 4.6, FIGHTER_PALETTE[teamB[1]] ?? new Color3(0.3, 0.5, 0.8));
   playerBench.mesh.scaling.setAll(0.82);
   rivalBench.mesh.scaling.setAll(0.82);
+  // Fixed (31.12, real-device test): the bench partner mirrors the active
+  // fighter's every movement 1:1 (see combat2d.ts's updateTeamPhysics call,
+  // a fixed trailing offset) so it stays in formation, ready to tag in.
+  // With only an 18% size difference between them, that made it look like
+  // the joystick was moving two fully-controlled characters at once
+  // ("I control 2, not 1"). Dimming the bench fighter is a much stronger,
+  // more standard "this one isn't who you're playing" signal, without
+  // touching the tag-team following behavior itself.
+  playerBench.material.alpha = 0.5;
+  rivalBench.material.alpha = 0.5;
 
   return { scene, camera, playerActive, playerBench, rivalActive, rivalBench };
 }
