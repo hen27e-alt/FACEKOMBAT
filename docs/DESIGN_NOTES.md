@@ -502,3 +502,53 @@ felt "anemic" on mobile. This phase addresses the last three:
   flash, vs. the menu's .92 dip) triggered on `pointerdown` for every
   HUD button, plus a plain `:active` brightness dim on the primary
   action buttons for instant feedback before the JS class swap lands.
+
+## PHASE 16: Real-device QA pass + 2D redesigned from 2v2 tag-team to classic 1v1 (2026-12-31)
+
+Real-device testing (user's own phone) surfaced four bugs, all found and
+fixed via a real headless-Chromium Playwright run (not the WebGL-less
+artifact emulator — see the technique note below):
+
+- Joystick magnitude formula was off ("works half-half").
+- The player's own glTF model silently fell back to a capsule on
+  subpath-hosted builds (wrong model path). The training rival is
+  *always* a plain capsule by design (no fighter identity) — that part
+  was correctly working as intended, not a bug.
+- 9 KO announcer lines were never wired to actually play.
+- `.mode-screen` had no scroll/height handling (unlike `.menu-screen`),
+  so on short viewports (e.g. inside the Claude app's own in-app
+  browser) the "Continue" button could be pushed below the fold with
+  no way to scroll to it.
+
+**Design change, not a bug fix — 2D Classic dropped its 2v2 tag-team
+format for a plain classic 1v1.** The bench partner mirrored the active
+fighter's movement 1:1 (by design, so it was ready to tag in), with
+only an 18% size difference as the sole visual cue — too subtle on a
+phone, and the user reported it as "I control 2, not 1, I don't
+understand what's happening here." Asked directly (simplify to 1v1 /
+keep 2D but improve the bench cue / use 3D instead), the user chose
+1v1: "I want a normal game, one fights the other, like old arcade."
+
+Removed entirely rather than hidden: `Team2D`, `swapTag`, the Tag/
+Assist buttons and their cooldowns, the bench-health HUD, and the AI
+"comeback tag" logic (the soft-lock this same logic needed a fix for,
+back in Phase 11 QA Pass — moot now that tag doesn't exist). 2D fighter
+select is now a single pick, same as 3D. `docs/CLAUDE_HANDOFF.md`
+gate G and `docs/GAME_DESIGN.md`'s mode description have been updated
+to say 1v1, not 2v2 — if the tag/assist mechanic is ever wanted back,
+this note and the Phase 11 entries above describe how it worked.
+
+Also found and fixed, same pass: `dash-button`/`special-button` were
+visible but dead (no click handler) during 2D matches — hidden for 2D
+now, mirroring how 3D already hides tag/assist/bench-row.
+
+**Real-Chromium visual-verification technique (useful for future
+sessions in this same sandbox):** this project's own
+`scripts/capture-gameplay.mjs` (Playwright) can't download its pinned
+Chromium from `cdn.playwright.dev` (network-sandboxed). A pre-cached,
+differently-versioned Chromium exists at
+`/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` and launches
+fine directly via `executablePath` with `--use-gl=swiftshader
+--no-sandbox` — real software-rendered WebGL, actual screenshots, not
+a simulation. Used throughout this pass to take real gameplay
+screenshots and confirm every fix before reporting it.

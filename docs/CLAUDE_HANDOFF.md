@@ -17,7 +17,7 @@ C. Combat: light/heavy attacks, hit/hurt boxes, hitstun, knockback, health, cool
 D. Destruction: Intact→Damaged→Critical→Destroyed→Debris→Reset; grab/carry/throw/push/break; separate server gameplay state from local cosmetic fragments.
 E. NPC: Idle→NoticeFight→React→Flee/Hide/CallForHelp→Recover/Return; restaurant and hospital examples; pooling/LOD; do not block combat lanes.
 F. Powers: data-driven lifecycle; all 25 Pilot powers selectable; telegraph, counterplay, cooldown, range and server validation tests.
-G. 2D Classic 2v2: separate combat plane, camera and team spawns.
+G. 2D Classic 1v1 (changed 2026-12-31 from 2v2 tag-team, per user request — see docs/DESIGN_NOTES.md Phase 16): separate combat plane and camera, single fighter per side.
 H. Online: select provider after comparison; 2 clients first, then 3, later stress-test 8; authoritative server and reconnect.
 
 For every gate, deliver a commit, exact test commands/results, real screenshots/recording and known limitations. Never state a feature is complete unless implemented and tested. Do not add unlicensed IP, monetize gameplay power, or alter catalog counts/availability.

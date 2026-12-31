@@ -1,6 +1,6 @@
 # FACE KOMBAT — Game Design
 
-Mobile-first installable PWA. Portrait menus; landscape gameplay, with rotate-device fallback. 3D third-person Free Roam with full X/Z movement and player-owned orbit camera. Separate 2D side-view Classic 2v2 mode.
+Mobile-first installable PWA. Portrait menus; landscape gameplay, with rotate-device fallback. 3D third-person Free Roam with full X/Z movement and player-owned orbit camera. Separate 2D side-view Classic 1v1 mode (changed 2026-12-31 from an earlier 2v2 tag-team format — see docs/DESIGN_NOTES.md Phase 16).
 
 Typical match size: 2–3 players. Architecture target: up to 8 in supported modes. Each client renders its own local camera; camera transforms are never broadcast.
 

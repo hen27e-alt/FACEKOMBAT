@@ -28,5 +28,8 @@ This checklist separates automated checks from manual acceptance. Do not mark a 
 - [ ] Resize/orientation changes do not break the canvas.
 - [ ] Observe sustained FPS, memory use and thermal behavior on target devices.
 
-## Not in scope of this increment
-2D 2v2, multiplayer, production animation/assets, NPC AI, interactive destruction and full match flow remain unimplemented.
+## Not in scope of this increment (historical — see docs/DESIGN_NOTES.md for what has since shipped)
+This list was written before 2D mode, production animation/assets, NPC AI, interactive
+destruction and full match flow existed; all of those have since been built (2D mode is
+now 1v1, not 2v2 — see docs/DESIGN_NOTES.md Phase 16). Multiplayer is still unimplemented
+(deferred to the global-launch phase).
