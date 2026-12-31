@@ -20,7 +20,36 @@ import { transitionToScreen, staggerChildEntrance } from './ui/transitions';
 import type { TransitionStyle } from './ui/transitions';
 
 type Fighter = { id: string; name: string; archetype?: string; availability: string };
-const pilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
+const allPilotFighters = (fighters as Fighter[]).filter(fighter => fighter.availability === 'pilot');
+
+/**
+ * Test-team scope (decided 31.12): for the current local single-player
+ * testing phase, narrow fighter/arena select down to a smaller, archetype-
+ * balanced roster instead of the full 15 pilot fighters / 12 real arenas.
+ * Nothing is deleted — flip TEST_TEAM_MODE to false (or clear the id lists)
+ * to go back to the full roster for the later "global launch" phase.
+ */
+const TEST_TEAM_MODE = true;
+const TEST_TEAM_FIGHTER_IDS = [
+  'FK01', // The Brawler — brawler
+  'FK05', // The Ref — brawler
+  'FK11', // Masked Meteor — brawler
+  'FK04', // Neon Ninja — speedster
+  'FK07', // Sharkbait — speedster
+  'FK13', // Lucha Loco — speedster
+  'FK06', // Gorilla King — tank
+  'FK14', // Robo-Brawler — tank
+  'FK15', // Muck Monster — tank
+];
+const TEST_TEAM_ARENA_IDS = ['MOON', 'FAST_FOOD', 'STADIUM', 'SCHOOL', 'ATLANTIS'];
+
+const pilotFighters = TEST_TEAM_MODE
+  ? allPilotFighters.filter(fighter => TEST_TEAM_FIGHTER_IDS.includes(fighter.id))
+  : allPilotFighters;
+const selectableArenas = TEST_TEAM_MODE
+  ? SELECTABLE_ARENAS.filter(arena => TEST_TEAM_ARENA_IDS.includes(arena.id))
+  : SELECTABLE_ARENAS;
+
 const $ = (id: string) => document.getElementById(id)!;
 const main = $('main-menu');
 const modes = $('mode-menu');
@@ -36,7 +65,9 @@ const rotate = $('rotate-overlay');
 let selectedMode = '3d';
 let selectedFighter = pilotFighters[0]?.id ?? 'FK01';
 let selectedTeam: string[] = [];
-let selectedArena = DEFAULT_ARENA_ID;
+let selectedArena = selectableArenas.some(arena => arena.id === DEFAULT_ARENA_ID)
+  ? DEFAULT_ARENA_ID
+  : (selectableArenas[0]?.id ?? DEFAULT_ARENA_ID);
 
 const CUSTOM_FIGHTER: Fighter = {
   id: 'CUSTOM', name: 'Crazy Fighter', archetype: 'You', availability: 'pilot',
@@ -124,7 +155,7 @@ function show(screen: Screen) {
 function renderArenas() {
   const grid = $('arenas-grid');
   grid.innerHTML = '';
-  SELECTABLE_ARENAS.forEach(arena => {
+  selectableArenas.forEach(arena => {
     const card = document.createElement('button');
     card.className = 'fighter-card arena-card';
     card.dataset.arenaId = arena.id;
