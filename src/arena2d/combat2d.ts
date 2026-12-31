@@ -2,6 +2,7 @@ import { Color3 } from '@babylonjs/core';
 import type { HudElements } from '../arena/hud';
 import { setCombatStatus, updateHealth } from '../arena/hud';
 import type { Fighter2D } from './scene2d';
+import { FACING_ROTATION_Y } from './scene2d';
 import {
   ATTACK_COOLDOWN_2D, ATTACK_DAMAGE_2D,
   GRAVITY_2D, GROUND_Y_2D, HITBOX_OFFSET_2D, HITBOX_RADIUS_2D, HURTBOX_RADIUS_2D,
@@ -32,6 +33,13 @@ function applyKnockbackAndStun(target: Fighter2D, fromX: number, stun: number) {
   const dir = target.mesh.position.x >= fromX ? 1 : -1;
   target.knockback = dir * KNOCKBACK_2D;
   target.stun = stun;
+}
+
+/** Keeps the real model visually turned toward whichever fighter it's
+ * facing, same intent as the plain-capsule version had no need for (a
+ * capsule has no front/back to turn). */
+function syncFacingRotation(fighter: Fighter2D) {
+  fighter.mesh.rotation.y = FACING_ROTATION_Y[fighter.facing];
 }
 
 /**
@@ -89,6 +97,7 @@ export function createCombat2D(
     player.attackCooldown = ATTACK_COOLDOWN_2D;
     player.attackAnimation = 0.2;
     player.attackHasHit = false;
+    player.handle.playAttack();
   }, { signal });
 
   const startBlock = () => { if (!roundOver) { blocking = true; hud.blockButton.classList.add('active'); } };
@@ -138,6 +147,8 @@ export function createCombat2D(
 
     player.facing = rival.mesh.position.x >= player.mesh.position.x ? 1 : -1;
     rival.facing = player.mesh.position.x >= rival.mesh.position.x ? 1 : -1;
+    syncFacingRotation(player);
+    syncFacingRotation(rival);
 
     const playerBlocking = blocking && player.stun <= 0 && player.attackAnimation <= 0;
 
@@ -148,6 +159,7 @@ export function createCombat2D(
         player.attackHasHit = true;
         applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D);
         rival.hitFlash = 0.16;
+        rival.handle.playHit();
         setCombatStatus(hud, `Hit! ${dmg} dmg`);
         if (rival.health === 0) finish(true);
       }
@@ -160,7 +172,9 @@ export function createCombat2D(
       if (rivalState === 'approach') {
         if (distance > 2.2) {
           rival.mesh.position.x += rival.facing * -2.6 * dt;
+          rival.handle.setMoving(true);
         } else {
+          rival.handle.setMoving(false);
           rivalState = 'telegraph';
           rivalStateTimer = 0.55;
           setCombatStatus(hud, 'Rival winding up — block!');
@@ -176,6 +190,7 @@ export function createCombat2D(
             player.health = Math.max(0, player.health - dmg);
             applyKnockbackAndStun(player, rival.mesh.position.x, STUN_ON_BLOCKED_HIT_2D);
             player.hitFlash = 0.2;
+            player.handle.playHit();
             setCombatStatus(hud, `Took ${dmg} dmg`);
             if (player.health === 0) finish(false);
           }
@@ -194,7 +209,9 @@ export function createCombat2D(
 
   function resetFighter(fighter: Fighter2D, x: number, maxHealth: number) {
     fighter.health = maxHealth;
+    fighter.facing = x < 0 ? 1 : -1;
     fighter.mesh.position.set(x, GROUND_Y_2D, 0);
+    syncFacingRotation(fighter);
     fighter.attackCooldown = 0;
     fighter.attackAnimation = 0;
     fighter.attackHasHit = false;
@@ -204,6 +221,7 @@ export function createCombat2D(
     fighter.verticalVelocity = 0;
     fighter.grounded = true;
     fighter.material.emissiveColor = Color3.Black();
+    fighter.handle.setMoving(false);
   }
 
   function reset() {

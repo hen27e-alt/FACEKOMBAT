@@ -1,7 +1,8 @@
 import {
-  Color3, Engine, FreeCamera, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Texture, Vector3,
+  Color3, Engine, FreeCamera, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3,
 } from '@babylonjs/core';
-import { FIGHTER_PALETTE } from '../arena/fighters';
+import type { EmissiveTarget, FighterHandle } from '../arena/fighters';
+import { createFighter } from '../arena/fighters';
 import { GROUND_Y_2D, STAGE_HALF_WIDTH } from './constants2d';
 import { DEFAULT_ARENA_ID, getArenaTheme } from '../arena/arenaThemes';
 
@@ -21,8 +22,12 @@ export function updateOrthoBounds(camera: FreeCamera, engine: Engine) {
 }
 
 export interface Fighter2D {
-  mesh: import('@babylonjs/core').Mesh;
-  material: StandardMaterial;
+  /** Gameplay transform (position/rotation/scaling) — same TransformNode
+   * pattern 3D mode uses (arena/fighters.ts), not a bare mesh, so this can
+   * carry a real multi-mesh glTF model instead of always being a capsule. */
+  mesh: import('@babylonjs/core').TransformNode;
+  material: EmissiveTarget;
+  handle: FighterHandle;
   health: number;
   facing: 1 | -1;
   attackCooldown: number;
@@ -35,25 +40,32 @@ export interface Fighter2D {
   grounded: boolean;
 }
 
+// A real model's canonical "forward" (rotation.y = 0) is +Z, matching 3D
+// mode's convention (arena/combat.ts's reset: fighter faces +Z, rival faces
+// -Z) — see the facing-vector math in arena/combat.ts/movement.ts. For this
+// side-view stage we want that same forward pointing along the X axis
+// instead: rotation.y = +PI/2 faces +X, -PI/2 faces -X.
+export const FACING_ROTATION_Y: Record<1 | -1, number> = { 1: Math.PI / 2, [-1]: -Math.PI / 2 };
+
+/**
+ * Changed (31.12, real-device test — "replace the capsule with a real 3D
+ * character"): 2D fighters used to always be a plain colored capsule, even
+ * though FK01-FK15 already have real rigged Mixamo models wired up for 3D
+ * mode (arena/fighters.ts's createFighter). This reuses that exact same
+ * loader (capsule-first, hot-swaps to the real model once it streams in)
+ * instead of duplicating capsule-only logic, so 2D gets the same real
+ * models 3D already has, with zero new assets needed.
+ */
 function createFighter2D(
-  scene: Scene, id: string, x: number, tint: Color3, maxHealth = 100, customPhotoDataUrl?: string,
+  scene: Scene, id: string, x: number, maxHealth = 100, customPhotoDataUrl?: string,
 ): Fighter2D {
-  const mesh = MeshBuilder.CreateCapsule(`fighter2d-${id}-${x}`, { height: 1.8, radius: 0.42 }, scene);
-  mesh.position.set(x, GROUND_Y_2D, 0);
-  const material = new StandardMaterial(`fighter2d-mat-${id}-${x}`, scene);
-  material.diffuseColor = tint;
-  material.emissiveColor = Color3.Black();
-  if (id === 'CUSTOM' && customPhotoDataUrl) {
-    // 2D mode has no separate "head" mesh (unlike the 3D crazy-fighter rig
-    // in arena/fighters.ts) — the player's own face wraps the whole
-    // capsule body instead. Simpler, still reads as "crazy".
-    material.diffuseTexture = new Texture(customPhotoDataUrl, scene);
-    material.specularColor = Color3.Black();
-  }
-  mesh.material = material;
+  const facing: 1 | -1 = x < 0 ? 1 : -1;
+  const handle = createFighter(scene, id, customPhotoDataUrl);
+  handle.root.position.set(x, GROUND_Y_2D, 0);
+  handle.root.rotation.y = FACING_ROTATION_Y[facing];
   return {
-    mesh, material, health: maxHealth, facing: x < 0 ? 1 : -1, attackCooldown: 0, attackAnimation: 0,
-    attackHasHit: false, stun: 0, knockback: 0, hitFlash: 0, verticalVelocity: 0, grounded: true,
+    mesh: handle.root, material: handle.material, handle, health: maxHealth, facing, attackCooldown: 0,
+    attackAnimation: 0, attackHasHit: false, stun: 0, knockback: 0, hitFlash: 0, verticalVelocity: 0, grounded: true,
   };
 }
 
@@ -106,9 +118,13 @@ export function createArena2DScene(
   // like there are no walls"). These two translucent barriers are a real,
   // visible wall at the exact clamp boundary, so what you see matches what
   // movement actually allows.
+  // z=1.4 (behind the fighters' own z=0 stage line, further from the camera
+  // at z=-14) so a fighter clamped all the way to the wall stands in front
+  // of it, not inside its collision volume — the wall reads as a visible
+  // backdrop boundary, never occludes the fighter standing at the edge.
   [-STAGE_HALF_WIDTH, STAGE_HALF_WIDTH].forEach((x, i) => {
     const wall = MeshBuilder.CreateBox(`arena2d-wall-${i}`, { width: 0.35, height: 6, depth: 2.4 }, scene);
-    wall.position.set(x, 2.4, 0);
+    wall.position.set(x, 2.4, 1.4);
     const wallMaterial = new StandardMaterial(`arena2d-wall-mat-${i}`, scene);
     wallMaterial.diffuseColor = Color3.Lerp(theme.floor, Color3.White(), 0.5);
     wallMaterial.emissiveColor = theme.floor.scale(0.4);
@@ -116,11 +132,8 @@ export function createArena2DScene(
     wall.material = wallMaterial;
   });
 
-  const playerFighter = createFighter2D(
-    scene, playerFighterId, -3, FIGHTER_PALETTE[playerFighterId] ?? new Color3(0.8, 0.2, 0.3), playerMaxHealth,
-    playerCustomPhotoDataUrl,
-  );
-  const rivalFighter = createFighter2D(scene, rivalFighterId, 3, FIGHTER_PALETTE[rivalFighterId] ?? new Color3(0.2, 0.3, 0.8));
+  const playerFighter = createFighter2D(scene, playerFighterId, -3, playerMaxHealth, playerCustomPhotoDataUrl);
+  const rivalFighter = createFighter2D(scene, rivalFighterId, 3);
 
   return { scene, camera, playerFighter, rivalFighter };
 }

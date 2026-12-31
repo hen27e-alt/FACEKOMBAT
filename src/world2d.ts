@@ -100,10 +100,12 @@ export function startArena2D(
 
     const player = built.playerFighter;
     const canMove = player.stun <= 0 && player.attackAnimation <= 0;
-    if (canMove && Math.abs(moveInput.x) > 0.05) {
+    const isMoving = canMove && Math.abs(moveInput.x) > 0.05;
+    if (isMoving) {
       const nextX = player.mesh.position.x + moveInput.x * MOVE_SPEED_2D * dt;
       player.mesh.position.x = Math.max(-STAGE_HALF_WIDTH, Math.min(STAGE_HALF_WIDTH, nextX));
     }
+    player.handle.setMoving(isMoving);
 
     combat.update(dt);
     scene.render();
