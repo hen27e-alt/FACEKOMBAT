@@ -12,6 +12,13 @@ export const HITBOX_RADIUS_2D = 0.65;
 export const HURTBOX_RADIUS_2D = 0.6;
 export const ATTACK_DAMAGE_2D = 16;
 export const ATTACK_COOLDOWN_2D = 0.5;
+// Basic "heavy hit" / X-Ray system (31.12, per the design brief): 2D only
+// has one attack button so far (no light/heavy move set yet), so a heavy
+// hit is approximated as a random crit chance on a landed attack rather
+// than a distinct move type — gives the arcade-critical-hit feel the brief
+// asks for without inventing a move-weight system that doesn't exist yet.
+export const CRIT_CHANCE_2D = 0.25;
+export const CRIT_DAMAGE_MULTIPLIER_2D = 1.6;
 export const STUN_ON_HIT_2D = 0.3;
 export const STUN_ON_BLOCKED_HIT_2D = 0.42;
 // Bumped 31.12 (per the user's own design brief — "strong, exaggerated

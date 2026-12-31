@@ -109,6 +109,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
   100%{transform:translate(0,0)}
 }
 
+/* --- X-Ray flash (basic heavy-hit effect, 2D) ------------------------------ */
+.xray-flash{animation:xray-flash .18s ease-out}
+@keyframes xray-flash{
+  0%{filter:invert(0) contrast(1)}
+  35%{filter:invert(1) contrast(1.4) brightness(1.3)}
+  100%{filter:invert(0) contrast(1)}
+}
+
 /* =========================================================================
    MOBILE ARCADE MENU SYSTEM — "IN YOUR FACE!" home/fighter/arena/missions/
    profile screens. Bold, cartoonish, NBA-Jam energy: bright yellow-orange on

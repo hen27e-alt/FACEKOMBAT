@@ -6,11 +6,12 @@ import { createNoopCombatVFX } from '../arena/combat-vfx';
 import type { Fighter2D } from './scene2d';
 import { FACING_ROTATION_Y } from './scene2d';
 import {
-  ATTACK_COOLDOWN_2D, ATTACK_DAMAGE_2D,
+  ATTACK_COOLDOWN_2D, ATTACK_DAMAGE_2D, CRIT_CHANCE_2D, CRIT_DAMAGE_MULTIPLIER_2D,
   GRAVITY_2D, GROUND_Y_2D, HITBOX_OFFSET_2D, HITBOX_RADIUS_2D, HURTBOX_RADIUS_2D,
   JUMP_SPEED_2D, KNOCKBACK_2D, KNOCKBACK_DECAY_2D,
   STAGE_HALF_WIDTH, STUN_ON_BLOCKED_HIT_2D, STUN_ON_HIT_2D,
 } from './constants2d';
+import { triggerXRayBurst, triggerXRayFlash } from './xray2d';
 
 // The VFX layer (arena/combat-vfx-live.ts) is DOM/audio-only (it shakes
 // #game-screen via a CSS class and plays procedural sound) — it has no
@@ -170,17 +171,24 @@ export function createCombat2D(
 
     if (player.attackAnimation > 0 && !player.attackHasHit && rival.health > 0) {
       if (hitLands(player, rival)) {
-        const dmg = Math.round(ATTACK_DAMAGE_2D * playerStats.damageMultiplier);
+        const isCrit = Math.random() < CRIT_CHANCE_2D;
+        const dmg = Math.round(ATTACK_DAMAGE_2D * playerStats.damageMultiplier * (isCrit ? CRIT_DAMAGE_MULTIPLIER_2D : 1));
         rival.health = Math.max(0, rival.health - dmg);
         player.attackHasHit = true;
         applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D);
         rival.hitFlash = 0.16;
         rival.handle.playHit();
-        hitstopRequest = Math.max(hitstopRequest, 0.08);
-        vfx.playHitSparks(VFX_POSITION, dmg >= 15 ? 1.3 : 1);
-        vfx.spawnDamageNumber(VFX_POSITION, dmg, false);
-        vfx.shakeCamera(dmg >= 15 ? 0.6 : 0.32);
-        setCombatStatus(hud, `Hit! ${dmg} dmg`);
+        hitstopRequest = Math.max(hitstopRequest, isCrit ? 0.14 : 0.08);
+        vfx.playHitSparks(VFX_POSITION, isCrit ? 1.3 : 1);
+        vfx.spawnDamageNumber(VFX_POSITION, dmg, isCrit);
+        vfx.shakeCamera(isCrit ? 0.75 : 0.32);
+        if (isCrit) {
+          triggerXRayFlash();
+          triggerXRayBurst(rival.mesh.getScene(), rival.mesh.position.clone());
+          setCombatStatus(hud, `CRITICAL HIT! ${dmg} dmg`);
+        } else {
+          setCombatStatus(hud, `Hit! ${dmg} dmg`);
+        }
         if (rival.health === 0) finish(true);
       }
     }
@@ -214,16 +222,23 @@ export function createCombat2D(
             vfx.playBlockFlash(VFX_POSITION);
             setCombatStatus(hud, 'Blocked!');
           } else {
-            const dmg = Math.round(10 * playerStats.incomingDamageMultiplier);
+            const isCrit = Math.random() < CRIT_CHANCE_2D;
+            const dmg = Math.round(10 * playerStats.incomingDamageMultiplier * (isCrit ? CRIT_DAMAGE_MULTIPLIER_2D : 1));
             player.health = Math.max(0, player.health - dmg);
             applyKnockbackAndStun(player, rival.mesh.position.x, STUN_ON_BLOCKED_HIT_2D);
             player.hitFlash = 0.2;
             player.handle.playHit();
-            hitstopRequest = Math.max(hitstopRequest, 0.08);
-            vfx.playHitSparks(VFX_POSITION);
-            vfx.spawnDamageNumber(VFX_POSITION, dmg, false);
-            vfx.shakeCamera(0.4);
-            setCombatStatus(hud, `Took ${dmg} dmg`);
+            hitstopRequest = Math.max(hitstopRequest, isCrit ? 0.14 : 0.08);
+            vfx.playHitSparks(VFX_POSITION, isCrit ? 1.3 : 1);
+            vfx.spawnDamageNumber(VFX_POSITION, dmg, isCrit);
+            vfx.shakeCamera(isCrit ? 0.75 : 0.4);
+            if (isCrit) {
+              triggerXRayFlash();
+              triggerXRayBurst(player.mesh.getScene(), player.mesh.position.clone());
+              setCombatStatus(hud, `CRITICAL! Took ${dmg} dmg`);
+            } else {
+              setCombatStatus(hud, `Took ${dmg} dmg`);
+            }
             if (player.health === 0) finish(false);
           }
         }
