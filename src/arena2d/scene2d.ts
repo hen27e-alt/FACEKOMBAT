@@ -5,6 +5,7 @@ import type { EmissiveTarget, FighterHandle } from '../arena/fighters';
 import { createFighter } from '../arena/fighters';
 import { GROUND_Y_2D, STAGE_HALF_WIDTH } from './constants2d';
 import { DEFAULT_ARENA_ID, getArenaTheme } from '../arena/arenaThemes';
+import { addAccentLight, dressArena } from '../arena/arenaDressing';
 
 /**
  * Recomputes the orthographic camera's visible width/height from the
@@ -102,10 +103,22 @@ export function createArena2DScene(
 
   new HemisphericLight('arena2d-light', new Vector3(0, 1, 0), scene).intensity = 1;
 
-  const floor = MeshBuilder.CreateGround('arena2d-floor', { width: 20, height: 6 }, scene);
+  const floor = MeshBuilder.CreateGround('arena2d-floor', { width: 20, height: 20 }, scene);
   const floorMaterial = new StandardMaterial('arena2d-floor-mat', scene);
   floorMaterial.diffuseColor = theme.floor.scale(0.35); // darker than the 3D floor so fighters stay readable
   floor.material = floorMaterial;
+
+  // Fixed (31.12, per the user's own design feedback — "replace the black
+  // background with a themed 3D arena"): 2D used to render against a flat
+  // solid-color sky with nothing behind the stage at all. This reuses the
+  // same per-arena set-dressing 3D mode already has (arenaDressing.ts) —
+  // the same igloo/rover/counter/goal-frame/etc. geometry, placed a few
+  // units behind the fight line (z=5-9) so it reads as a backdrop rather
+  // than an obstacle. The 2D ground was widened from 6 to 20 deep to
+  // actually reach back far enough to show it under an orthographic camera
+  // (no perspective falloff to hide a short floor's edge).
+  dressArena(scene, theme);
+  addAccentLight(scene, theme);
 
   // Fixed (31.12, real-device test): the stage has a hard movement clamp at
   // +/-STAGE_HALF_WIDTH (combat2d.ts), but with nothing there to see, a
