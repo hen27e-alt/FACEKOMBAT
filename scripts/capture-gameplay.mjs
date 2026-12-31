@@ -91,22 +91,33 @@ async function runCrazyFighterFlow(page) {
 
 async function run3DFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /Enter the arena/ }).click();
+  // Fixed (31.12): this used to look for a button named "Enter the arena",
+  // which hasn't existed since the mobile arcade menu redesign (the home
+  // button is #play-button, labeled "PLAY") — this selector never matched,
+  // so run3DFlow/run2DFlow were throwing a timeout on their very first
+  // step the whole time.
+  await page.locator('#play-button').click();
   await page.getByRole('button', { name: /Start a training fight/ }).click();
   await page.waitForSelector('#fighters-grid .fighter-card');
   await page.locator('#fighter-confirm').click();
 
-  // Inspector check: the arena-select screen must offer all 12 built
-  // arenas, and picking a non-default one must carry through into the match
-  // (its name is unique per arena so this also proves arena selection is
-  // wired). Picks by position (not a hardcoded id) so it never goes stale
-  // when arenas are added, removed or renamed.
+  // Inspector check: the arena-select screen must offer at least one arena,
+  // and picking a non-default one must carry through into the match (its
+  // name is unique per arena so this also proves arena selection is wired).
+  // Picks by position (not a hardcoded id) so it never goes stale when
+  // arenas are added, removed or renamed.
+  //
+  // This used to require >=12 (the full arenaThemes.ts roster). Since
+  // 31.12's test-team scoping (main.ts's TEST_TEAM_MODE), the real build
+  // intentionally offers only the 5 chosen arenas during this phase, so the
+  // check only confirms the screen isn't empty; flip TEST_TEAM_MODE off (or
+  // bump this back up) once the full roster ships again.
   await page.waitForSelector('#arena-menu:not(.hidden)');
   await page.waitForSelector('#arenas-grid .arena-card');
   const arenaCards = page.locator('#arenas-grid .arena-card');
   const arenaCount = await arenaCards.count();
-  if (arenaCount < 12) throw new Error(`Expected at least 12 selectable arenas, got ${arenaCount}`);
-  await arenaCards.nth(1).click(); // second arena in display order - not the default
+  if (arenaCount < 1) throw new Error(`Expected at least 1 selectable arena, got ${arenaCount}`);
+  await arenaCards.nth(Math.min(1, arenaCount - 1)).click(); // a non-default arena when more than one exists
   await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
@@ -138,7 +149,7 @@ async function run3DFlow(page) {
 
 async function run2DFlow(page) {
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /Enter the arena/ }).click();
+  await page.locator('#play-button').click();
   await page.waitForSelector('.mode-card[data-mode="2d"]');
   await page.locator('.mode-card[data-mode="2d"]').click();
   await page.locator('#launch-button').click();
@@ -150,8 +161,12 @@ async function run2DFlow(page) {
   await page.waitForSelector('#arena-menu:not(.hidden)');
   // Picks a different arena than the 3D flow (by position, not a hardcoded
   // id) so both flows exercise distinct arenas without depending on any
-  // specific arena id continuing to exist.
-  await page.locator('#arenas-grid .arena-card').nth(5).click();
+  // specific arena id continuing to exist. Index 5 assumed >=6 arenas were
+  // always offered; under 31.12's test-team scoping (5 arenas) that no
+  // longer holds, so fall back to the last card when there are fewer.
+  const arena2dCards = page.locator('#arenas-grid .arena-card');
+  const arena2dCount = await arena2dCards.count();
+  await arena2dCards.nth(Math.min(5, arena2dCount - 1)).click();
   await page.locator('#arena-confirm').click();
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);

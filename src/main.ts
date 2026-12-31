@@ -556,9 +556,15 @@ function openFighterSelect() {
     const first = grid.querySelector(`[data-fighter-id="${selectedFighter}"]`);
     first?.classList.add('selected');
   }
+  // Fixed (31.12, real-device test): this used to always say "15 pilot
+  // fighters ... share a training model with different ID colors" — stale
+  // from before each FK01-FK15 pilot got its own real rigged Mixamo model
+  // (see fighters.ts), and wrong on the count once test-team scoping
+  // narrowed the roster. Only the training rival (fighters.ts's
+  // createRival) is still the plain capsule dummy by design.
   $('fighter-note').textContent = selectedMode === '2d'
     ? 'Pick two fighters for your team (up to 2).'
-    : '15 pilot fighters available. For now they share a training model with different ID colors.';
+    : `${pilotFighters.length} pilot fighters available, each with their own character model.`;
   announce(MENU_LINES.fighters);
   navigateTo('fighters');
 }
