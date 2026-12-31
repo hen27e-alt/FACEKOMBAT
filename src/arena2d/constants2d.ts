@@ -14,8 +14,11 @@ export const ATTACK_DAMAGE_2D = 16;
 export const ATTACK_COOLDOWN_2D = 0.5;
 export const STUN_ON_HIT_2D = 0.3;
 export const STUN_ON_BLOCKED_HIT_2D = 0.42;
-export const KNOCKBACK_2D = 5;
-export const KNOCKBACK_DECAY_2D = 7;
+// Bumped 31.12 (per the user's own design brief — "strong, exaggerated
+// arcade-style knockback") from 5/7 to hit noticeably harder and carry
+// further before the decay reels it back in.
+export const KNOCKBACK_2D = 8;
+export const KNOCKBACK_DECAY_2D = 5.5;
 
 export const TAG_COOLDOWN_2D = 3;
 export const BENCH_OFFSET_2D = 1.6; // how far behind the active fighter the benched teammate stands

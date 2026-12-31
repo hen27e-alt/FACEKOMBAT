@@ -7,6 +7,7 @@ import { MOVE_SPEED_2D, STAGE_HALF_WIDTH } from './arena2d/constants2d';
 import { loadProfile, getFighterProgress, saveProfile } from './progression/store';
 import { computeStatMultipliers, matchCurrencyReward } from './progression/economy';
 import { DEFAULT_ARENA_ID } from './arena/arenaThemes';
+import { createLiveCombatVFX } from './arena/combat-vfx-live';
 
 let engine: Engine | null = null;
 let scene: import('@babylonjs/core').Scene | null = null;
@@ -78,12 +79,23 @@ export function startArena2D(
   hud.dashButton?.classList.add('hidden');
   hud.specialButton?.classList.add('hidden');
 
+  // Real procedural sound + DOM-level juice (floating damage numbers, a
+  // screen-shake that targets #game-screen via CSS — no Babylon-camera
+  // dependency, so it works the same for this orthographic 2D stage as it
+  // does for 3D's free camera). Same module 3D mode already uses
+  // (world.ts), added here per the user's own request for hitstop + screen
+  // shake on every hit.
+  const vfx = createLiveCombatVFX({
+    screenShake: profile.settings.screenShake,
+    reduceFlashing: profile.settings.reduceFlashing,
+  });
+
   const combat = createCombat2D(built.playerFighter, built.rivalFighter, playerMaxHealth, rivalMaxHealth, hud, signal, stats, (won) => {
     const reward = matchCurrencyReward(won);
     profile.currency += reward;
     saveProfile(profile);
     return `(+${reward} coins)`;
-  });
+  }, vfx);
 
   // Horizontal movement: reuse the same joystick input as 3D mode, reading
   // only its X axis (classic 2D fighting-game plane movement).
@@ -94,20 +106,32 @@ export function startArena2D(
     updateOrthoBounds(built.camera, activeEngine);
   }, { signal });
 
+  // Hitstop: same pattern as 3D mode's startArena (world.ts) — a brief
+  // total freeze of movement/combat updates on every real hit, requested by
+  // combat2d.ts and read once per frame here, so an impact reads as a real
+  // stop-motion punch instead of damage just silently ticking down.
+  let hitstopTimer = 0;
+
   activeEngine.runRenderLoop(() => {
     if (!scene || scene.isDisposed) return;
     const dt = Math.min(activeEngine.getDeltaTime() / 1000, 0.05);
 
-    const player = built.playerFighter;
-    const canMove = player.stun <= 0 && player.attackAnimation <= 0;
-    const isMoving = canMove && Math.abs(moveInput.x) > 0.05;
-    if (isMoving) {
-      const nextX = player.mesh.position.x + moveInput.x * MOVE_SPEED_2D * dt;
-      player.mesh.position.x = Math.max(-STAGE_HALF_WIDTH, Math.min(STAGE_HALF_WIDTH, nextX));
-    }
-    player.handle.setMoving(isMoving);
+    if (hitstopTimer > 0) {
+      hitstopTimer = Math.max(0, hitstopTimer - dt);
+    } else {
+      const player = built.playerFighter;
+      const canMove = player.stun <= 0 && player.attackAnimation <= 0;
+      const isMoving = canMove && Math.abs(moveInput.x) > 0.05;
+      if (isMoving) {
+        const nextX = player.mesh.position.x + moveInput.x * MOVE_SPEED_2D * dt;
+        player.mesh.position.x = Math.max(-STAGE_HALF_WIDTH, Math.min(STAGE_HALF_WIDTH, nextX));
+      }
+      player.handle.setMoving(isMoving);
 
-    combat.update(dt);
+      combat.update(dt);
+      const hitstop = combat.takeHitstop();
+      if (hitstop > 0) hitstopTimer = hitstop;
+    }
     scene.render();
   });
 

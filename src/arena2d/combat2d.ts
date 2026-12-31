@@ -1,6 +1,8 @@
-import { Color3 } from '@babylonjs/core';
+import { Color3, Vector3 } from '@babylonjs/core';
 import type { HudElements } from '../arena/hud';
 import { setCombatStatus, updateHealth } from '../arena/hud';
+import type { CombatVFX } from '../arena/combat-vfx';
+import { createNoopCombatVFX } from '../arena/combat-vfx';
 import type { Fighter2D } from './scene2d';
 import { FACING_ROTATION_Y } from './scene2d';
 import {
@@ -9,6 +11,14 @@ import {
   JUMP_SPEED_2D, KNOCKBACK_2D, KNOCKBACK_DECAY_2D,
   STAGE_HALF_WIDTH, STUN_ON_BLOCKED_HIT_2D, STUN_ON_HIT_2D,
 } from './constants2d';
+
+// The VFX layer (arena/combat-vfx-live.ts) is DOM/audio-only (it shakes
+// #game-screen via a CSS class and plays procedural sound) — it has no
+// Babylon-camera dependency at all, so it's equally valid for this
+// orthographic 2D stage as it is for 3D's free camera. Position args are
+// accepted for API-compatibility with 3D's callsites but unused by that
+// implementation; a shared zero vector is fine to pass from here.
+const VFX_POSITION = Vector3.Zero();
 
 export interface PlayerStatMultipliers {
   damageMultiplier: number;
@@ -66,11 +76,17 @@ export function createCombat2D(
   // Called once when a round ends; may return a short status suffix (e.g. a
   // currency-earned line) to append to the result text.
   onRoundEnd?: (won: boolean) => string | void,
+  vfx: CombatVFX = createNoopCombatVFX(),
 ) {
   let roundOver = false;
   let blocking = false;
   let rivalState: RivalState = 'approach';
   let rivalStateTimer = 0;
+  // Hitstop: a brief total freeze on every real hit (requested amount is
+  // read and cleared once per frame by world2d.ts's takeHitstop(), exactly
+  // like 3D mode's combat.ts already does) — makes a connecting hit read as
+  // a real impact instead of damage just silently ticking down.
+  let hitstopRequest = 0;
 
   const refreshHud = () => {
     updateHealth(hud, Math.max(0, player.health), Math.max(0, rival.health), playerMaxHealth, rivalMaxHealth);
@@ -160,6 +176,10 @@ export function createCombat2D(
         applyKnockbackAndStun(rival, player.mesh.position.x, STUN_ON_HIT_2D);
         rival.hitFlash = 0.16;
         rival.handle.playHit();
+        hitstopRequest = Math.max(hitstopRequest, 0.08);
+        vfx.playHitSparks(VFX_POSITION, dmg >= 15 ? 1.3 : 1);
+        vfx.spawnDamageNumber(VFX_POSITION, dmg, false);
+        vfx.shakeCamera(dmg >= 15 ? 0.6 : 0.32);
         setCombatStatus(hud, `Hit! ${dmg} dmg`);
         if (rival.health === 0) finish(true);
       }
@@ -171,7 +191,14 @@ export function createCombat2D(
       const distance = Math.abs(player.mesh.position.x - rival.mesh.position.x);
       if (rivalState === 'approach') {
         if (distance > 2.2) {
-          rival.mesh.position.x += rival.facing * -2.6 * dt;
+          // Fixed (31.12, real-bug found via automated play-test): this had
+          // an extra, inverted sign (`facing * -2.6`) that sent the rival
+          // walking AWAY from the player every match — distance only ever
+          // grew, so the rival never reached attack range and the fight
+          // could never actually progress. `facing` already points toward
+          // the player this frame (set just above), so moving along it
+          // at a plain positive speed is correct.
+          rival.mesh.position.x += rival.facing * 2.6 * dt;
           rival.handle.setMoving(true);
         } else {
           rival.handle.setMoving(false);
@@ -184,6 +211,7 @@ export function createCombat2D(
         rivalStateTimer = 0.18;
         if (hitLands(rival, player)) {
           if (playerBlocking) {
+            vfx.playBlockFlash(VFX_POSITION);
             setCombatStatus(hud, 'Blocked!');
           } else {
             const dmg = Math.round(10 * playerStats.incomingDamageMultiplier);
@@ -191,6 +219,10 @@ export function createCombat2D(
             applyKnockbackAndStun(player, rival.mesh.position.x, STUN_ON_BLOCKED_HIT_2D);
             player.hitFlash = 0.2;
             player.handle.playHit();
+            hitstopRequest = Math.max(hitstopRequest, 0.08);
+            vfx.playHitSparks(VFX_POSITION);
+            vfx.spawnDamageNumber(VFX_POSITION, dmg, false);
+            vfx.shakeCamera(0.4);
             setCombatStatus(hud, `Took ${dmg} dmg`);
             if (player.health === 0) finish(false);
           }
@@ -224,11 +256,18 @@ export function createCombat2D(
     fighter.handle.setMoving(false);
   }
 
+  function takeHitstop(): number {
+    const value = hitstopRequest;
+    hitstopRequest = 0;
+    return value;
+  }
+
   function reset() {
     roundOver = false;
     blocking = false;
     rivalState = 'approach';
     rivalStateTimer = 0;
+    hitstopRequest = 0;
     resetFighter(player, -3, playerMaxHealth);
     resetFighter(rival, 3, rivalMaxHealth);
     hud.blockButton.classList.remove('active');
@@ -242,5 +281,5 @@ export function createCombat2D(
 
   hud.restartButton?.addEventListener('click', reset, { signal });
 
-  return { update };
+  return { update, takeHitstop };
 }
