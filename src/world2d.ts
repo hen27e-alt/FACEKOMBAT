@@ -1,7 +1,6 @@
 import { Engine } from '@babylonjs/core';
 import { createArena2DScene } from './arena2d/scene2d';
 import { createCombat2D } from './arena2d/combat2d';
-import type { Team2D } from './arena2d/combat2d';
 import { getHudElements } from './arena/hud';
 import { createJoystick } from './arena/controls';
 import { MOVE_SPEED_2D, STAGE_HALF_WIDTH } from './arena2d/constants2d';
@@ -23,9 +22,17 @@ export function stopArena2D() {
   engine = null;
 }
 
-/** Starts a 2D Classic 2v2 round: teamA is the player's duo, teamB is the AI-controlled rival duo. */
+/**
+ * Starts a 2D Classic 1v1 round: playerFighterId vs an AI-controlled
+ * rivalFighterId.
+ *
+ * Changed (31.12, per the user's own request): this used to be a 2v2
+ * tag-team format (teamA/teamB duos, a bench partner each, Tag/Assist
+ * buttons) — real-device testing found that confusing ("I control 2, not
+ * 1"), and the user asked for a plain classic 1v1 arcade fight instead.
+ */
 export function startArena2D(
-  canvas: HTMLCanvasElement, teamA: [string, string], teamB: [string, string],
+  canvas: HTMLCanvasElement, playerFighterId: string, rivalFighterId: string,
   arenaId: string = DEFAULT_ARENA_ID,
 ) {
   stopArena2D();
@@ -37,16 +44,14 @@ export function startArena2D(
   const activeEngine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
   engine = activeEngine;
 
-  // Purchased upgrades affect the whole team: use the lead fighter's
-  // progress for both team members this round (keeps the shop simple — one
-  // upgrade track per fighter you've leveled, not per-slot).
   const profile = loadProfile();
-  const progress = getFighterProgress(profile, teamA[0]);
+  const progress = getFighterProgress(profile, playerFighterId);
   const stats = computeStatMultipliers(progress);
   const playerMaxHealth = 100 + stats.healthBonus;
+  const rivalMaxHealth = 100;
 
-  const customPhoto = (teamA[0] === 'CUSTOM' || teamA[1] === 'CUSTOM') ? profile.customFighter?.photoDataUrl : undefined;
-  const built = createArena2DScene(activeEngine, teamA, teamB, playerMaxHealth, customPhoto, arenaId);
+  const customPhoto = playerFighterId === 'CUSTOM' ? profile.customFighter?.photoDataUrl : undefined;
+  const built = createArena2DScene(activeEngine, playerFighterId, rivalFighterId, playerMaxHealth, customPhoto, arenaId);
   scene = built.scene;
 
   const hud = getHudElements();
@@ -54,21 +59,16 @@ export function startArena2D(
     stopArena2D();
     throw new Error('Arena controls are missing from index.html');
   }
-  hud.interactButton?.classList.add('hidden'); // hospital props are 3D-mode only
-  hud.tagButton?.classList.remove('hidden');
-  hud.assistButton?.classList.remove('hidden');
-  const benchRow = document.getElementById('bench-row');
-  benchRow?.classList.remove('hidden');
+  // Fixed (31.12): interact (3D props) and dash/special (3D-only moves,
+  // never wired by combat2d.ts) used to stay visible and tappable but
+  // completely dead during a 2D match. Tag/assist/bench-row are no longer
+  // unhidden at all now that 2D is a plain 1v1 (left at their default
+  // "hidden" from index.html).
+  hud.interactButton?.classList.add('hidden');
+  hud.dashButton?.classList.add('hidden');
+  hud.specialButton?.classList.add('hidden');
 
-  const playerTeam: Team2D = {
-    active: built.playerActive, bench: built.playerBench, tagCooldown: 0, assistCooldown: 0,
-    baseHealth: playerMaxHealth,
-  };
-  const rivalTeam: Team2D = {
-    active: built.rivalActive, bench: built.rivalBench, tagCooldown: 0, assistCooldown: 0, baseHealth: 100,
-  };
-
-  const combat = createCombat2D(playerTeam, rivalTeam, hud, signal, stats, (won) => {
+  const combat = createCombat2D(built.playerFighter, built.rivalFighter, playerMaxHealth, rivalMaxHealth, hud, signal, stats, (won) => {
     const reward = matchCurrencyReward(won);
     profile.currency += reward;
     saveProfile(profile);
@@ -85,7 +85,7 @@ export function startArena2D(
     if (!scene || scene.isDisposed) return;
     const dt = Math.min(activeEngine.getDeltaTime() / 1000, 0.05);
 
-    const player = playerTeam.active;
+    const player = built.playerFighter;
     const canMove = player.stun <= 0 && player.attackAnimation <= 0;
     if (canMove && Math.abs(moveInput.x) > 0.05) {
       const nextX = player.mesh.position.x + moveInput.x * MOVE_SPEED_2D * dt;

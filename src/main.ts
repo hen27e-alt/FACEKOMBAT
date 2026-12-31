@@ -64,7 +64,6 @@ const game = $('game-screen');
 const rotate = $('rotate-overlay');
 let selectedMode = '3d';
 let selectedFighter = pilotFighters[0]?.id ?? 'FK01';
-let selectedTeam: string[] = [];
 let selectedArena = selectableArenas.some(arena => arena.id === DEFAULT_ARENA_ID)
   ? DEFAULT_ARENA_ID
   : (selectableArenas[0]?.id ?? DEFAULT_ARENA_ID);
@@ -79,13 +78,11 @@ function getSelectableFighters(): Fighter[] {
   return profile.customFighter ? [...pilotFighters, CUSTOM_FIGHTER] : pilotFighters;
 }
 
-function pickRivalDuo(exclude: string[]): [string, string] {
+function pickRival(exclude: string[]): string {
   // Never picks CUSTOM — the AI rival shouldn't randomly wear the player's
   // own face.
   const pool = pilotFighters.map(f => f.id).filter(id => !exclude.includes(id));
-  const a = pool[Math.floor(Math.random() * pool.length)] ?? 'FK02';
-  const b = pool.filter(id => id !== a)[Math.floor(Math.random() * (pool.length - 1))] ?? 'FK03';
-  return [a, b];
+  return pool[Math.floor(Math.random() * pool.length)] ?? 'FK02';
 }
 
 type Screen = 'main' | 'modes' | 'fighters' | 'arenas' | 'game' | 'upgrades' | 'custom' | 'settings' | 'missions' | 'profile';
@@ -145,12 +142,11 @@ function show(screen: Screen) {
     // doesn't have (scene2d.ts's camera never rotates).
     const modeLabel = $('hud-mode-label');
     const hudHint = $('hud-hint');
-    if (modeLabel) modeLabel.textContent = selectedMode === '2d' ? 'Training fight · 2D CLASSIC 2v2' : 'Training fight · 3D FREE ROAM';
-    if (hudHint) hudHint.textContent = selectedMode === '2d' ? 'Move on the left · tag/assist bring in your partner' : 'Drag on the right to rotate the camera · move on the left';
+    if (modeLabel) modeLabel.textContent = selectedMode === '2d' ? 'Training fight · 2D CLASSIC' : 'Training fight · 3D FREE ROAM';
+    if (hudHint) hudHint.textContent = selectedMode === '2d' ? 'Move on the left to fight' : 'Drag on the right to rotate the camera · move on the left';
     if (selectedMode === '2d') {
-      const teamA: [string, string] = [selectedTeam[0] ?? selectedFighter, selectedTeam[1] ?? pickRivalDuo([selectedFighter])[0]];
-      const teamB = pickRivalDuo(teamA);
-      startArena2D($('game-canvas') as HTMLCanvasElement, teamA, teamB, selectedArena);
+      const rivalFighter = pickRival([selectedFighter]);
+      startArena2D($('game-canvas') as HTMLCanvasElement, selectedFighter, rivalFighter, selectedArena);
     } else {
       startArena($('game-canvas') as HTMLCanvasElement, selectedFighter, selectedArena);
     }
@@ -210,19 +206,12 @@ function renderFighters() {
       card.append(badge);
     }
     card.addEventListener('click', () => {
-      if (selectedMode === '2d') {
-        if (selectedTeam.includes(fighter.id)) {
-          selectedTeam = selectedTeam.filter(id => id !== fighter.id);
-          card.classList.remove('selected');
-        } else if (selectedTeam.length < 2) {
-          selectedTeam.push(fighter.id);
-          card.classList.add('selected');
-        }
-      } else {
-        selectedFighter = fighter.id;
-        grid.querySelectorAll('.fighter-card').forEach(item => item.classList.remove('selected'));
-        card.classList.add('selected');
-      }
+      // 2D is a plain 1v1 now (changed 31.12, per the user's own request —
+      // it used to let you pick 2 fighters for a 2v2 tag-team), so fighter
+      // selection works exactly the same for both modes: one pick.
+      selectedFighter = fighter.id;
+      grid.querySelectorAll('.fighter-card').forEach(item => item.classList.remove('selected'));
+      card.classList.add('selected');
     });
     grid.append(card);
   });
@@ -558,22 +547,20 @@ refreshCurrencyPill();
 $('play-button').addEventListener('click', () => { announce(MENU_LINES.play); navigateTo('modes'); });
 $('back-button').addEventListener('click', () => goBack());
 function openFighterSelect() {
-  selectedTeam = [];
+  // 2D is a plain 1v1 now (see the fighter-card click handler above), so
+  // selection works the same for both modes: highlight whichever fighter
+  // is already selected.
   document.querySelectorAll('#fighters-grid .fighter-card').forEach(item => item.classList.remove('selected'));
-  if (selectedMode === '3d') {
-    const grid = $('fighters-grid');
-    const first = grid.querySelector(`[data-fighter-id="${selectedFighter}"]`);
-    first?.classList.add('selected');
-  }
+  const grid = $('fighters-grid');
+  const first = grid.querySelector(`[data-fighter-id="${selectedFighter}"]`);
+  first?.classList.add('selected');
   // Fixed (31.12, real-device test): this used to always say "15 pilot
   // fighters ... share a training model with different ID colors" — stale
   // from before each FK01-FK15 pilot got its own real rigged Mixamo model
   // (see fighters.ts), and wrong on the count once test-team scoping
   // narrowed the roster. Only the training rival (fighters.ts's
   // createRival) is still the plain capsule dummy by design.
-  $('fighter-note').textContent = selectedMode === '2d'
-    ? 'Pick two fighters for your team (up to 2).'
-    : `${pilotFighters.length} pilot fighters available, each with their own character model.`;
+  $('fighter-note').textContent = `${pilotFighters.length} pilot fighters available, each with their own character model.`;
   announce(MENU_LINES.fighters);
   navigateTo('fighters');
 }
@@ -605,7 +592,7 @@ document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button => {
     document.querySelectorAll('.mode-card').forEach(item => item.classList.remove('selected'));
     button.classList.add('selected');
     selectedMode = button.dataset.mode || '3d';
-    $('launch-button').textContent = selectedMode === '2d' ? 'Continue to team select →' : 'Continue to fighter select →';
+    $('launch-button').textContent = 'Continue to fighter select →';
   });
 });
 window.addEventListener('resize', updateOrientation);

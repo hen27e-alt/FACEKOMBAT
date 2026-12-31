@@ -110,9 +110,14 @@ export function startArena(canvas: HTMLCanvasElement, fighterId = 'FK01', arenaI
     stopArena();
     throw new Error('Arena controls are missing from index.html');
   }
-  hud.tagButton?.classList.add('hidden'); // tag + assist are 2D-mode only
+  hud.tagButton?.classList.add('hidden'); // tag + assist are unused now (2D dropped its tag-team mechanic; see world2d.ts)
   hud.assistButton?.classList.add('hidden');
   document.getElementById('bench-row')?.classList.add('hidden');
+  // Fixed (31.12): world2d.ts now hides dash/special for its own matches
+  // (they were previously visible but dead there); re-show them here so a
+  // 3D match started right after a 2D one doesn't inherit that hidden state.
+  hud.dashButton?.classList.remove('hidden');
+  hud.specialButton?.classList.remove('hidden');
 
   const moveInput = createJoystick(hud, signal);
   bindCameraLook(canvas, camera, signal);

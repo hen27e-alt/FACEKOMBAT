@@ -43,14 +43,22 @@ function createFighter2D(
 }
 
 /**
- * Builds the flat side-view stage and the 4 fighters (2 per team, on a
- * shared X line). `playerMaxHealth` lets the player's own purchased
- * "vitality" upgrades raise their team's max health above the rival's 100.
+ * Builds the flat side-view stage and the 2 fighters (one each, on a shared
+ * X line) for a classic 1v1 round. `playerMaxHealth` lets the player's own
+ * purchased "vitality" upgrades raise their max health above the rival's
+ * 100.
+ *
+ * Changed (31.12, per the user's own request): 2D mode used to be a 2v2
+ * tag-team format (each side had a bench partner that followed the active
+ * fighter and could be tagged in) — real-device testing found this
+ * confusing ("I control 2, not 1"), and the user asked for a plain classic
+ * 1v1 arcade fight instead. See docs/DESIGN_NOTES.md for the removed
+ * tag/assist mechanic if it's ever wanted back.
  */
 export function createArena2DScene(
   engine: Engine,
-  teamA: [string, string],
-  teamB: [string, string],
+  playerFighterId: string,
+  rivalFighterId: string,
   playerMaxHealth = 100,
   playerCustomPhotoDataUrl?: string,
   arenaId: string = DEFAULT_ARENA_ID,
@@ -77,28 +85,11 @@ export function createArena2DScene(
   floorMaterial.diffuseColor = theme.floor.scale(0.35); // darker than the 3D floor so fighters stay readable
   floor.material = floorMaterial;
 
-  const playerActive = createFighter2D(
-    scene, teamA[0], -3, FIGHTER_PALETTE[teamA[0]] ?? new Color3(0.8, 0.2, 0.3), playerMaxHealth,
+  const playerFighter = createFighter2D(
+    scene, playerFighterId, -3, FIGHTER_PALETTE[playerFighterId] ?? new Color3(0.8, 0.2, 0.3), playerMaxHealth,
     playerCustomPhotoDataUrl,
   );
-  const playerBench = createFighter2D(
-    scene, teamA[1], -4.6, FIGHTER_PALETTE[teamA[1]] ?? new Color3(0.8, 0.5, 0.3), playerMaxHealth,
-    playerCustomPhotoDataUrl,
-  );
-  const rivalActive = createFighter2D(scene, teamB[0], 3, FIGHTER_PALETTE[teamB[0]] ?? new Color3(0.2, 0.3, 0.8));
-  const rivalBench = createFighter2D(scene, teamB[1], 4.6, FIGHTER_PALETTE[teamB[1]] ?? new Color3(0.3, 0.5, 0.8));
-  playerBench.mesh.scaling.setAll(0.82);
-  rivalBench.mesh.scaling.setAll(0.82);
-  // Fixed (31.12, real-device test): the bench partner mirrors the active
-  // fighter's every movement 1:1 (see combat2d.ts's updateTeamPhysics call,
-  // a fixed trailing offset) so it stays in formation, ready to tag in.
-  // With only an 18% size difference between them, that made it look like
-  // the joystick was moving two fully-controlled characters at once
-  // ("I control 2, not 1"). Dimming the bench fighter is a much stronger,
-  // more standard "this one isn't who you're playing" signal, without
-  // touching the tag-team following behavior itself.
-  playerBench.material.alpha = 0.5;
-  rivalBench.material.alpha = 0.5;
+  const rivalFighter = createFighter2D(scene, rivalFighterId, 3, FIGHTER_PALETTE[rivalFighterId] ?? new Color3(0.2, 0.3, 0.8));
 
-  return { scene, camera, playerActive, playerBench, rivalActive, rivalBench };
+  return { scene, camera, playerFighter, rivalFighter };
 }

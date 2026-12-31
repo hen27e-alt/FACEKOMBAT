@@ -154,9 +154,12 @@ async function run2DFlow(page) {
   await page.locator('.mode-card[data-mode="2d"]').click();
   await page.locator('#launch-button').click();
   await page.waitForSelector('#fighters-grid .fighter-card');
+  // Changed (31.12, per the user's own request): 2D dropped its 2v2
+  // tag-team format for a plain classic 1v1 (real-device testing found the
+  // bench partner confusing: "I control 2, not 1"), so fighter select here
+  // is a single pick now, same as 3D.
   const cards = page.locator('#fighters-grid .fighter-card');
   await cards.nth(0).click();
-  await cards.nth(1).click();
   await page.locator('#fighter-confirm').click();
   await page.waitForSelector('#arena-menu:not(.hidden)');
   // Picks a different arena than the 3D flow (by position, not a hardcoded
@@ -171,22 +174,19 @@ async function run2DFlow(page) {
   await page.waitForSelector('#game-canvas');
   await page.waitForTimeout(1800);
 
-  // Inspector check: 2D mode must show the 2v2-only HUD elements, and hide the
-  // 3D-only hospital-prop interact button.
+  // Inspector check: 2D mode must hide every 3D-only HUD element (hospital
+  // props, dash, special) and the now-removed 2v2 tag-team elements.
   await assertHidden(page, '#interact-button', '2D mode interact-button');
-  await assertVisible(page, '#tag-button', '2D mode tag-button');
-  await assertVisible(page, '#bench-row', '2D mode bench-row');
+  await assertHidden(page, '#dash-button', '2D mode dash-button');
+  await assertHidden(page, '#special-button', '2D mode special-button');
+  await assertHidden(page, '#tag-button', '2D mode tag-button');
+  await assertHidden(page, '#bench-row', '2D mode bench-row');
 
   for (let i = 0; i < 3; i++) {
     await page.locator('#attack-button').click();
     await page.waitForTimeout(650);
   }
   await page.locator('#jump-button').click();
-  await page.waitForTimeout(900);
-  await page.locator('#tag-button').click();
-  await page.waitForTimeout(900);
-  await assertVisible(page, '#assist-button', '2D mode assist-button');
-  await page.locator('#assist-button').click();
   await page.waitForTimeout(900);
   await page.locator('#attack-button').click();
   await page.waitForTimeout(1200);
