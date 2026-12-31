@@ -70,12 +70,15 @@ export function startArena2D(
     stopArena2D();
     throw new Error('Arena controls are missing from index.html');
   }
-  // Fixed (31.12): interact (3D props) and dash/special (3D-only moves,
-  // never wired by combat2d.ts) used to stay visible and tappable but
-  // completely dead during a 2D match. Tag/assist/bench-row are no longer
-  // unhidden at all now that 2D is a plain 1v1 (left at their default
-  // "hidden" from index.html).
-  hud.interactButton?.classList.add('hidden');
+  // Fixed (31.12): dash/special (3D-only moves, never wired by
+  // combat2d.ts) used to stay visible and tappable but completely dead
+  // during a 2D match. Tag/assist/bench-row are no longer unhidden at all
+  // now that 2D is a plain 1v1 (left at their default "hidden" from
+  // index.html). Interact IS now wired for 2D's own throwable prop (see
+  // createProp2D/props2d.ts) — shown and relabeled for this mode rather
+  // than left hidden like the true 3D-only buttons above.
+  hud.interactButton?.classList.remove('hidden');
+  if (hud.interactButton) hud.interactButton.textContent = 'Pick up';
   hud.dashButton?.classList.add('hidden');
   hud.specialButton?.classList.add('hidden');
 
@@ -95,7 +98,7 @@ export function startArena2D(
     profile.currency += reward;
     saveProfile(profile);
     return `(+${reward} coins)`;
-  }, vfx);
+  }, vfx, built.prop);
 
   // Horizontal movement: reuse the same joystick input as 3D mode, reading
   // only its X axis (classic 2D fighting-game plane movement).
@@ -131,6 +134,10 @@ export function startArena2D(
       combat.update(dt);
       const hitstop = combat.takeHitstop();
       if (hitstop > 0) hitstopTimer = hitstop;
+
+      if (hud.interactButton) {
+        hud.interactButton.textContent = built.prop.state === 'held' ? 'Throw' : 'Pick up';
+      }
     }
     scene.render();
   });

@@ -12,6 +12,10 @@ import {
   STAGE_HALF_WIDTH, STUN_ON_BLOCKED_HIT_2D, STUN_ON_HIT_2D,
 } from './constants2d';
 import { triggerXRayBurst, triggerXRayFlash } from './xray2d';
+import {
+  PROP_HIT_DAMAGE_2D, PROP_HIT_KNOCKBACK_2D, PROP_HIT_STUN_2D,
+  resetProp2D, tryPickUpOrThrow2D, updateProp2D, type Prop2D,
+} from './props2d';
 
 // The VFX layer (arena/combat-vfx-live.ts) is DOM/audio-only (it shakes
 // #game-screen via a CSS class and plays procedural sound) — it has no
@@ -78,6 +82,7 @@ export function createCombat2D(
   // currency-earned line) to append to the result text.
   onRoundEnd?: (won: boolean) => string | void,
   vfx: CombatVFX = createNoopCombatVFX(),
+  prop?: Prop2D,
 ) {
   let roundOver = false;
   let blocking = false;
@@ -128,6 +133,16 @@ export function createCombat2D(
     if (!player.grounded || roundOver) return;
     player.grounded = false;
     player.verticalVelocity = JUMP_SPEED_2D;
+  }, { signal });
+
+  // Interactive throwable object (per the design brief): one button picks
+  // up an idle, in-reach prop, and — pressed again while holding it —
+  // throws it at the rival. world2d.ts shows/labels this button for 2D.
+  hud.interactButton?.addEventListener('click', () => {
+    if (roundOver || !prop) return;
+    const result = tryPickUpOrThrow2D(prop, player);
+    if (result === 'picked_up') setCombatStatus(hud, 'Picked up!');
+    else if (result === 'thrown') setCombatStatus(hud, 'Thrown!');
   }, { signal });
 
   function updateFighterPhysics(dt: number, fighter: Fighter2D) {
@@ -250,6 +265,25 @@ export function createCombat2D(
       }
     }
 
+    if (prop) {
+      updateProp2D(prop, dt, player, rival, (target, impulseX) => {
+        const isCrit = Math.random() < CRIT_CHANCE_2D;
+        const dmg = Math.round(PROP_HIT_DAMAGE_2D * (isCrit ? CRIT_DAMAGE_MULTIPLIER_2D : 1));
+        target.health = Math.max(0, target.health - dmg);
+        target.knockback = impulseX * PROP_HIT_KNOCKBACK_2D;
+        target.stun = Math.max(target.stun, PROP_HIT_STUN_2D);
+        target.hitFlash = 0.2;
+        target.handle.playHit();
+        hitstopRequest = Math.max(hitstopRequest, isCrit ? 0.14 : 0.1);
+        vfx.playHitSparks(VFX_POSITION, isCrit ? 1.3 : 1.1);
+        vfx.spawnDamageNumber(VFX_POSITION, dmg, isCrit);
+        vfx.shakeCamera(isCrit ? 0.75 : 0.5);
+        if (isCrit) { triggerXRayFlash(); triggerXRayBurst(target.mesh.getScene(), target.mesh.position.clone()); }
+        setCombatStatus(hud, target === player ? `Hit by thrown object! ${dmg} dmg` : `Prop hit! ${dmg} dmg`);
+        if (target.health === 0) finish(target !== player);
+      });
+    }
+
     refreshHud();
     return true;
   }
@@ -285,6 +319,7 @@ export function createCombat2D(
     hitstopRequest = 0;
     resetFighter(player, -3, playerMaxHealth);
     resetFighter(rival, 3, rivalMaxHealth);
+    if (prop) resetProp2D(prop);
     hud.blockButton.classList.remove('active');
     hud.resultOverlay?.classList.add('hidden');
     hud.attackButton.disabled = false;

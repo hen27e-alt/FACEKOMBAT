@@ -6,6 +6,7 @@ import { createFighter } from '../arena/fighters';
 import { GROUND_Y_2D, STAGE_HALF_WIDTH } from './constants2d';
 import { DEFAULT_ARENA_ID, getArenaTheme } from '../arena/arenaThemes';
 import { addAccentLight, dressArena } from '../arena/arenaDressing';
+import { createProp2D } from './props2d';
 
 /**
  * Recomputes the orthographic camera's visible width/height from the
@@ -148,5 +149,9 @@ export function createArena2DScene(
   const playerFighter = createFighter2D(scene, playerFighterId, -3, playerMaxHealth, playerCustomPhotoDataUrl);
   const rivalFighter = createFighter2D(scene, rivalFighterId, 3);
 
-  return { scene, camera, playerFighter, rivalFighter };
+  // Interactive throwable object (per the design brief), placed between the
+  // two fighters' starting spots.
+  const prop = createProp2D(scene);
+
+  return { scene, camera, playerFighter, rivalFighter, prop };
 }
