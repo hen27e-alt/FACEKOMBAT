@@ -126,7 +126,17 @@ function createCapsuleFighter(scene: Scene, name: string, color: Color3): Fighte
  */
 async function loadGltfVisual(scene: Scene, fileName: string) {
   await ensureGltfLoader();
-  const result = await SceneLoader.ImportMeshAsync('', '/models/fighters/', fileName, scene);
+  // Fixed (31.12, real-device test): this used to hardcode the absolute
+  // path '/models/fighters/', which only resolves correctly when the app is
+  // served from its host's domain root. Any build served from a subpath
+  // (e.g. the Claude-artifact mobile-test build, built with --base=./) has
+  // its real model files at a different path, so every glb fetch 404'd and
+  // silently fell back to the placeholder capsule (createRealModelFighter's
+  // .catch() below) — every fighter showed as a plain colored capsule.
+  // import.meta.env.BASE_URL always matches the base this build was made
+  // with, so this now works from the domain root AND from any subpath.
+  const modelsBase = `${import.meta.env.BASE_URL}models/fighters/`;
+  const result = await SceneLoader.ImportMeshAsync('', modelsBase, fileName, scene);
   const visualRoot = result.meshes[0];
   // Every converted model's origin sits at its feet (like the old FK01
   // sample model), while the fighter's `root` is the gameplay position

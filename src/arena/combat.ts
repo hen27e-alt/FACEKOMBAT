@@ -199,6 +199,11 @@ export function createCombatController(
     if (won) refs.playVictory?.(); else refs.playHit?.();
     playSafe(sounds?.ko);
     const base = pick(won ? WIN_LINES : LOSE_LINES);
+    // Fixed (31.12, real-device test): this flavor line only ever reached
+    // resultText (on-screen text) — it was never passed to announce(), so
+    // the real recorded win/lose clips for these exact lines (see
+    // announcer-clips.json) never actually played as audio.
+    announce(base);
     styleStats.won = won;
     const extra = onRoundEnd?.({ won, stats: styleStats, elapsedMs: performance.now() - matchStartedAt });
     if (resultText) resultText.textContent = extra ? `${base} ${extra}` : base;

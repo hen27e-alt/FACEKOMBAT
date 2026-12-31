@@ -8,23 +8,35 @@ export interface MoveInput {
 
 /**
  * Binds the on-screen joystick to a live MoveInput object (dx/dz in
- * [-1, 1]) and wires the knob's visual offset. Identical behavior to the
- * original inline implementation: 42px drag radius, pointer capture.
+ * [-1, 1]) and wires the knob's visual offset: 42px drag radius, pointer
+ * capture, analog magnitude that ramps 0→1 as the knob moves from the
+ * center to the radius edge and stays clamped at 1 beyond it.
+ *
+ * Fixed (31.12, real-device test): the previous formula computed magnitude
+ * as `min(1, 42 / length)`, which is backwards for drags past the 42px
+ * radius — the FARTHER you pushed, the SMALLER that fraction got (e.g. a
+ * 100px drag gave magnitude 42/100 = 0.42, not 1.0), so pushing the stick
+ * hard made the fighter move slower or stall instead of faster — reported
+ * as the joystick only "half" working.
  */
 export function createJoystick(hud: HudElements, signal: AbortSignal): MoveInput {
   const input: MoveInput = { x: 0, z: 0 };
   const { joystick, knob } = hud;
+  const RADIUS = 42;
   let pointerId: number | null = null;
 
   const setJoystick = (clientX: number, clientY: number) => {
     const rect = joystick.getBoundingClientRect();
     const dx = clientX - (rect.left + rect.width / 2);
     const dy = clientY - (rect.top + rect.height / 2);
-    const length = Math.max(1, Math.hypot(dx, dy));
-    const scale = Math.min(1, 42 / length);
-    input.x = (dx / length) * scale;
-    input.z = (dy / length) * scale;
-    knob.style.transform = `translate(${input.x * 42}px, ${input.z * 42}px)`;
+    const length = Math.hypot(dx, dy);
+    const nx = length > 0 ? dx / length : 0; // unit direction
+    const ny = length > 0 ? dy / length : 0;
+    const clampedLength = Math.min(length, RADIUS);
+    const magnitude = clampedLength / RADIUS; // 0 at center → 1 at/past the radius
+    input.x = nx * magnitude;
+    input.z = ny * magnitude;
+    knob.style.transform = `translate(${nx * clampedLength}px, ${ny * clampedLength}px)`;
   };
 
   const reset = () => {
