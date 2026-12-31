@@ -135,15 +135,15 @@ function show(screen: Screen) {
   if (screen === 'profile') renderProfile();
   if (screen === 'game') {
     updateOrientation();
-    // Fixed (31.12, real-device test): these two HUD strings were hardcoded
-    // in index.html for 3D mode ("Training fight · 3D FREE ROAM" and the
-    // camera-drag hint) and never updated for a 2D match, so every 2D fight
-    // showed a wrong mode label and a hint for a camera drag that 2D mode
-    // doesn't have (scene2d.ts's camera never rotates).
+    // Fixed (31.12, real-device test): this HUD string was hardcoded in
+    // index.html for 3D mode ("Training fight · 3D FREE ROAM") and never
+    // updated for a 2D match, so every 2D fight showed the wrong mode
+    // label. (The on-screen control-hint caption that used to sit next to
+    // it was removed the same day, per the user's own feedback — a
+    // persistent instructional sentence on top of live gameplay read as
+    // clutter, not a real game.)
     const modeLabel = $('hud-mode-label');
-    const hudHint = $('hud-hint');
     if (modeLabel) modeLabel.textContent = selectedMode === '2d' ? 'Training fight · 2D CLASSIC' : 'Training fight · 3D FREE ROAM';
-    if (hudHint) hudHint.textContent = selectedMode === '2d' ? 'Move on the left to fight' : 'Drag on the right to rotate the camera · move on the left';
     if (selectedMode === '2d') {
       const rivalFighter = pickRival([selectedFighter]);
       startArena2D($('game-canvas') as HTMLCanvasElement, selectedFighter, rivalFighter, selectedArena);

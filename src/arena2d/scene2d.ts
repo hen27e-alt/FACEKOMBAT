@@ -2,8 +2,23 @@ import {
   Color3, Engine, FreeCamera, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Texture, Vector3,
 } from '@babylonjs/core';
 import { FIGHTER_PALETTE } from '../arena/fighters';
-import { GROUND_Y_2D } from './constants2d';
+import { GROUND_Y_2D, STAGE_HALF_WIDTH } from './constants2d';
 import { DEFAULT_ARENA_ID, getArenaTheme } from '../arena/arenaThemes';
+
+/**
+ * Recomputes the orthographic camera's visible width/height from the
+ * engine's CURRENT render size. Must be called again after every
+ * `engine.resize()` (orientation change, window resize) — Babylon does not
+ * recompute `orthoLeft`/`orthoRight` on its own, they're fixed values.
+ */
+export function updateOrthoBounds(camera: FreeCamera, engine: Engine) {
+  const halfHeight = 5.5;
+  const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+  camera.orthoTop = halfHeight;
+  camera.orthoBottom = -halfHeight;
+  camera.orthoLeft = -halfHeight * aspect;
+  camera.orthoRight = halfHeight * aspect;
+}
 
 export interface Fighter2D {
   mesh: import('@babylonjs/core').Mesh;
@@ -71,12 +86,7 @@ export function createArena2DScene(
   const camera = new FreeCamera('side-camera', new Vector3(0, 2.4, -14), scene);
   camera.setTarget(new Vector3(0, 1.2, 0));
   camera.mode = FreeCamera.ORTHOGRAPHIC_CAMERA;
-  const halfHeight = 5.5;
-  const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  camera.orthoTop = halfHeight;
-  camera.orthoBottom = -halfHeight;
-  camera.orthoLeft = -halfHeight * aspect;
-  camera.orthoRight = halfHeight * aspect;
+  updateOrthoBounds(camera, engine);
 
   new HemisphericLight('arena2d-light', new Vector3(0, 1, 0), scene).intensity = 1;
 
@@ -84,6 +94,27 @@ export function createArena2DScene(
   const floorMaterial = new StandardMaterial('arena2d-floor-mat', scene);
   floorMaterial.diffuseColor = theme.floor.scale(0.35); // darker than the 3D floor so fighters stay readable
   floor.material = floorMaterial;
+
+  // Fixed (31.12, real-device test): the stage has a hard movement clamp at
+  // +/-STAGE_HALF_WIDTH (combat2d.ts), but with nothing there to see, a
+  // fighter walking into it just silently stops with no wall to explain why
+  // — and if the camera's own view is narrower than the stage (see
+  // updateOrthoBounds below, previously computed once from a stale aspect
+  // ratio before the canvas had its final size), a fighter could walk clean
+  // off-camera while still "on the stage" logically, making it look like
+  // the game had no boundaries at all ("the character leaves the frame,
+  // like there are no walls"). These two translucent barriers are a real,
+  // visible wall at the exact clamp boundary, so what you see matches what
+  // movement actually allows.
+  [-STAGE_HALF_WIDTH, STAGE_HALF_WIDTH].forEach((x, i) => {
+    const wall = MeshBuilder.CreateBox(`arena2d-wall-${i}`, { width: 0.35, height: 6, depth: 2.4 }, scene);
+    wall.position.set(x, 2.4, 0);
+    const wallMaterial = new StandardMaterial(`arena2d-wall-mat-${i}`, scene);
+    wallMaterial.diffuseColor = Color3.Lerp(theme.floor, Color3.White(), 0.5);
+    wallMaterial.emissiveColor = theme.floor.scale(0.4);
+    wallMaterial.alpha = 0.7;
+    wall.material = wallMaterial;
+  });
 
   const playerFighter = createFighter2D(
     scene, playerFighterId, -3, FIGHTER_PALETTE[playerFighterId] ?? new Color3(0.8, 0.2, 0.3), playerMaxHealth,

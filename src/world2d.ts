@@ -1,5 +1,5 @@
 import { Engine } from '@babylonjs/core';
-import { createArena2DScene } from './arena2d/scene2d';
+import { createArena2DScene, updateOrthoBounds } from './arena2d/scene2d';
 import { createCombat2D } from './arena2d/combat2d';
 import { getHudElements } from './arena/hud';
 import { createJoystick } from './arena/controls';
@@ -43,6 +43,16 @@ export function startArena2D(
 
   const activeEngine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: false });
   engine = activeEngine;
+  // Fixed (31.12, real-device test): the orthographic camera's visible
+  // width is computed once from the canvas's render size at scene-creation
+  // time (scene2d.ts's updateOrthoBounds). If that happens before the
+  // canvas has settled into its final on-screen size, the camera's visible
+  // area can end up narrower than the stage itself — a fighter clamped to
+  // the stage's real bounds could then walk clean off-camera and vanish,
+  // looking like the arena had no walls at all. Resizing the engine here,
+  // before the scene/camera are built, makes sure the render size (and so
+  // the camera bounds computed from it) matches the canvas's real size.
+  activeEngine.resize();
 
   const profile = loadProfile();
   const progress = getFighterProgress(profile, playerFighterId);
@@ -79,7 +89,10 @@ export function startArena2D(
   // only its X axis (classic 2D fighting-game plane movement).
   const moveInput = createJoystick(hud, signal);
 
-  window.addEventListener('resize', () => activeEngine.resize(), { signal });
+  window.addEventListener('resize', () => {
+    activeEngine.resize();
+    updateOrthoBounds(built.camera, activeEngine);
+  }, { signal });
 
   activeEngine.runRenderLoop(() => {
     if (!scene || scene.isDisposed) return;
@@ -97,4 +110,5 @@ export function startArena2D(
   });
 
   activeEngine.resize();
+  updateOrthoBounds(built.camera, activeEngine);
 }
